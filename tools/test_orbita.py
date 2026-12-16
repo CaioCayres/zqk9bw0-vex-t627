@@ -85,7 +85,7 @@ if (gemShips.map(s=>s.k).join(',') !== 'kharzul,zelari,xylar,corsario') {{
 // 3. Sector 1 earnings simulation (15 missions 3-star + 1st time + no-loss + 15 cap coins + Boss)
 let s1Coins = 0, s1Gems = 0;
 for (let i = 0; i < 15; i++) {{
-  const dv = +(0.03 + i * 0.97 / 104).toFixed(3);
+  const dv = i === 0 ? 0.16 : i === 1 ? 0.25 : i === 2 ? 0.32 : +(0.36 + (i - 3) * 0.64 / 101).toFixed(3);
   const r = campWinRewards({{dv, sec: 0, boss: i === 14 ? {{n:'Colosso'}} : null, lost: false}}, 3, 0);
   s1Coins += r.rows.reduce((a,x)=>a+x[1], 0) + 15; // max 15 capture coins/match
   s1Gems += r.gems;
@@ -272,7 +272,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v8'" in sw or 'V="orbita-v8"' in sw, "sw.js must be orbita-v8"
+    assert "V='orbita-v9'" in sw or 'V="orbita-v9"' in sw, "sw.js must be orbita-v9"
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
     assert m_csp and 'unsafe-eval' not in m_csp.group(1), 'Strict CSP must be preserved'
@@ -283,18 +283,108 @@ def test_pwa(html: str, js: str) -> None:
     assert 'TUT_OK' in out
 
 
+def test_difficulty(html: str, js: str) -> None:
+    check_syntax(js)
+    m_d = re.search(r'const D=\(\)=>\{[\s\S]*?\};', js)
+    assert m_d, 'Missing D() difficulty function'
+    code = f"""
+let cur = {{ dv: 0.35 }};
+const dvOf = () => cur.dv;
+{m_d.group(0)}
+
+// 1. Sector 1 (dv ~ 0.35..0.48) must feel active: int <= 1.8s, mul >= 1.15
+const d1 = D();
+if (d1.int > 1.85) throw new Error('Sector 1 AI too slow: int=' + d1.int);
+if (d1.mul < 1.15) throw new Error('Sector 1 AI production too weak: mul=' + d1.mul);
+
+// 2. Insano (dv = 1.0) must be genuinely brutal: int <= 0.65s, mul >= 1.60
+cur.dv = 1.0;
+const dIns = D();
+if (dIns.int > 0.65) throw new Error('Insano AI too slow: int=' + dIns.int);
+if (dIns.mul < 1.60) throw new Error('Insano AI production too weak: mul=' + dIns.mul);
+print('DIFFICULTY_OK s1=' + JSON.stringify(d1) + ' ins=' + JSON.stringify(dIns));
+"""
+    assert 'DIFFICULTY_OK' in run_jsc(code)
+    # Verify enemy stat scaling exists on speed, armor, capacity, reach
+    assert '1+.28*dvOf()' in js.replace(' ', ''), 'AI ship speed must scale with dvOf()'
+    assert '1-.16*dvOf()' in js.replace(' ', ''), 'AI planet armor must scale with dvOf()'
+    assert '1+.35*dvOf()' in js.replace(' ', ''), 'AI planet capacity must scale with dvOf()'
+    assert '1+.15*dvOf()' in js.replace(' ', ''), 'AI planet reach must scale with dvOf()'
+    # Verify Sector 1 dv floor raised (not 0.03 + i*0.97)
+    assert 'L.dv=+(.03+i*.97' not in js.replace(' ', ''), 'Legacy ultra-weak Sector 1 dv curve still present'
+    # Verify logistics pushes multiple rear planets instead of early return on first planet
+    m_log = re.search(r'function logistics\(o,W\)\{[\s\S]*?\n\}', js)
+    assert m_log and 'moved++' in m_log.group(0), 'logistics() must support moving multiple rear planets per tick'
+    # Runtime JSC smoke test for enemy scaling + spareOf + logistics
+    m_cap = re.search(r'const capAs=[^\n]+;', js)
+    m_reach = re.search(r'const reachBase=[^\n]+\nconst reach=[^\n]+;', js)
+    m_arm = re.search(r'const armorAs=[^\n]+;', js)
+    m_spd = re.search(r'const speedOf=[^\n]+;', js)
+    m_sp = re.search(r'function spareOf\(o,s,W\)\{[\s\S]*?\}', js)
+    assert all([m_cap, m_reach, m_arm, m_spd, m_sp]), 'Missing scaling/AI helpers'
+    smoke = f"""
+const S = 800, SPEED = 0.085;
+const up = {{ prod: 0, spd: 0, def: 0, start: 0, cap: 0, nav: 0 }};
+let cur = {{ dv: 1.0, ally: false }};
+const dvOf = () => cur.dv;
+const bossIs = () => false;
+const px = p => p.x * S, py = p => p.y * S;
+const dist = (a, b) => Math.hypot(px(a) - px(b), py(a) - py(b));
+const inReach = (s, d) => dist(s, d) <= reach(s);
+const blocked = () => false;
+const hostileTo = (o, q) => q.o > 0 && q.o < 5 && q.o !== o;
+const simulate = p => ({{ o: p.o, t: p.t, fall: null }});
+const pressure = (o, p) => p.front ? 20 : 0;
+let sent = [];
+const send = (s, d, n) => {{ if (n > 0) {{ s.t -= n; sent.push([s.id, d.id, n]); }} }};
+{m_cap.group(0)}
+{m_reach.group(0)}
+{m_arm.group(0)}
+{m_spd.group(0)}
+{m_sp.group(0)}
+{m_log.group(0)}
+
+const p = {{ id: 'a', x: 0.1, y: 0.1, r: 0.05, o: 2, k: 'n', t: 60, lv: 0 }};
+if (capAs(p, 2) <= capAs(p, 0)) throw new Error('AI cap should scale above neutral');
+if (armorAs(p, 2) >= armorAs(p, 0)) throw new Error('AI armor should reduce incoming damage');
+if (speedOf(p, 2) <= speedOf(p, 0)) throw new Error('AI ship speed should scale above base');
+if (reach(p) <= reach({{ ...p, o: 0 }})) throw new Error('AI reach should scale above base');
+
+// Higher difficulty must keep LESS idle reserve (more aggressive) than low difficulty
+cur.dv = 0.2;
+const spLow = spareOf(2, {{ ...p, front: true }}, {{ res: 0.5 }});
+cur.dv = 1.0;
+const spHigh = spareOf(2, {{ ...p, front: true }}, {{ res: 0.5 }});
+if (spHigh <= spLow) throw new Error('spareOf still timid on high difficulty: low=' + spLow + ' high=' + spHigh);
+
+// Logistics at Insano should reinforce from multiple rear planets in one tick
+var planets = [
+  {{ id: 'front', x: 0.5, y: 0.5, r: 0.05, o: 2, k: 'n', t: 20, lv: 0, front: true }},
+  {{ id: 'rear1', x: 0.35, y: 0.5, r: 0.05, o: 2, k: 'n', t: 70, lv: 0, front: false }},
+  {{ id: 'rear2', x: 0.65, y: 0.5, r: 0.05, o: 2, k: 'n', t: 70, lv: 0, front: false }},
+  {{ id: 'rear3', x: 0.5, y: 0.35, r: 0.05, o: 2, k: 'n', t: 70, lv: 0, front: false }},
+  {{ id: 'foe', x: 0.5, y: 0.7, r: 0.05, o: 1, k: 'n', t: 40, lv: 0 }},
+];
+const ok = logistics(2, {{ res: 0.5 }});
+if (!ok || sent.length < 3) throw new Error('Insano logistics expected >=3 rear moves, got ' + JSON.stringify(sent));
+print('DIFFICULTY_RUNTIME_OK moves=' + sent.length);
+"""
+    assert 'DIFFICULTY_RUNTIME_OK' in run_jsc(smoke)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--group', default='all')
     args = ap.parse_args()
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     js = extract_main_script(html)
-    groups = ['economy', 'energy', 'visual', 'retention', 'pwa'] if args.group == 'all' else args.group.split(',')
+    groups = ['economy', 'energy', 'visual', 'retention', 'difficulty', 'pwa'] if args.group == 'all' else args.group.split(',')
     mapping = {
         'economy': test_economy,
         'energy': test_energy,
         'visual': test_visual,
         'retention': test_retention,
+        'difficulty': test_difficulty,
         'pwa': test_pwa,
     }
     for g in groups:

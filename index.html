@@ -463,7 +463,7 @@ const INTRO={15:['orbit'],17:['nebula'],19:['storm'],20:['comets'],24:['pirates'
     L.n=n;L.txt=txt;LV.push(L);
   }
 })();
-LV.forEach((L,i)=>{L.dv=i===0?.16:i===1?.25:i===2?.32:+(.36+(i-3)*.64/(LV.length-4)).toFixed(3);L.neu=L.tutNeu??+(.95+i*.65/(LV.length-1)).toFixed(3);L.belts=BELTS[L.bk??PLAN[i]]||[];L.sec=Math.floor(i/15);if(i>=30&&!L.mapK)L.mapK=[1,1,1.15,1.3,1.45,1.6,1.75][L.sec];
+LV.forEach((L,i)=>{L.dv=i===0?.12:i===1?.18:i===2?.24:+(.28+(i-3)*.72/(LV.length-4)).toFixed(3);L.neu=L.tutNeu??+(.88+i*.67/(LV.length-1)).toFixed(3);L.belts=BELTS[L.bk??PLAN[i]]||[];L.sec=Math.floor(i/15);if(i>=30&&!L.mapK)L.mapK=[1,1,1.15,1.3,1.45,1.6,1.75][L.sec];
   L.mods=[...(L.mods||[]),...(INTRO[i]||[])];if(L.mods.includes('orbit'))L.belts=[];
   if(i%15===14){L.boss=BOSS[L.sec];L.obj='kill';L.goal=2;L.lim=0;L.txt=`Chefe do setor: ${L.boss.n}. ${L.boss.d} Derrote-o para fechar o setor.`}});
 const hasMod=m=>!!(cur&&cur.mods&&cur.mods.includes(m));
@@ -588,9 +588,9 @@ new ResizeObserver(resize).observe(C);
 
 const px=p=>p.x*W,py=p=>p.y*H,rad=p=>p.r*S;
 const dist=(a,b)=>Math.hypot(px(a)-px(b),py(a)-py(b));
-const dvOf=()=>cur?(cur.dv??[.25,.5,.78,1][cur.ai??1]):.5;
-const D=()=>{const v=dvOf();return{int:2.4-1.85*v,frac:.68+.26*v,aggr:2+4*v,mul:.95+.7*v,think:22-14*v,noise:1.1*(1-v)}};
-const dLabel=v=>v<.32?'Fácil':v<.6?'Normal':v<.86?'Difícil':'Insano';
+const dvOf=()=>cur?(cur.dv??[.2,.45,.72,1][cur.ai??1]):.45;
+const D=()=>{const v=dvOf();return{int:2.8-2.05*v,frac:.64+.26*v,aggr:1.2+3.8*v,mul:.9+.55*v,think:25-15*v,noise:1.25*(1-v)}};
+const dLabel=v=>v<.28?'Fácil':v<.56?'Normal':v<.84?'Difícil':'Insano';
 const BASE=1.25;/* tempo base do jogo: +25% em todas as velocidades */
 const TS=()=>(save.ts||.45)*BASE;
 const mul=o=>o===1?1+.05*up.prod:D().mul;
@@ -598,7 +598,7 @@ const rateAs=(p,o)=>(1+.4*(p.lv||0))*(1+(p.r/.06)*.8)*(p.k==='fab'?1.8:p.k==='co
 const rate=p=>rateAs(p,p.o);
 const SKINS=['gas','rocha','oceano','lava','gelo','tempestade','deserto'];
 function dress(p){p.skin=SKINS[R()*SKINS.length|0];p.seed=R()*1e9|0;p.ph=R()*6.28;p.dir=R()<.5?-1:1;p.tilt=(R()-.5)*.9;p.sk=null;return p}
-const capAs=(p,o)=>Math.round(p.r*1500*(p.k==='fab'?.7:1)*(o===1?1+.06*up.cap:o>1&&o<5?1+.35*dvOf():1)*(1+.35*(p.lv||0)));
+const capAs=(p,o)=>Math.round(p.r*1500*(p.k==='fab'?.7:1)*(o===1?1+.06*up.cap:o>1&&o<5?1+.22*dvOf():1)*(1+.35*(p.lv||0)));
 /* evolução: pequenos 1 nível, médios 2, grandes 3 */
 const lvMax=p=>p.k==='core'?0:p.r>=.05?3:p.r>=.036?2:1;
 const upCost=p=>Math.round(p.r*1500*(.3+.15*(p.lv||0)));
@@ -613,10 +613,10 @@ function upgrade(p){if((p.lv||0)>=lvMax(p))return false;const c=upCost(p);
 const cap=p=>capAs(p,p.o);
 /* alcance: planetas maiores e relés vão mais longe; viagens longas perdem tropas (relés não) */
 const reachBase=p=>S*(.55+(p.r/.06)*.25)*(p.k==='rele'?1.6:1);
-const reach=p=>reachBase(p)*(p.o===1?1+.04*up.nav:p.o>1&&p.o<5?1+.15*dvOf():1);
+const reach=p=>reachBase(p)*(p.o===1?1+.04*up.nav:p.o>1&&p.o<5?1+.1*dvOf():1);
 const inReach=(s,d)=>dist(s,d)<=reach(s);
 const lossOf=(s,d)=>s.k==='rele'?0:Math.max(0,Math.min(1,(dist(s,d)/reach(s)-.45)/.55))*.3;
-const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.03*up.def:o>1&&o<5?1-.16*dvOf():1);
+const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.03*up.def:o>1&&o<5?1-.1*dvOf():1);
 const armor=d=>armorAs(d,d.o);
 
 let belts=[],beltC=null;
@@ -721,9 +721,9 @@ function worldStep(dt,rdt){
     else if((st.next-=dt)<=0){st.warn=5;banner('Tempestade solar se aproximando…','#ffc940');sfx('alarm')}}
   if(world.revT&&(world.revT-=dt)<=0){world.revT=55+Math.random()*30;revolt()}
   if(world.pirT&&(world.pirT-=dt)<=0){world.pirT=45+Math.random()*25;pirateRaid(1,Math.round(8+22*dvOf()+el/25))}
-  if(cur.obj==='surv'){world.waveT-=dt;if(world.waveT<=0){world.wave++;const k=world.wave;world.waveT=Math.max(13,26-k*.85);
+  if(cur.obj==='surv'){world.waveT-=dt;if(world.waveT<=0){world.wave++;const k=world.wave;world.waveT=Math.max(14,28-k*.8);
     if(k>1){const g=Math.round(3+1.5*(k-1)),gm=(k-1)%5===0?2:0;matchCoins+=g;matchGems+=gm;say(`Onda ${k-1} resistida! +${g} moedas${gm?` +${gm}💎`:''}`)}
-    pirateRaid(1+Math.floor(k/3),Math.round(8+6.5*k+.45*k*k),true)}}
+    pirateRaid(1+Math.floor(k/3),Math.round(7+5.8*k+.4*k*k),true)}}
   for(const p of planets){if(p.shieldT>0)p.shieldT-=dt;if(p.frozenT>0)p.frozenT-=dt;
     if(p.shMax){if(p.o===2)p.sh=Math.min(p.shMax,(p.sh||0)+2.5*dt);else{p.shMax=0;p.sh=0}}}
   if(bossIs('vampire'))for(const b of planets){if(b.o!==2)continue;
@@ -803,7 +803,7 @@ function gen(L){
       .forEach(p=>{p.o=o;p.t=Math.round(10+15*dvOf())})}
   if(L.boss&&(L.boss.r==='shield'||L.boss.r==='emperor'))for(const p of planets)if(p.o===2){p.shMax=p===planets[1]?40:18;p.sh=p.shMax}
   aiQ=[];aiSh=[0,0,0,0,0];
-  aiT=[0,0,0,0,0].map(()=>L.tut===0?1.5:.45+Math.random()*.55);
+  aiT=[0,0,0,0,0].map(()=>L.tut===0?2:.85+Math.random()*.75);
   fx=[];parts=[];mind=[0,1,2,3,4].map(o=>({p:(L.pers||[])[o-2]||'bal',t:D().think*(.5+Math.random()*.5),hist:[],why:''}));toasts=[];
   sel=[];tapSel=null;
 }
@@ -812,7 +812,7 @@ function build(L){
   const lowY=Math.min(.82,(H-BOT-.06*S)/H),hi=Math.max(.12,(.06*S+14)/H);
   const homes=[[.16,lowY],[.84,hi],[.84,lowY],[.16,hi]];
   for(let i=0;i<=L.e;i++){const col=L.boss&&i===1&&L.boss.r==='colosso';
-    planets.push(dress({x:homes[homeOrder[i]][0],y:homes[homeOrder[i]][1],r:col?.078:.058,o:i+1,k:'n',t:i?(L.tut===0?20:Math.round((28+38*dvOf())*(col?1.6:1))):(hasMod('weak')?18:30)+3*up.start}))}
+    planets.push(dress({x:homes[homeOrder[i]][0],y:homes[homeOrder[i]][1],r:col?.078:.058,o:i+1,k:'n',t:i?(L.tut===0?18:Math.round((25+27*dvOf())*(col?1.5:1))):(hasMod('weak')?18:30)+3*up.start}))}
   if(L.obj==='core')planets.push(dress({x:.5,y:(hi+lowY)/2,r:.072,o:0,k:'core',t:Math.round(55*L.neu)}));
   placeWorld(L,lowY,hi);
   let tries=0;const neu=[];
@@ -832,7 +832,7 @@ function build(L){
 }
 
 function send(s,d,n){if(stormOn()||s.frozenT>0)return;n=Math.floor(Math.min(n,s.t));if(n<1||s===d)return;s.t-=n;
-  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.04*up.spd:s.o>1&&s.o<5?1+.28*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1),dd=Math.max(1,dist(s,d));
+  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.04*up.spd:s.o>1&&s.o<5?1+.18*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1),dd=Math.max(1,dist(s,d));
   fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28});if(s.o===1)hint=false}
 
 function arrive(f){const d=f.b;
@@ -952,7 +952,7 @@ function aiLegacy(o){
 let aiQ=[],aiSh=[0,0,0,0,0];
 const PW={bal:{p:1,n:1,o:1,sn:1,res:.5},agg:{p:2.2,n:.6,o:1.2,sn:1,res:.3},exp:{p:.6,n:1.8,o:.7,sn:.8,res:.4},
   def:{p:.8,n:.8,o:.8,sn:.8,res:.95},opo:{p:1,n:.8,o:1.2,sn:2.6,res:.5}};
-const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.04*up.spd:o>1&&o<5?1+.28*dvOf():1)*(bossIs('fast')&&o===2?1.5:1);
+const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.04*up.spd:o>1&&o<5?1+.18*dvOf():1)*(bossIs('fast')&&o===2?1.5:1);
 function nebFrac(ax,ay,bx,by){if(!world.nebs||!world.nebs.length)return 0;let c=0;for(let i=0;i<10;i++){const u=(i+.5)/10;if(inNeb(ax+(bx-ax)*u,ay+(by-ay)*u))c++}return c/10}
 const travelT=(s,d,o)=>{const nf=nebFrac(px(s),py(s),px(d),py(d));return dist(s,d)*(1-nf+nf/.45)/speedOf(s,o)};
 const fleetETA=f=>{const a=fpos(f),bx=px(f.b),by=py(f.b),nf=nebFrac(a.x,a.y,bx,by);return Math.hypot(bx-a.x,by-a.y)*(1-nf+nf/.45)/Math.max(1,f.v)};
@@ -975,8 +975,8 @@ function simulate(p,extra,upto){
 function pressure(o,p){let s=0;for(const q of planets){if(!hostileTo(o,q))continue;const d=dist(q,p),R=reach(q);
   if(d<R&&!blocked(q,p))s+=q.t*(1-d/R*.6)}return s}
 function spareOf(o,s,W){const f=simulate(s);if(f.o!==o)return 0;
-  const res=pressure(o,s)*W.res*(.48-.18*dvOf());return Math.max(0,Math.min(s.t-1,s.t-res-Math.max(0,s.t-f.t)))}
-function aiShield(o,p){p.shieldT=8;aiSh[o]=el+Math.round(65-25*dvOf());fx.push({k:'ring',x:px(p),y:py(p),r:rad(p),c:COL[o],t:0,life:.9});burst(px(p),py(p),COL[o],24);
+  const res=pressure(o,s)*W.res*(.52-.14*dvOf());return Math.max(0,Math.min(s.t-1,s.t-res-Math.max(0,s.t-f.t)))}
+function aiShield(o,p){p.shieldT=8;aiSh[o]=el+Math.round(72-22*dvOf());fx.push({k:'ring',x:px(p),y:py(p),r:rad(p),c:COL[o],t:0,life:.9});burst(px(p),py(p),COL[o],24);
   toasts.push({o,txt:`${NAME[o]} ativou um escudo de emergência!`,t:3});sfx('shield')}
 function defend(o,p,fallT,W){const v=dvOf();
   const helpers=planets.filter(h=>h.o===o&&h!==p&&inReach(h,p)&&!blocked(h,p)).map(h=>({h,tt:travelT(h,p,o),sp:spareOf(o,h,W)}))
@@ -1019,33 +1019,33 @@ function logistics(o,W){
   if(!front){const foes=planets.filter(q=>hostileTo(o,q));if(!foes.length)return false;
     let bd=1e9;for(const p of mine)for(const q of foes){const d=dist(p,q);if(d<bd){bd=d;front=p}}}
   if(!front)return false;
-  const lim=v>=.75?4:v>=.45?2:1;let moved=0;
+  const lim=v>=.8?3:v>=.5?2:1;let moved=0;
   for(const r of mine){if(moved>=lim)break;if(r===front||pressure(o,r)>3)continue;
     const sp=spareOf(o,r,W),c=capAs(r,o);
-    if((sp>c*.24||(r.t>=c*.65&&sp>=4))&&inReach(r,front)&&!blocked(r,front)){
-      send(r,front,Math.floor(sp*.82));moved++}}
+    if((sp>c*.26||(r.t>=c*.7&&sp>=4))&&inReach(r,front)&&!blocked(r,front)){
+      send(r,front,Math.floor(sp*.78));moved++}}
   return moved>0;
 }
 const PU={exp:.55,def:.6,bal:.45,opo:.35,agg:.25};
-function aiUpgrade(o,W){const v=dvOf();if(v<.2)return false;
+function aiUpgrade(o,W){const v=dvOf();if(v<.24)return false;
   const c=planets.filter(p=>p.o===o&&(p.lv||0)<lvMax(p)&&!(p.frozenT>0)&&pressure(o,p)<3&&p.t>=upCost(p)+Math.max(4,capAs(p,o)*.1)&&simulate(p).o===o)
     .sort((a,b)=>rateAs(b,o)/upCost(b)-rateAs(a,o)/upCost(a))[0];
   return c?upgrade(c):false}
 function ai(o){
   if(stormOn())return;const mine=planets.filter(p=>p.o===o);if(!mine.length)return;
-  const v=dvOf(),m=mind[o],W0=PW[m.p]||PW.bal,acts=v<.3?2:v<.6?3:v<.85?5:7;let maxSrc=v<.3?2:v<.6?4:v<.85?6:10;
+  const v=dvOf(),m=mind[o],W0=PW[m.p]||PW.bal,acts=v<.3?1:v<.6?3:v<.85?4:5;let maxSrc=v<.3?2:v<.6?3:v<.85?5:7;
   /* vantagem: compara suas tropas com o maior rival; na frente, arrisca mais; atrás, segura mais */
   const tot=[0,0,0,0,0,0];for(const p of planets)if(p.o)tot[p.o]+=p.t;for(const f of fleets)tot[f.o]+=f.n;
   let rival=1;for(let q=1;q<5;q++)if(q!==o&&!(cur.ally&&o>1&&q>1))rival=Math.max(rival,tot[q]);
-  const adv=tot[o]/rival,W={...W0,res:W0.res*(adv>1.2?.45:adv<.75?1.15:1)};if(adv>1.2)maxSrc+=4;
+  const adv=tot[o]/rival,W={...W0,res:W0.res*(adv>1.25?.48:adv<.75?1.15:1)};if(adv>1.25)maxSrc+=3;
   /* cerco: se ficou alguns turnos sem achar ataque, junta todas as forças num golpe só */
-  if(v>=.2&&(m.idle||0)>=2){maxSrc=99;W.res*=.4}
+  if(v>=.24&&(m.idle||0)>=3){maxSrc=99;W.res*=.45}
   let done=0;
-  if(Math.random()<(v<.25?.65:v<.45?.9:1))for(const p of mine){if(done>=acts)break;const f=simulate(p);if(f.o!==o&&defend(o,p,f.fall??0,W))done++}
-  let att=0;while(done<acts){const pl=bestPlan(o,W,v,maxSrc);if(!pl||(pl.score<24&&Math.random()<(PU[m.p]??.4)&&aiUpgrade(o,W))){if(pl)done++;break}execPlan(o,pl,v);done++;att++}
+  if(Math.random()<(v<.25?.55:v<.5?.85:1))for(const p of mine){if(done>=acts)break;const f=simulate(p);if(f.o!==o&&defend(o,p,f.fall??0,W))done++}
+  let att=0;while(done<acts){const pl=bestPlan(o,W,v,maxSrc);if(!pl||(pl.score<26&&Math.random()<(PU[m.p]??.4)&&aiUpgrade(o,W))){if(pl)done++;break}execPlan(o,pl,v);done++;att++}
   if(!att&&done<acts&&Math.random()<(PU[m.p]??.4))aiUpgrade(o,W);
   m.idle=att?0:(m.idle||0)+1;
-  if(v>=.28)logistics(o,W)}
+  if(v>=.32)logistics(o,W)}
 function aiQueueStep(){for(let i=aiQ.length-1;i>=0;i--){const q=aiQ[i];if(el<q.at)continue;aiQ.splice(i,1);
   if(q.s.o===q.o&&q.s.t>2&&q.d.o!==q.o)send(q.s,q.d,Math.min(q.n,Math.floor(q.s.t-1)))}}
 
@@ -1690,7 +1690,7 @@ document.querySelectorAll('.optT').forEach(box=>{const paint=()=>document.queryS
   box.onclick=e=>{const b=e.target.closest('button');if(b){save.ts=+b.dataset.v;store();paint();if(cur){hud();$('pObj')&&running&&($('pObj').textContent=objText())}}};paint()});
 $('skGo').onclick=()=>{curIdx=-1;const e=save.e,n=12+e*2+Math.min(4,Math.floor(VW*VH/120000));
   const mods=[];if(save.skx){if(Math.random()<.7)mods.push(LIVE[Math.random()*4|0]);if(Math.random()<.6)mods.push(EVT[Math.random()*3|0])}
-  start({n:'Escaramuça',mapK:[1,1.4,1.8][save.msz||0],e,ai:save.d,dv:[.25,.5,.78,1][save.d],belts:mods.includes('orbit')?[]:BELTS[['','A','B','C','D','E','F'][Math.random()*7|0]]||[],pl:n,neu:1+.12*save.d,obj:'all',par:240,ty:{fab:2,forte:2,rele:2},
+  start({n:'Escaramuça',mapK:[1,1.4,1.8][save.msz||0],e,ai:save.d,dv:[.2,.45,.72,1][save.d],belts:mods.includes('orbit')?[]:BELTS[['','A','B','C','D','E','F'][Math.random()*7|0]]||[],pl:n,neu:1+.08*save.d,obj:'all',par:240,ty:{fab:2,forte:2,rele:2},
     mods,pers:['agg','exp','def'].sort(()=>Math.random()-.5),seed:Math.random()*1e9|0})};
 
 function research(){$('rPts').textContent=money(save.coins);if($('gemHud'))$('gemHud').textContent=money(save.gems||0);

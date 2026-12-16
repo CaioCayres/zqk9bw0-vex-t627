@@ -85,7 +85,7 @@ if (gemShips.map(s=>s.k).join(',') !== 'kharzul,zelari,xylar,corsario') {{
 // 3. Sector 1 earnings simulation (15 missions 3-star + 1st time + no-loss + 15 cap coins + Boss)
 let s1Coins = 0, s1Gems = 0;
 for (let i = 0; i < 15; i++) {{
-  const dv = i === 0 ? 0.16 : i === 1 ? 0.25 : i === 2 ? 0.32 : +(0.36 + (i - 3) * 0.64 / 101).toFixed(3);
+  const dv = i === 0 ? 0.12 : i === 1 ? 0.18 : i === 2 ? 0.24 : +(0.28 + (i - 3) * 0.72 / 101).toFixed(3);
   const r = campWinRewards({{dv, sec: 0, boss: i === 14 ? {{n:'Colosso'}} : null, lost: false}}, 3, 0);
   s1Coins += r.rows.reduce((a,x)=>a+x[1], 0) + 15; // max 15 capture coins/match
   s1Gems += r.gems;
@@ -272,7 +272,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v9'" in sw or 'V="orbita-v9"' in sw, "sw.js must be orbita-v9"
+    assert "V='orbita-v10'" in sw or 'V="orbita-v10"' in sw, "sw.js must be orbita-v10"
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
     assert m_csp and 'unsafe-eval' not in m_csp.group(1), 'Strict CSP must be preserved'
@@ -288,28 +288,28 @@ def test_difficulty(html: str, js: str) -> None:
     m_d = re.search(r'const D=\(\)=>\{[\s\S]*?\};', js)
     assert m_d, 'Missing D() difficulty function'
     code = f"""
-let cur = {{ dv: 0.35 }};
+let cur = {{ dv: 0.30 }};
 const dvOf = () => cur.dv;
 {m_d.group(0)}
 
-// 1. Sector 1 (dv ~ 0.35..0.48) must feel active: int <= 1.8s, mul >= 1.15
+// 1. Sector 1 (dv ~ 0.28..0.36) active yet fair: int in [1.9..2.4], mul in [1.02..1.18]
 const d1 = D();
-if (d1.int > 1.85) throw new Error('Sector 1 AI too slow: int=' + d1.int);
-if (d1.mul < 1.15) throw new Error('Sector 1 AI production too weak: mul=' + d1.mul);
+if (d1.int > 2.4 || d1.int < 1.8) throw new Error('Sector 1 AI pacing out of balanced range: int=' + d1.int);
+if (d1.mul < 1.02 || d1.mul > 1.2) throw new Error('Sector 1 AI mul out of balanced range: mul=' + d1.mul);
 
-// 2. Insano (dv = 1.0) must be genuinely brutal: int <= 0.65s, mul >= 1.60
+// 2. Insano (dv = 1.0) challenging & winnable: int in [0.65..0.85], mul in [1.38..1.55]
 cur.dv = 1.0;
 const dIns = D();
-if (dIns.int > 0.65) throw new Error('Insano AI too slow: int=' + dIns.int);
-if (dIns.mul < 1.60) throw new Error('Insano AI production too weak: mul=' + dIns.mul);
+if (dIns.int > 0.85 || dIns.int < 0.65) throw new Error('Insano AI pacing out of balanced range: int=' + dIns.int);
+if (dIns.mul < 1.38 || dIns.mul > 1.55) throw new Error('Insano AI mul out of balanced range: mul=' + dIns.mul);
 print('DIFFICULTY_OK s1=' + JSON.stringify(d1) + ' ins=' + JSON.stringify(dIns));
 """
     assert 'DIFFICULTY_OK' in run_jsc(code)
-    # Verify enemy stat scaling exists on speed, armor, capacity, reach
-    assert '1+.28*dvOf()' in js.replace(' ', ''), 'AI ship speed must scale with dvOf()'
-    assert '1-.16*dvOf()' in js.replace(' ', ''), 'AI planet armor must scale with dvOf()'
-    assert '1+.35*dvOf()' in js.replace(' ', ''), 'AI planet capacity must scale with dvOf()'
-    assert '1+.15*dvOf()' in js.replace(' ', ''), 'AI planet reach must scale with dvOf()'
+    # Verify balanced enemy stat scaling exists on speed, armor, capacity, reach
+    assert '1+.18*dvOf()' in js.replace(' ', ''), 'AI ship speed must scale smoothly with dvOf()'
+    assert '1-.1*dvOf()' in js.replace(' ', ''), 'AI planet armor must scale smoothly with dvOf()'
+    assert '1+.22*dvOf()' in js.replace(' ', ''), 'AI planet capacity must scale smoothly with dvOf()'
+    assert '1+.1*dvOf()' in js.replace(' ', ''), 'AI planet reach must scale smoothly with dvOf()'
     # Verify Sector 1 dv floor raised (not 0.03 + i*0.97)
     assert 'L.dv=+(.03+i*.97' not in js.replace(' ', ''), 'Legacy ultra-weak Sector 1 dv curve still present'
     # Verify logistics pushes multiple rear planets instead of early return on first planet

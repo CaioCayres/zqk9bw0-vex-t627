@@ -124,7 +124,7 @@ def test_contact_sheet_and_verifier_missing():
         )
         assert sheet.exists() and Image.open(sheet).size[0] >= 128
         res = subprocess.run(
-            [sys.executable, 'tools/verify_assets.py', '--group', 'ships'],
+            [sys.executable, 'tools/verify_assets.py', '--group', 'ships', '--root', d],
             capture_output=True,
             text=True,
         )

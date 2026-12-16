@@ -71,7 +71,7 @@ MANIFEST = {
 MAX_ASSETS_BYTES = 4 * 1024 * 1024  # 4.0 MB
 
 
-def verify(group: str) -> int:
+def verify(group: str, root: Path = ROOT) -> int:
     groups = ['world', 'ships', 'ui'] if group == 'all' else [group]
     errors = []
     checked = 0
@@ -80,7 +80,7 @@ def verify(group: str) -> int:
     for g in groups:
         for rel, expected_size, need_alpha in MANIFEST[g]:
             checked += 1
-            path = ROOT / rel
+            path = root / rel
             if not path.exists():
                 errors.append(f'MISSING: {rel}')
                 continue
@@ -132,8 +132,9 @@ def verify(group: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--group', choices=['world', 'ships', 'ui', 'all'], default='all')
+    ap.add_argument('--root', type=Path, default=ROOT)
     args = ap.parse_args()
-    return verify(args.group)
+    return verify(args.group, args.root)
 
 
 if __name__ == '__main__':

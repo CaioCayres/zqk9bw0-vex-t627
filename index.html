@@ -62,6 +62,7 @@ header small{font-size:12px;color:var(--dim);line-height:1.1}
 /* palco com moldura de mira */
 .stage{flex:1;position:relative;margin:4px 6px 0}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.fitb{position:absolute;right:10px;bottom:10px;z-index:3;min-width:44px;min-height:44px;font-size:18px}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
   background:linear-gradient(var(--me),var(--me)) 0 0/16px 2px,linear-gradient(var(--me),var(--me)) 0 0/2px 16px,
   linear-gradient(var(--me),var(--me)) 100% 0/16px 2px,linear-gradient(var(--me),var(--me)) 100% 0/2px 16px,
@@ -109,11 +110,17 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .badge{font-size:12px;color:#03121c;background:var(--gold);padding:1px 7px;border-radius:9px;font-weight:700}
 .lv.boss{--edge:rgba(255,201,64,.75);--fill:linear-gradient(180deg,rgba(60,40,8,.9),rgba(8,15,34,.94))}
 .lv.boss small{color:var(--gold)}
-/* barra de habilidades */
-.abil{display:flex;gap:6px;padding:6px 10px 0;flex:none}
-.abil button{flex:1;min-height:48px;flex-direction:column;gap:0;padding:2px 4px;font-size:14px;line-height:1.1}
+/* barra de habilidades + energia tática enxuta */
+.eng-row{display:flex;align-items:center;gap:8px;margin:4px 12px 0;flex:none}
+.eng-row small{font-size:11px;color:#7fe3ff;text-transform:uppercase;letter-spacing:.05em}
+.eng-bar{flex:1;height:6px;background:rgba(11,20,48,.92);border:1px solid rgba(62,198,255,.28);border-radius:3px;overflow:hidden}
+.eng-bar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#1da1f2,#7fe3ff);box-shadow:0 0 8px rgba(62,198,255,.7);transition:width .18s}
+#engVal{font-size:11.5px;font-weight:700;color:#9fe7ff;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.abil{display:flex;gap:6px;padding:4px 10px 0;flex:none}
+.abil button{flex:1;min-height:46px;flex-direction:column;gap:0;padding:2px 4px;font-size:13.5px;line-height:1.1}
 .abil button span{display:flex;align-items:center;gap:5px}
-.abil button em{font-style:normal;font-size:12px;color:var(--gold);display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.abil button em{font-style:normal;font-size:11.5px;color:#7fe3ff;display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.abil button.low{opacity:.58}
 .abil button.on{--edge:#ffe28a;--fill:linear-gradient(180deg,#ffd866,#e0a412)}
 .abil button.on em{color:#3a2600}
 /* coleção, conquistas e recordes */
@@ -165,10 +172,11 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="dom"><small>Domínio</small><div class="bar" id="bar" aria-label="Domínio de tropas"></div><span id="domPct">—</span></div>
   <div id="ais" aria-label="Postura dos inimigos"></div>
   <div class="stage"><canvas id="c"></canvas><button id="bFit" class="cut fitb" hidden aria-label="Ver mapa todo">⤢</button><div class="cut tutbox" id="tutBox" hidden></div></div>
+  <div class="eng-row" aria-label="Energia tática"><small>Energia</small><div class="eng-bar"><i id="engBar"></i></div><span id="engVal">25/100</span></div>
   <div class="abil" id="abil" aria-label="Habilidades">
-    <button id="ab-shield"><span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l6 2.5V8c0 3.4-2.6 6-6 7-3.4-1-6-3.6-6-7V3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Escudo</span><em><svg class="coin"><use href="#coin"/></svg><i>40</i></em></button>
-    <button id="ab-shock"><span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4.5L6 15l7-8.5H8.5z" fill="currentColor"/></svg>Choque</span><em><svg class="coin"><use href="#coin"/></svg><i>60</i></em></button>
-    <button id="ab-freeze"><span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M2 11.5l12-7M6 2.5L8 4l2-1.5M6 13.5L8 12l2 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Congelar</span><em><svg class="coin"><use href="#coin"/></svg><i>50</i></em></button>
+    <button id="ab-shield"><span><svg width="15" height="15" viewBox="0 0 16 16"><path d="M8 1l6 2.5V8c0 3.4-2.6 6-6 7-3.4-1-6-3.6-6-7V3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Escudo</span><em>⚡<i>45</i></em></button>
+    <button id="ab-shock"><span><svg width="15" height="15" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4.5L6 15l7-8.5H8.5z" fill="currentColor"/></svg>Choque</span><em>⚡<i>65</i></em></button>
+    <button id="ab-freeze"><span><svg width="15" height="15" viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M2 11.5l12-7M6 2.5L8 4l2-1.5M6 13.5L8 12l2 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Congelar</span><em>⚡<i>55</i></em></button>
   </div>
   <footer>
     <div class="seg cut">
@@ -327,6 +335,14 @@ const $=id=>document.getElementById(id);
 const C=$('c'),X=C.getContext('2d');
 const COL=['#7d8699','#3ec6ff','#ff5470','#b07cff','#9be15d','#ff9f43'];
 const NAME=['','Você','Vermelho','Violeta','Verde','Piratas'];
+const ENEMY_SHIPS={2:['red_1','red_2','red_3'],3:['violet_1','violet_2','violet_3'],4:['green_1','green_2','green_3'],5:['pirata_1','pirata_2']};
+const enemyShip={2:'red_1',3:'violet_1',4:'green_1',5:'pirata_1'};
+const styleOf=o=>o===0?'neutral':o===1?save.eq.ship:(enemyShip[o]||'red_1');
+function rollEnemyShips(){
+  for(const o of[2,3,4,5]){const list=ENEMY_SHIPS[o];enemyShip[o]=list[Math.floor(R()*list.length)%list.length]}
+}
+const ENERGY_MAX=100,ENERGY_START=25;
+let energy=ENERGY_START,clashEng=0;
 const DIFF=[{int:3.6,frac:.6,aggr:0,mul:.9,think:30,noise:1.5},{int:2.4,frac:.72,aggr:1.5,mul:1,think:18,noise:.8},{int:1.6,frac:.82,aggr:2.5,mul:1.1,think:12,noise:.4},{int:1.1,frac:.88,aggr:3.5,mul:1.25,think:8,noise:0}];
 const PERS={bal:'Equilibrado',agg:'Agressivo — vem pra cima de você',exp:'Expansionista — pega os neutros rápido',def:'Defensivo — reforça e segura posição',opo:'Oportunista — ataca planetas enfraquecidos'};
 const PN={bal:'Equilibrado',agg:'Agressivo',exp:'Expansionista',def:'Defensivo',opo:'Oportunista'};
@@ -762,6 +778,7 @@ function gen(L){
   let rr=Math.random;if(L.homeSeed){seedR(L.homeSeed);rr=R}
   if(L.e===1){const d=rr()<.5?[0,1]:[2,3];homeOrder=rr()<.5?d:[d[1],d[0]]}
   else{homeOrder=[0,1,2,3];for(let i=3;i>0;i--){const j=rr()*(i+1)|0;[homeOrder[i],homeOrder[j]]=[homeOrder[j],homeOrder[i]]}}
+  seedR((L.seed??42)^0x5a17c3);rollEnemyShips();
   for(let at=0;at<20;at++){seedR(L.seed+at*101);build(L);if(connected())break}
   renderBelts();
   /* territórios iniciais extras dos inimigos */
@@ -827,7 +844,8 @@ function hitFx(f,d){
 }
 function captureFx(d,o,prev){
   if(o===1){sfx('capture');sfx('coin',.1);buzz('capture');tutF.caps=(tutF.caps||0)+1}else if(prev===1){sfx('lost');buzz('alarm')}else sfx('enemyCap',.25);
-  if(o===1){const raw=prev===0?1:2,g=Math.min(raw,Math.max(0,CAP_COIN_MAX-matchCapCoins));
+  if(o===1){energy=Math.min(ENERGY_MAX,energy+(prev===0?6:10));
+    const raw=prev===0?1:2,g=Math.min(raw,Math.max(0,CAP_COIN_MAX-matchCapCoins));
     if(g>0){matchCapCoins+=g;matchCoins+=g;fx.push({k:'coin',x:px(d),y:py(d)+rad(d)+18,t:0,life:1.5,txt:'+'+g})}
     SS().caps++;achCheck()}
   const x=px(d),y=py(d),r=rad(d),c=COL[o];
@@ -1116,21 +1134,24 @@ function clashStep(dt){clashes.length=0;if(fleets.length<2)return;const R2=(S*.0
       if(cur.ally&&a.o>1&&b.o>1&&a.o!==5&&b.o!==5)continue;
       const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y;if(dx*dx+dy*dy>R2)continue;
       const m=Math.min(a.n,b.n),k=Math.min(m,dt*(8+.8*m));a.cb=(a.cb||0)+k;b.cb=(b.cb||0)+k;a.fight=b.fight=1;
-      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
+      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
       clashes.push([P[i],P[j],a.o,b.o]);
       if(Math.random()<.4){const t=Math.random(),x=P[i].x+(P[j].x-P[i].x)*t,y=P[i].y+(P[j].y-P[i].y)*t,an=Math.random()*6.28,v=30+Math.random()*80;
         parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:0,life:.25+Math.random()*.3,c:Math.random()<.5?COL[a.o]:'#fff',s:1.2+Math.random()*1.4})}}}
   if(clashes.length&&elR>clashSfx){clashSfx=elR+.22;sfx('clash',.12)}}
-function drawClashes(t){if(!clashes.length)return;X.lineCap='round';
+function drawClashes(t){if(!clashes.length)return;X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
   for(const[a,b,oa,ob]of clashes){const mx=(a.x+b.x)/2+(Math.random()-.5)*6,my=(a.y+b.y)/2+(Math.random()-.5)*6;
-    X.globalAlpha=.35+.6*Math.random();X.lineWidth=1.6;
+    X.globalAlpha=.45+.5*Math.random();X.lineWidth=2;
     X.strokeStyle=COL[oa];X.beginPath();X.moveTo(a.x,a.y);X.lineTo(mx,my);X.stroke();
     X.strokeStyle=COL[ob];X.beginPath();X.moveTo(b.x,b.y);X.lineTo(mx,my);X.stroke();
-    X.globalAlpha=.5+.5*Math.random();X.fillStyle='#fff';X.beginPath();X.arc(mx,my,2+Math.random()*3,0,7);X.fill();
-    X.globalAlpha=.18;X.fillStyle=COL[oa];X.beginPath();X.arc(mx,my,10+Math.random()*6,0,7);X.fill()}
-  X.globalAlpha=1}
+    X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=.8;
+    X.beginPath();X.moveTo(a.x,a.y);X.lineTo(mx,my);X.moveTo(b.x,b.y);X.lineTo(mx,my);X.stroke();
+    X.globalAlpha=.65+.35*Math.random();X.fillStyle='#fff';X.beginPath();X.arc(mx,my,2.2+Math.random()*2.8,0,7);X.fill();
+    X.globalAlpha=.2;X.fillStyle=COL[oa];X.beginPath();X.arc(mx,my,10+Math.random()*6,0,7);X.fill()}
+  X.restore()}
 function update(rdt){
   const dt=rdt*TS();elR+=rdt;el+=dt;
+  energy=Math.min(ENERGY_MAX,energy+1.6*dt);
   if(cur.obj==='core'){const c=planets.find(p=>p.k==='core');cur.coreT=c&&c.o===1?(cur.coreT||0)+dt:0}
   worldStep(dt,rdt);aiQueueStep();
   for(const p of planets){if(!p.o){if(hasMod('rebels')&&p.t<cap(p)*.6)p.t+=rate(p)*.3*dt;continue}if(p.frozenT>0)continue;const c=cap(p);
@@ -1191,37 +1212,122 @@ function skin(p){
       g.strokeStyle=lt(.35);g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();const y=(rn()*1.4-.7)*R0;g.moveTo(-R0,y);g.lineTo(R0,y+(rn()-.5)*R0*.6);g.stroke()}break;
     case 'deserto':bands(4,.12,.1);for(let i=0;i<5;i++)blob((rn()*2-1)*R0*.7,(rn()*2-1)*R0*.7,R0*.3,dk(.12));break;
   }
-  const sh=g.createRadialGradient(-R0*.45,-R0*.45,R0*.05,0,0,R0*1.05);
-  sh.addColorStop(0,lt(.45));sh.addColorStop(.45,lt(0));sh.addColorStop(.8,dk(.35));sh.addColorStop(1,dk(.75));
+  const sh=g.createRadialGradient(-R0*.42,-R0*.42,R0*.04,0,0,R0*1.04);
+  sh.addColorStop(0,lt(.52));sh.addColorStop(.38,lt(.06));sh.addColorStop(.76,dk(.34));sh.addColorStop(1,dk(.78));
   g.fillStyle=sh;g.fillRect(-R0,-R0,R0*2,R0*2);
+  /* sutil brilho atmosférico na borda (rim-light) */
+  const rim=g.createRadialGradient(0,0,R0*.76,0,0,R0);
+  rim.addColorStop(0,'rgba(255,255,255,0)');rim.addColorStop(1,'rgba(255,255,255,.22)');
+  g.fillStyle=rim;g.fillRect(-R0,-R0,R0*2,R0*2);
   p.sk={key,c};return c;
 }
-/* ===== visual: cascos de nave, skins de planeta, coroa ===== */
+/* ===== visual refinado: cascos vetoriais detalhados (zero triângulo simples) + sets por facção ===== */
 function hull(g,st,s,c){
+  const dk=shade(c,.45),md=shade(c,.72),hi='rgba(255,255,255,.88)',gl='rgba(210,245,255,.7)';
+  const pod=(x,y,w,h)=>{g.fillStyle=dk;g.fillRect(x,y-h/2,w,h);g.fillStyle=hi;g.fillRect(x,y-h*.22,w*.25,h*.44)};
   switch(st){
-    case 'delta':g.fillStyle=shade(c,.5);g.beginPath();g.moveTo(s*.9,0);g.lineTo(-s*.7,s*.95);g.lineTo(-s*.45,0);g.lineTo(-s*.7,-s*.95);g.closePath();g.fill();
-      g.fillStyle=c;g.beginPath();g.moveTo(s,0);g.lineTo(-s*.3,s*.5);g.lineTo(-s*.2,0);g.lineTo(-s*.3,-s*.5);g.closePath();g.fill();
-      g.fillStyle='rgba(255,255,255,.85)';g.fillRect(s*.1,-s*.08,s*.35,s*.16);break;
-    case 'disco':g.fillStyle=shade(c,.6);g.beginPath();g.ellipse(0,0,s*.9,s*.55,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(0,0,s*.6,s*.36,0,0,7);g.fill();
-      g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(s*.1,0,s*.2,0,7);g.fill();
-      g.fillStyle='#ffe066';for(let i=0;i<4;i++){const a=i*1.57+.78;g.fillRect(Math.cos(a)*s*.72-1,Math.sin(a)*s*.44-1,2,2)}break;
-    case 'agulha':g.fillStyle=c;g.beginPath();g.moveTo(s*1.3,0);g.lineTo(-s*.6,s*.18);g.lineTo(-s*.6,-s*.18);g.closePath();g.fill();
-      g.fillStyle=shade(c,.55);g.beginPath();g.moveTo(-s*.2,0);g.lineTo(-s*.75,s*.55);g.lineTo(-s*.55,0);g.lineTo(-s*.75,-s*.55);g.closePath();g.fill();
-      g.fillStyle='rgba(255,255,255,.9)';g.fillRect(s*.3,-s*.05,s*.5,s*.1);break;
-    case 'cristal':g.fillStyle=shade(c,.5);g.beginPath();g.moveTo(s,0);g.lineTo(0,s*.55);g.lineTo(-s*.7,0);g.lineTo(0,-s*.55);g.closePath();g.fill();
-      g.fillStyle=c;g.beginPath();g.moveTo(s,0);g.lineTo(0,s*.55);g.lineTo(0,-s*.55);g.closePath();g.fill();
-      g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(s,0);g.lineTo(0,-s*.55);g.lineTo(s*.2,0);g.closePath();g.fill();break;
-    case 'fenix':g.fillStyle=shade(c,.55);g.beginPath();g.moveTo(s*.6,0);g.quadraticCurveTo(-s*.1,s*1.1,-s*.9,s*.9);g.quadraticCurveTo(-s*.3,s*.3,-s*.5,0);
-      g.quadraticCurveTo(-s*.3,-s*.3,-s*.9,-s*.9);g.quadraticCurveTo(-s*.1,-s*1.1,s*.6,0);g.fill();
-      g.fillStyle=c;g.beginPath();g.moveTo(s,0);g.lineTo(-s*.4,s*.22);g.lineTo(-s*.4,-s*.22);g.closePath();g.fill();
-      g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(s*.45,0,s*.1,0,7);g.fill();break;
-    case 'pirata':g.fillStyle='#2a1a12';g.beginPath();g.moveTo(s,0);g.lineTo(s*.2,s*.5);g.lineTo(-s*.8,s*.7);g.lineTo(-s*.5,0);g.lineTo(-s*.8,-s*.7);g.lineTo(s*.2,-s*.5);g.closePath();g.fill();
-      g.strokeStyle=c;g.lineWidth=1.4;g.stroke();g.fillStyle=c;g.beginPath();g.arc(0,0,s*.22,0,7);g.fill();break;
-    default:g.fillStyle=shade(c,.55);g.beginPath();g.moveTo(s*.1,0);g.lineTo(-s*.75,s*.8);g.lineTo(-s*.45,0);g.lineTo(-s*.75,-s*.8);g.closePath();g.fill();
-      g.fillStyle=c;g.beginPath();g.moveTo(s,0);g.lineTo(-s*.5,s*.36);g.lineTo(-s*.35,0);g.lineTo(-s*.5,-s*.36);g.closePath();g.fill();
-      g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(s*.3,0,s*.26,s*.12,0,0,7);g.fill()}
+    case 'delta':
+      /* caça pesado de asa larga com canhões duplos frontais */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.75,0);g.lineTo(-s*.1,s*.95);g.lineTo(-s*.72,s*.82);g.lineTo(-s*.55,0);g.lineTo(-s*.72,-s*.82);g.lineTo(-s*.1,-s*.95);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.05,0);g.lineTo(s*.15,s*.42);g.lineTo(-s*.62,s*.55);g.lineTo(-s*.42,0);g.lineTo(-s*.62,-s*.55);g.lineTo(s*.15,-s*.42);g.closePath();g.fill();
+      g.fillStyle=hi;g.fillRect(s*.35,s*.34,s*.48,s*.1);g.fillRect(s*.35,-s*.44,s*.48,s*.1);
+      g.fillStyle=gl;g.beginPath();g.ellipse(s*.25,0,s*.28,s*.13,0,0,7);g.fill();break;
+    case 'disco':
+      /* cruzador discoide com anel metálico e cúpula central */
+      g.fillStyle=dk;g.beginPath();g.arc(0,0,s*.82,0,7);g.fill();
+      g.fillStyle=c;g.beginPath();g.arc(0,0,s*.64,0,7);g.fill();
+      g.fillStyle=dk;g.fillRect(s*.25,-s*.24,s*.65,s*.48);g.fillStyle=c;g.fillRect(s*.25,-s*.16,s*.58,s*.32);
+      g.fillStyle=hi;g.beginPath();g.arc(-s*.05,0,s*.24,0,7);g.fill();
+      g.fillStyle='#ffe066';for(let i=0;i<6;i++){const a=i*1.047+.52;g.fillRect(Math.cos(a)*s*.66-1,Math.sin(a)*s*.66-1,2,2)}break;
+    case 'agulha':
+      /* interceptador supersônico longilíneo com aletas traseiras */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.1,0);g.lineTo(-s*.85,s*.72);g.lineTo(-s*.52,0);g.lineTo(-s*.85,-s*.72);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.32,0);g.lineTo(s*.15,s*.22);g.lineTo(-s*.72,s*.26);g.lineTo(-s*.55,0);g.lineTo(-s*.72,-s*.26);g.lineTo(s*.15,-s*.22);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.moveTo(s*.95,0);g.lineTo(s*.2,s*.08);g.lineTo(s*.2,-s*.08);g.closePath();g.fill();break;
+    case 'cristal':
+      /* nave prismática facetada com asas flutuantes */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*1.05,0);g.lineTo(0,s*.55);g.lineTo(-s*.75,s*.25);g.lineTo(-s*.55,0);g.lineTo(-s*.75,-s*.25);g.lineTo(0,-s*.55);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.05,0);g.lineTo(s*.05,s*.42);g.lineTo(-s*.55,0);g.lineTo(s*.05,-s*.42);g.closePath();g.fill();
+      g.fillStyle=gl;g.beginPath();g.moveTo(s*.25,s*.58);g.lineTo(-s*.35,s*.82);g.lineTo(-s*.5,s*.52);g.closePath();g.fill();
+      g.beginPath();g.moveTo(s*.25,-s*.58);g.lineTo(-s*.35,-s*.82);g.lineTo(-s*.5,-s*.52);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.moveTo(s*.7,0);g.lineTo(s*.05,-s*.2);g.lineTo(-s*.2,0);g.lineTo(s*.05,s*.2);g.closePath();g.fill();break;
+    case 'fenix':
+      /* caça solar de asas curvadas duplas */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.55,0);g.quadraticCurveTo(s*.05,s*1.15,-s*.85,s*.92);g.quadraticCurveTo(-s*.28,s*.35,-s*.55,0);
+      g.quadraticCurveTo(-s*.28,-s*.35,-s*.85,-s*.92);g.quadraticCurveTo(s*.05,-s*1.15,s*.55,0);g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.05,0);g.lineTo(s*.1,s*.32);g.lineTo(-s*.65,s*.42);g.lineTo(-s*.42,0);g.lineTo(-s*.65,-s*.42);g.lineTo(s*.1,-s*.32);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.ellipse(s*.4,0,s*.24,s*.1,0,0,7);g.fill();break;
+    case 'red_1':case 'kharzul':
+      /* Khar'zul 1: raider angular de asas enflechadas para frente */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.9,s*.52);g.lineTo(-s*.25,s*.85);g.lineTo(-s*.78,s*.36);g.lineTo(-s*.5,0);g.lineTo(-s*.78,-s*.36);g.lineTo(-s*.25,-s*.85);g.lineTo(s*.9,-s*.52);g.lineTo(s*.35,-s*.18);g.lineTo(s*.35,s*.18);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.08,0);g.lineTo(s*.18,s*.32);g.lineTo(-s*.65,s*.24);g.lineTo(-s*.48,0);g.lineTo(-s*.65,-s*.24);g.lineTo(s*.18,-s*.32);g.closePath();g.fill();
+      g.fillStyle=hi;g.fillRect(s*.15,-s*.08,s*.38,s*.16);break;
+    case 'red_2':
+      /* Khar'zul 2: destróier pesado de casco duplo paralelo */
+      g.fillStyle=dk;g.fillRect(-s*.75,-s*.55,s*1.55,s*.36);g.fillRect(-s*.75,s*.19,s*1.55,s*.36);g.fillRect(-s*.55,-s*.22,s*.9,s*.44);
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.05,-s*.36);g.lineTo(-s*.62,-s*.48);g.lineTo(-s*.62,-s*.22);g.closePath();g.fill();
+      g.beginPath();g.moveTo(s*1.05,s*.36);g.lineTo(-s*.62,s*.48);g.lineTo(-s*.62,s*.22);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(-s*.05,0,s*.18,0,7);g.fill();break;
+    case 'red_3':
+      /* Khar'zul 3: interceptador de garras serrilhadas */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*1.0,s*.28);g.lineTo(s*.1,s*.86);g.lineTo(-s*.75,s*.52);g.lineTo(-s*.48,0);g.lineTo(-s*.75,-s*.52);g.lineTo(s*.1,-s*.86);g.lineTo(s*1.0,-s*.28);g.lineTo(s*.35,0);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*.75,0);g.lineTo(-s*.15,s*.44);g.lineTo(-s*.58,0);g.lineTo(-s*.15,-s*.44);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(s*.1,0,s*.14,0,7);g.fill();break;
+    case 'violet_1':case 'zelari':
+      /* Zelari 1: sonda psíquica de asas arqueadas */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.2,s*.95);g.quadraticCurveTo(s*.55,s*.35,-s*.7,s*.5);g.quadraticCurveTo(-s*.35,0,-s*.7,-s*.5);g.quadraticCurveTo(s*.55,-s*.35,s*.2,-s*.95);g.quadraticCurveTo(-s*.2,-s*.45,-s*.85,0);g.quadraticCurveTo(-s*.2,s*.45,s*.2,s*.95);g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.12,0);g.lineTo(s*.1,s*.28);g.lineTo(-s*.55,0);g.lineTo(s*.1,-s*.28);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(s*.22,0,s*.15,0,7);g.fill();break;
+    case 'violet_2':
+      /* Zelari 2: tridente geométrico com anel psíquico */
+      g.strokeStyle=md;g.lineWidth=Math.max(1.2,s*.16);g.beginPath();g.arc(-s*.1,0,s*.52,0,7);g.stroke();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.1,0);g.lineTo(-s*.55,s*.22);g.lineTo(-s*.55,-s*.22);g.closePath();g.fill();
+      g.fillStyle=dk;g.fillRect(-s*.35,-s*.68,s*1.1,s*.18);g.fillRect(-s*.35,s*.5,s*1.1,s*.18);
+      g.fillStyle=hi;g.beginPath();g.arc(-s*.1,0,s*.17,0,7);g.fill();break;
+    case 'violet_3':
+      /* Zelari 3: crescente astral com núcleo flutuante */
+      g.fillStyle=dk;g.beginPath();g.arc(-s*.05,0,s*.82,-2.2,2.2);g.arc(s*.3,0,s*.56,1.9,-1.9,true);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.arc(-s*.05,0,s*.66,-2.05,2.05);g.arc(s*.25,0,s*.44,1.8,-1.8,true);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(s*.55,0,s*.2,0,7);g.fill();break;
+    case 'green_1':case 'xylar':
+      /* Xylar 1: vespa biomecânica com pinças frontais */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*1.05,s*.32);g.lineTo(s*.3,s*.52);g.lineTo(-s*.65,s*.72);g.lineTo(-s*.4,0);g.lineTo(-s*.65,-s*.72);g.lineTo(s*.3,-s*.52);g.lineTo(s*1.05,-s*.32);g.lineTo(s*.55,-s*.14);g.lineTo(s*.55,s*.14);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.ellipse(-s*.05,0,s*.68,s*.32,0,0,7);g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(s*.25,0,s*.13,0,7);g.fill();break;
+    case 'green_2':
+      /* Xylar 2: escaravelho blindado largo */
+      g.fillStyle=dk;g.beginPath();g.ellipse(0,0,s*.82,s*.68,0,0,7);g.fill();
+      g.fillStyle=c;g.beginPath();g.ellipse(s*.08,0,s*.64,s*.48,0,0,7);g.fill();
+      g.fillStyle=dk;g.fillRect(-s*.5,-s*.06,s*1.15,s*.12);
+      g.fillStyle=hi;g.fillRect(s*.45,-s*.24,s*.38,s*.11);g.fillRect(s*.45,s*.13,s*.38,s*.11);break;
+    case 'green_3':
+      /* Xylar 3: predador de asas abertas */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.35,0);g.lineTo(-s*.25,s*1.0);g.lineTo(-s*.82,s*.55);g.lineTo(-s*.45,0);g.lineTo(-s*.82,-s*.55);g.lineTo(-s*.25,-s*1.0);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.05,0);g.lineTo(s*.1,s*.34);g.lineTo(-s*.62,s*.28);g.lineTo(-s*.62,-s*.28);g.lineTo(s*.1,-s*.34);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(0,0,s*.16,0,7);g.fill();break;
+    case 'pirata':case 'pirata_1':case 'corsario':
+      /* Corsário 1: gunship assimétrica sucateira */
+      g.fillStyle='#2b1d14';g.beginPath();g.moveTo(s*1.0,s*.08);g.lineTo(s*.25,s*.52);g.lineTo(-s*.75,s*.74);g.lineTo(-s*.58,0);g.lineTo(-s*.78,-s*.56);g.lineTo(s*.15,-s*.46);g.closePath();g.fill();
+      g.strokeStyle=c;g.lineWidth=Math.max(1.2,s*.15);g.stroke();
+      g.fillStyle=c;g.fillRect(-s*.35,-s*.22,s*.72,s*.44);g.fillStyle=hi;g.beginPath();g.arc(s*.15,0,s*.15,0,7);g.fill();break;
+    case 'pirata_2':
+      /* Corsário 2: cargueiro armado de reatores duplos */
+      g.fillStyle='#2b1d14';g.fillRect(-s*.72,-s*.58,s*1.38,s*1.16);
+      g.strokeStyle=c;g.lineWidth=Math.max(1.2,s*.15);g.strokeRect(-s*.72,-s*.58,s*1.38,s*1.16);
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.02,0);g.lineTo(s*.58,s*.5);g.lineTo(s*.58,-s*.5);g.closePath();g.fill();
+      g.fillStyle=hi;g.fillRect(-s*.48,-s*.44,s*.28,s*.2);g.fillRect(-s*.48,s*.24,s*.28,s*.2);break;
+    case 'neutral':
+      /* drone sentinela autônomo compacto */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.75,0);g.lineTo(s*.1,s*.68);g.lineTo(-s*.68,s*.44);g.lineTo(-s*.5,0);g.lineTo(-s*.68,-s*.44);g.lineTo(s*.1,-s*.68);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*.85,0);g.lineTo(0,s*.36);g.lineTo(-s*.52,0);g.lineTo(0,-s*.36);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(s*.08,0,s*.15,0,7);g.fill();break;
+    default:
+      /* Flecha (std): caça interceptador detalhado com asas duplas, turbinas e cockpit */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.25,0);g.lineTo(-s*.22,s*.92);g.lineTo(-s*.75,s*.78);g.lineTo(-s*.46,0);g.lineTo(-s*.75,-s*.78);g.lineTo(-s*.22,-s*.92);g.closePath();g.fill();
+      pod(-s*.68,-s*.34,s*.45,s*.22);pod(-s*.68,s*.34,s*.45,s*.22);
+      g.fillStyle=c;g.beginPath();g.moveTo(s*1.08,0);g.lineTo(s*.2,s*.32);g.lineTo(-s*.58,s*.38);g.lineTo(-s*.4,0);g.lineTo(-s*.58,-s*.38);g.lineTo(s*.2,-s*.32);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.ellipse(s*.32,0,s*.28,s*.11,0,0,7);g.fill()}
 }
-const styleOf=o=>o===1?save.eq.ship:o===5?'pirata':'std';
 function planetSkin(g,k,x,y,r,t){g.save();
   if(k==='ouro'){g.strokeStyle='rgba(255,201,64,.95)';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,r*1.6,r*.38,-.3,0,7);g.stroke();
     g.strokeStyle='rgba(255,240,180,.6)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,r*1.78,r*.45,-.3,0,7);g.stroke();
@@ -1249,10 +1355,8 @@ function crown(x,y,s){X.fillStyle='#ffc940';X.shadowColor='#ffc940';X.shadowBlur
 /* naves em órbita: a quantidade mostra se a guarnição é pequena, média ou grande */
 const orbitN=t=>t<1?0:t<8?2:t<20?4:t<40?6:t<70?9:t<110?12:16;
 function mini(x,y,a,c,s,al,st){const z=cam.z,co=Math.cos(a)*DPR*z,si=Math.sin(a)*DPR*z;X.setTransform(co,si,-si,co,(x*z+cam.ox)*DPR,(y*z+cam.oy)*DPR);X.globalAlpha=al;
-  X.fillStyle='#ffb35a';X.fillRect(-s*1.15,-s*.16,s*.55,s*.32);
-  if(st&&st!=='std'){hull(X,st,s*.95,c);return}
-  X.fillStyle=c;X.beginPath();X.moveTo(s,0);X.lineTo(-s*.75,s*.62);X.lineTo(-s*.4,0);X.lineTo(-s*.75,-s*.62);X.closePath();X.fill();
-  X.fillStyle='rgba(255,255,255,.85)';X.fillRect(0,-s*.1,s*.45,s*.2)}
+  X.fillStyle=c;X.fillRect(-s*1.05,-s*.14,s*.48,s*.28);
+  hull(X,st||'std',s*.92,c)}
 function orbit(p,t,front){
   const k=orbitN(p.t);if(!k)return;
   const x=px(p),y=py(p),ro=rad(p)+11,ct=Math.cos(p.tilt),st=Math.sin(p.tilt),c=COL[p.o],s=Math.max(4.5,S*.011);
@@ -1520,7 +1624,7 @@ function brief(i){curIdx=i;const L=LV[i];
   let h=`<div><b>${goal}</b></div>`;
   if(L.boss)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 22V10l6 6 5-9 5 9 6-6v12z" fill="#ffc940"/></svg><span><b>Chefe: ${L.boss.n}</b> — ${L.boss.d}</span></div>`;
   if(save.best[i])h+=`<div><span class="dot" style="background:#3ec6ff"></span>Seu recorde nesta missão: ${fmt(save.best[i])}</div>`;
-  if(i<3)h+=`<div><span class="dot" style="background:#ffc940"></span>Habilidades (embaixo do mapa) custam moedas: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.</div>`;
+  if(i<3)h+=`<div><span class="dot" style="background:#3ec6ff"></span>Habilidades (embaixo do mapa) usam Energia Tática recarregada durante a partida: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.</div>`;
   for(let o=2;o<=L.e+1;o++)h+=`<div><span class="dot" style="background:${COL[o]}"></span>${NAME[o]} começa ${PERS[(L.pers||[])[o-2]||'bal']}</div>`;
   if(i<4)h+=`<div>Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.</div>`;
   if(i<4)h+=`<div>Cada planeta tem um alcance (o anel ao arrastar). Depois do anel interno a frota perde tropas na viagem, até 30%. Relés alcançam mais longe e não perdem nada.</div>`;
@@ -1540,7 +1644,7 @@ $('bBack').onclick=levels;
 function start(L){if(tut)tutEnd(false);
   if((L.mapK||1)>1&&!L._sc){const k=L.mapK,a=k*k*.8;L._sc=1;L.pl=Math.round(L.pl*a);
     if(L.ty){const t={};for(const[x,n]of Object.entries(L.ty))t[x]=Math.round(n*k);L.ty=t}
-    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
+    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
 $('bStart').onclick=()=>start(Object.assign({seed:1000+curIdx*7919},LV[curIdx]));
@@ -1763,22 +1867,27 @@ function tutDraw(t){if(!tut||!running)return;const s=tut.steps[tut.k];if(!s)retu
     X.globalAlpha=.35;X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.stroke();X.globalAlpha=1}
   if(s.zone==='neb')for(const n of world.nebs||[]){X.strokeStyle=`rgba(255,201,64,${.55+.4*pu})`;X.lineWidth=3;X.beginPath();X.arc(n.x*W,n.y*H,n.r*S+6,0,7);X.stroke()}}
 
-/* ===== habilidades ativas (pagas com moedas) ===== */
-const ABIL={shield:{n:'Escudo',c:40,tgt:'own',d:'Seu planeta fica imune a ataques por 12 s.'},
-  shock:{n:'Choque',c:60,tgt:'foe',d:'Um raio tira 35% das tropas de um planeta que não é seu.'},
-  freeze:{n:'Congelar',c:50,tgt:'enemy',d:'Planeta inimigo para de produzir e de enviar por 15 s.'}};
+/* ===== habilidades ativas (usam Energia Tática da partida, sem gastar moedas da loja) ===== */
+const ABIL={shield:{n:'Escudo',c:45,cd:18,tgt:'own',d:'Seu planeta fica imune a ataques por 12 s.'},
+  shock:{n:'Choque',c:65,cd:22,tgt:'foe',d:'Um raio tira 35% das tropas de um planeta que não é seu.'},
+  freeze:{n:'Congelar',c:55,cd:20,tgt:'enemy',d:'Planeta inimigo para de produzir e de enviar por 15 s.'}};
 let abilCd={},targeting=null,swallow=false;
-function abilUI(){for(const k in ABIL){const b=$('ab-'+k);const cd=abilCd[k]||0;b.classList.toggle('on',targeting===k);
-  b.disabled=!running||paused;b.querySelector('em i').textContent=cd>0?fmt(cd/TS()):cur&&cur.tutFree&&!cur.freeUsed[k]?'grátis':money(ABIL[k].c);b.querySelector('em svg').style.display=cd>0?'none':''}}
+function abilUI(){
+  const eInt=Math.floor(energy);
+  if($('engBar'))$('engBar').style.width=Math.max(0,Math.min(100,energy/ENERGY_MAX*100))+'%';
+  if($('engVal'))$('engVal').textContent=eInt+'/'+ENERGY_MAX;
+  for(const k in ABIL){const b=$('ab-'+k);const cd=abilCd[k]||0,free=!!(cur&&cur.tutFree&&!cur.freeUsed[k]),low=!free&&energy<ABIL[k].c;
+    b.classList.toggle('on',targeting===k);b.classList.toggle('low',running&&!paused&&cd<=0&&low);
+    b.disabled=!running||paused;b.querySelector('em i').textContent=cd>0?fmt(cd/TS()):free?'grátis':ABIL[k].c}}
 document.querySelectorAll('[id^=ab-]').forEach(b=>b.onclick=()=>{if(!running||paused)return;const k=b.id.slice(3);
   if(targeting===k){targeting=null;abilUI();return}
   if((abilCd[k]||0)>0)return say(`${ABIL[k].n} recarregando`);
-  if(save.coins<ABIL[k].c&&!(cur.tutFree&&!cur.freeUsed[k]))return say('Moedas insuficientes');
+  if(energy<ABIL[k].c&&!(cur.tutFree&&!cur.freeUsed[k]))return say(`Energia insuficiente (${Math.floor(energy)}/${ABIL[k].c})`);
   targeting=k;say(ABIL[k].tgt==='own'?`${ABIL[k].n}: toque em um planeta seu`:ABIL[k].tgt==='foe'?`${ABIL[k].n}: toque em um planeta que não é seu`:`${ABIL[k].n}: toque em um planeta inimigo`);abilUI()});
 function useAbil(k,p){const A=ABIL[k];
   const ok=p&&(A.tgt==='own'?p.o===1:A.tgt==='foe'?p.o!==1:(p.o>=2&&p.o<=4));
   if(!ok){say(A.tgt==='own'?'Escolha um planeta seu':A.tgt==='foe'?'Escolha um planeta que não seja seu':'Escolha um planeta de um império inimigo');return}
-  const free=cur.tutFree&&!cur.freeUsed[k];if(free)cur.freeUsed[k]=1;else save.coins-=A.c;store();abilCd[k]=25;if(k==='shock')tutF.shock=1;sfx(k);buzz(k==='shock'?'shock':'send');targeting=null;save.stats.abil[k]=(save.stats.abil[k]||0)+1;
+  const free=cur.tutFree&&!cur.freeUsed[k];if(free)cur.freeUsed[k]=1;else energy=Math.max(0,energy-A.c);store();abilCd[k]=A.cd;if(k==='shock')tutF.shock=1;sfx(k);buzz(k==='shock'?'shock':'send');targeting=null;save.stats.abil[k]=(save.stats.abil[k]||0)+1;
   const x=px(p),y=py(p),r=rad(p);
   if(k==='shield'){p.shieldT=12;burst(x,y,'#7fe3ff',34);fx.push({k:'ring',x,y,r,c:'#7fe3ff',t:0,life:.9});fx.push({k:'txt',x,y:y-r-18,c:'#7fe3ff',t:0,life:1.4,txt:'Escudo!'})}
   if(k==='shock'){const l=Math.max(8,Math.round(p.t*.35));p.t=Math.max(0,p.t-l);p.flash=1;

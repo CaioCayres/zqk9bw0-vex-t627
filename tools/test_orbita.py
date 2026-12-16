@@ -65,14 +65,14 @@ const paid=l=>COST.slice(0,l).reduce((a,b)=>a+b,0);
 {m_pskins.group(0)}
 {m_rew.group(0)}
 
-// 1. 5-level research curve totaling 28,200 across 6 stats
-if (COST.length !== 5) throw new Error('COST must have 5 levels, got ' + COST.length);
-if (paid(5) !== 4700) throw new Error('paid(5) expected 4700, got ' + paid(5));
-const totalRes = paid(5) * 6;
+// 1. 10-level research curve totaling 51,300 across 6 stats
+if (COST.length !== 10) throw new Error('COST must have 10 levels, got ' + COST.length);
+if (paid(10) !== 8550) throw new Error('paid(10) expected 8550, got ' + paid(10));
+const totalRes = paid(10) * 6;
 const totalShipCoins = SHIPS.reduce((a,s)=>a+(s.gem?0:s.p), 0);
 const totalPlanetCoins = PSKINS.reduce((a,s)=>a+(s.gem?0:s.p), 0);
-if (totalRes + totalShipCoins + totalPlanetCoins !== 39650) {{
-  throw new Error('Expected 39650 total Credit sink, got ' + (totalRes + totalShipCoins + totalPlanetCoins));
+if (totalRes + totalShipCoins + totalPlanetCoins !== 62750) {{
+  throw new Error('Expected 62750 total Credit sink, got ' + (totalRes + totalShipCoins + totalPlanetCoins));
 }}
 
 // 2. 4 prestige alien ships priced in gems
@@ -102,9 +102,9 @@ if (bossReplay.rows.some(r => String(r[0]).startsWith('Chefe:'))) {{
   throw new Error('Boss replay must not repeat full boss bounty');
 }}
 
-// 4. cleanSave supports 5-level research, gems, shields, ecoV
-const c = cleanSave({{coins: 5000, gems: 30, shields: 2, ecoV: 3, up: {{prod: 5, spd: 4, def: 9}}}});
-if (c.up.prod !== 5 || c.up.def !== 5 || c.gems !== 30 || c.shields !== 2 || c.ecoV !== 3) {{
+// 4. cleanSave supports 10-level research, gems, shields, ecoV
+const c = cleanSave({{coins: 5000, gems: 30, shields: 2, ecoV: 3, up: {{prod: 10, spd: 7, def: 15}}}});
+if (c.up.prod !== 10 || c.up.def !== 10 || c.gems !== 30 || c.shields !== 2 || c.ecoV !== 3) {{
   throw new Error('cleanSave failed new economy fields: ' + JSON.stringify(c));
 }}
 
@@ -272,7 +272,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v7'" in sw or 'V="orbita-v7"' in sw, "sw.js must be orbita-v7"
+    assert "V='orbita-v8'" in sw or 'V="orbita-v8"' in sw, "sw.js must be orbita-v8"
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
     assert m_csp and 'unsafe-eval' not in m_csp.group(1), 'Strict CSP must be preserved'

@@ -102,7 +102,13 @@ if (bossReplay.rows.some(r => String(r[0]).startsWith('Chefe:'))) {{
   throw new Error('Boss replay must not repeat full boss bounty');
 }}
 
-// 4. cleanSave supports 10-level research, gems, shields, ecoV
+// 3c. Final boss (Emperor) awards extra Coroa do Imperador bonus on first clear, 0 on replay
+const empFirst = campWinRewards({{dv: 1.0, sec: 6, boss: {{n:'Imperador', r:'emperor'}}, lost: false}}, 3, 0);
+if (empFirst.gems !== 70 || !empFirst.rows.some(r => r[0] === 'Coroa do Imperador' && r[1] === 150)) {{
+  throw new Error('Emperor first clear bonus wrong: ' + JSON.stringify(empFirst));
+}}
+const empReplay = campWinRewards({{dv: 1.0, sec: 6, boss: {{n:'Imperador', r:'emperor'}}, lost: false}}, 3, 3);
+if (empReplay.gems !== 0) throw new Error('Emperor replay must award 0 gems');
 const c = cleanSave({{coins: 5000, gems: 30, shields: 2, ecoV: 3, up: {{prod: 10, spd: 7, def: 15}}}});
 if (c.up.prod !== 10 || c.up.def !== 10 || c.gems !== 30 || c.shields !== 2 || c.ecoV !== 3) {{
   throw new Error('cleanSave failed new economy fields: ' + JSON.stringify(c));
@@ -272,7 +278,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v10'" in sw or 'V="orbita-v10"' in sw, "sw.js must be orbita-v10"
+    assert "V='orbita-v11'" in sw or 'V="orbita-v11"' in sw, "sw.js must be orbita-v11"
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
     assert m_csp and 'unsafe-eval' not in m_csp.group(1), 'Strict CSP must be preserved'
@@ -370,6 +376,63 @@ if (!ok || sent.length < 3) throw new Error('Insano logistics expected >=3 rear 
 print('DIFFICULTY_RUNTIME_OK moves=' + sent.length);
 """
     assert 'DIFFICULTY_RUNTIME_OK' in run_jsc(smoke)
+
+    # Final Boss (Emperor) 3-phase runtime test + Decreto Orbital Shield counterplay
+    m_emp = re.search(r'function emperorStep\(dt\)\{[\s\S]*?\n\}', js)
+    assert m_emp, 'Missing emperorStep(dt) for multi-phase final boss'
+    assert "L.n='Trono do Imperador'" in js, 'Missing handcrafted Mission 105 Trono do Imperador'
+    emp_code = f"""
+let cur = {{ boss: {{ n: 'Imperador', r: 'emperor' }} }};
+const bossIs = r => !!(cur && cur.boss && cur.boss.r === r);
+let el = 10, fx = [];
+const px = p => p.x * 800, py = p => p.y * 800, rad = p => p.r * 800;
+const dist = (a, b) => Math.hypot(px(a) - px(b), py(a) - py(b));
+const reach = () => 300;
+const banners = [];
+const banner = t => banners.push(t);
+const sfx = () => {{}};
+const buzz = () => {{}};
+const burst = () => {{}};
+var planets = [
+  {{ x: 0.2, y: 0.8, r: 0.058, o: 1, t: 60, shieldT: 0 }},
+  {{ x: 0.8, y: 0.2, r: 0.082, o: 2, t: 85, shMax: 60, sh: 30, shieldT: 0 }},
+  {{ x: 0.7, y: 0.3, r: 0.04, o: 2, t: 25, shMax: 24, sh: 10, shieldT: 0 }},
+  {{ x: 0.6, y: 0.25, r: 0.04, o: 2, t: 25, shMax: 24, sh: 10, shieldT: 0 }},
+];
+var world = {{ emp: {{ phase: 1, decreeT: 26, warn: null, startT: 85, peakP: 3 }} }};
+{m_emp.group(0)}
+
+// Drop capital below 45 -> must trigger Phase 2 + refill shields + surge troops
+planets[1].t = 40;
+emperorStep(0.5);
+if (world.emp.phase !== 2) throw new Error('Expected Phase 2, got ' + world.emp.phase);
+if (planets[1].sh !== 60 || planets[1].t < 55) throw new Error('Phase 2 surge/shield refill failed');
+
+// Trigger Decreto Orbital warning, then shield planet -> must block with 0 damage
+world.emp.decreeT = 0.1;
+emperorStep(0.2);
+if (!world.emp.warn || world.emp.warn.p !== planets[0]) throw new Error('Decreto Orbital failed to target player');
+planets[0].shieldT = 10;
+const tBeforeShield = planets[0].t;
+emperorStep(3.6);
+if (planets[0].t !== tBeforeShield) throw new Error('Shield failed to block Decreto Orbital');
+
+// Trigger Decreto Orbital without shield -> must deal 20% damage
+planets[0].shieldT = 0;
+world.emp.decreeT = 0.1;
+emperorStep(0.2);
+const tBeforeHit = planets[0].t;
+emperorStep(3.6);
+if (planets[0].t >= tBeforeHit) throw new Error('Unshielded Decreto Orbital dealt no damage');
+
+// Drop capital below 24 -> must trigger Phase 3 Royal Guard + emergency shield
+planets[1].t = 20;
+emperorStep(0.2);
+if (world.emp.phase !== 3) throw new Error('Expected Phase 3, got ' + world.emp.phase);
+if (planets[1].shieldT < 4 || planets[1].t < 50) throw new Error('Phase 3 Royal Guard failed');
+print('EMPEROR_BOSS_OK banners=' + banners.length);
+"""
+    assert 'EMPEROR_BOSS_OK' in run_jsc(emp_code)
 
 
 def main() -> int:

@@ -419,12 +419,12 @@ const MODS={fog:'Névoa — você só vê as tropas de planetas ao alcance dos s
 const LIVE=['orbit','comets','blackhole','nebula'],EVT=['storm','revolt','pirates'];
 /* chefes: o último planeta de cada setor tem um império com regra própria (sempre o Vermelho) */
 const BOSS=[
- {n:'Colosso Carmesim',r:'colosso',d:'A capital é gigante e produz o dobro.'},
- {n:'Aegis',r:'shield',d:'Todos os planetas do chefe têm um escudo que se regenera.'},
- {n:'Enxameador',r:'fast',d:'As frotas do chefe voam 50% mais rápido e ele ataca com o dobro da frequência.'},
- {n:'Fantasma',r:'ghost',d:'Você nunca vê quantas tropas o chefe tem.'},
- {n:'Vampiro Estelar',r:'vampire',d:'Os planetas do chefe sugam tropas dos vizinhos ao alcance.'},
- {n:'Hidra',r:'hydra',d:'Cada planeta que o chefe perde reforça a capital com 20 tropas.'},
+ {n:'Colosso Carmesim',r:'colosso',d:'Capital gigante blindada (−15% dano) com produção 2× e Salva Titânica periódica.'},
+ {n:'Aegis',r:'shield',d:'Escudos regenerativos em rede e Pulso Égide; quebre o escudo ou use Choque para travá-lo por 6s.'},
+ {n:'Enxameador',r:'fast',d:'Frotas +50% rápidas, IA 2×, resiste a nebulosas e entra em Frenesi de Enxame periódico.'},
+ {n:'Fantasma',r:'ghost',d:'Tropas ocultas (?), frotas semi-invisíveis e Salto Espectral que teleporta reforços.'},
+ {n:'Vampiro Estelar',r:'vampire',d:'Suga tropas vizinhas, rouba 25% das baixas em combate e dispara Eclipse Sanguíneo (dreno 2×).'},
+ {n:'Hidra',r:'hydra',d:'Cada planeta perdido envia +20 tropas à Capital e ela brota 2 cabeças se encurralada (Congelar bloqueia!).'},
  {n:'Imperador',r:'emperor',d:'Batalha em 3 fases: dois generais aliados, cidadela com escudo regenerativo, dreno estelar e Decreto Orbital.'}];
 /* mecânicas novas apresentadas aos poucos no setor 2 */
 const INTRO={15:['orbit'],17:['nebula'],19:['storm'],20:['comets'],24:['pirates'],25:['blackhole'],27:['revolt']};
@@ -463,12 +463,20 @@ const INTRO={15:['orbit'],17:['nebula'],19:['storm'],20:['comets'],24:['pirates'
     L.n=n;L.txt=txt;LV.push(L);
   }
 })();
+const BOSS_LV={
+  14:{n:'Forja do Colosso',e:2,pl:17,bk:'D',mods:[],ty:{fab:3,forte:2},pers:['agg','def'],par:320,tip:'Congele a Capital para travar a produção 2× e a Salva Titânica.'},
+  29:{n:'Bastião de Aegis',e:2,ally:1,ex:1,pl:18,bk:'F',mods:['ally','orbit'],ty:{forte:4,rele:2},pers:['def','bal'],par:360,tip:'Use ataques sincronizados ou Choque para quebrar o escudo por 6s.'},
+  44:{n:'Colmeia Carmesim',e:2,pl:17,mapK:1.15,bk:'',mods:['swarm','nebula'],ty:{rele:3,fab:2},pers:['agg','exp'],par:340,tip:'Segure Fortes na linha de frente e use Escudo no Frenesi.'},
+  59:{n:'Véu Espectral',e:2,ex:1,pl:16,mapK:1.3,bk:'C',mods:['fog','comets'],ty:{rele:3,forte:2},pers:['opo','def'],par:350,tip:'Observe os clarões de partida e mantenha fronteiras guarnecidas.'},
+  74:{n:'Fenda Sanguínea',e:2,ex:1,pl:16,mapK:1.45,bk:'G',mods:['blackhole','scarce'],ty:{fab:3,forte:2},pers:['agg','opo'],par:360,tip:'Atire de longe via Relés; planetas com Escudo ou Congelados travam o dreno.'},
+  89:{n:'Ninho da Hidra',e:3,ally:1,ex:2,pl:17,mapK:1.55,bk:'H',mods:['ally','revolt'],ty:{fab:2,forte:2,rele:2},pers:['agg','def','exp'],par:380,tip:'Congele a Capital da Hidra para bloquear o reforço de +20 tropas e o brotamento.'},
+  104:{n:'Trono do Imperador',e:3,ally:1,ex:2,pl:18,mapK:1.65,bk:'E',mods:['ally','nebula'],ty:{fab:2,forte:2,rele:2},pers:['agg','def','opo'],par:340,tip:'Use Escudo ou evacue quando um planeta for marcado pelo Decreto Orbital.'}
+};
 LV.forEach((L,i)=>{L.dv=i===0?.12:i===1?.18:i===2?.24:+(.28+(i-3)*.72/(LV.length-4)).toFixed(3);L.neu=L.tutNeu??+(.88+i*.67/(LV.length-1)).toFixed(3);L.belts=BELTS[L.bk??PLAN[i]]||[];L.sec=Math.floor(i/15);if(i>=30&&!L.mapK)L.mapK=[1,1,1.15,1.3,1.45,1.6,1.75][L.sec];
   L.mods=[...(L.mods||[]),...(INTRO[i]||[])];if(L.mods.includes('orbit'))L.belts=[];
-  if(i%15===14){L.boss=BOSS[L.sec];L.obj='kill';L.goal=2;L.lim=0;L.txt=`Chefe do setor: ${L.boss.n}. ${L.boss.d} Derrote-o para fechar o setor.`}
-  if(i===LV.length-1){L.n='Trono do Imperador';L.e=3;L.ally=1;L.ex=2;L.pl=18;L.mapK=1.65;L.bk='E';L.belts=BELTS.E||[];L.mods=['ally','nebula'];
-    L.ty={fab:2,forte:2,rele:2};L.pers=['agg','def','opo'];L.par=340;L.boss=BOSS[6];L.obj='kill';L.goal=2;L.lim=0;
-    L.txt='Chefe Final: Imperador. Comanda dois generais aliados em 3 fases — escudos regenerativos, dreno estelar e Decreto Orbital (use Escudo ou evacue quando um planeta for marcado!).'}});
+  if(i%15===14){const sp=BOSS_LV[i];if(sp){Object.assign(L,sp);L.belts=sp.mods&&sp.mods.includes('orbit')?[]:(BELTS[sp.bk]||[])}
+    L.boss=BOSS[L.sec];L.obj='kill';L.goal=2;L.lim=0;
+    L.txt=`${i===LV.length-1?'Chefe Final':'Chefe do setor'}: ${L.boss.n}. ${L.boss.d}`+(sp&&sp.tip?' Dica: '+sp.tip:'')}});
 const hasMod=m=>!!(cur&&cur.mods&&cur.mods.includes(m));
 const UPS=[
  {k:'prod',n:'Produção',d:'+5% tropas por segundo'},
@@ -619,7 +627,7 @@ const reachBase=p=>S*(.55+(p.r/.06)*.25)*(p.k==='rele'?1.6:1);
 const reach=p=>reachBase(p)*(p.o===1?1+.04*up.nav:p.o>1&&p.o<5?1+.1*dvOf():1);
 const inReach=(s,d)=>dist(s,d)<=reach(s);
 const lossOf=(s,d)=>s.k==='rele'?0:Math.max(0,Math.min(1,(dist(s,d)/reach(s)-.45)/.55))*.3;
-const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.03*up.def:o>1&&o<5?1-.1*dvOf():1);
+const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.03*up.def:o>1&&o<5?1-.1*dvOf():1)*(bossIs('colosso')&&d===planets[1]&&o===2?.85:1);
 const armor=d=>armorAs(d,d.o);
 
 let belts=[],beltC=null;
@@ -727,14 +735,61 @@ function worldStep(dt,rdt){
   if(cur.obj==='surv'){world.waveT-=dt;if(world.waveT<=0){world.wave++;const k=world.wave;world.waveT=Math.max(14,28-k*.8);
     if(k>1){const g=Math.round(3+1.5*(k-1)),gm=(k-1)%5===0?2:0;matchCoins+=g;matchGems+=gm;say(`Onda ${k-1} resistida! +${g} moedas${gm?` +${gm}💎`:''}`)}
     pirateRaid(1+Math.floor(k/3),Math.round(7+5.8*k+.4*k*k),true)}}
-  for(const p of planets){if(p.shieldT>0)p.shieldT-=dt;if(p.frozenT>0)p.frozenT-=dt;
-    if(p.shMax){if(p.o===2)p.sh=Math.min(p.shMax,(p.sh||0)+(bossIs('emperor')?3.5:2.5)*dt);else{p.shMax=0;p.sh=0}}}
-  if(bossIs('vampire'))for(const b of planets){if(b.o!==2)continue;
-    for(const q of planets){if(!q.o||q.o===2||q.o===5||q.t<=1||q.shieldT>0)continue;
-      if(dist(b,q)<reach(b)*.7){const x=Math.min(q.t-1,.3*dt);q.t-=x;b.t+=x}}}
-  emperorStep(dt);
+  for(const p of planets){if(p.shieldT>0)p.shieldT-=dt;if(p.frozenT>0)p.frozenT-=dt;if(p.shBreak>0)p.shBreak=Math.max(0,p.shBreak-dt);
+    if(p.shMax){if(p.o===2){if(!(p.shBreak>0))p.sh=Math.min(p.shMax,(p.sh||0)+(bossIs('emperor')?3.5:2.8)*dt)}else{p.shMax=0;p.sh=0;p.shBreak=0}}}
+  if(bossIs('vampire')){const dr=(world.bossSt&&world.bossSt.eclipse>0?.8:.4)*dt;
+    for(const b of planets){if(b.o!==2||b.frozenT>0)continue;
+      for(const q of planets){if(!q.o||q.o===2||q.o===5||q.t<=1||q.shieldT>0)continue;
+        if(dist(b,q)<reach(b)*.72){const x=Math.min(q.t-1,dr);q.t-=x;b.t+=x}}}}
+  bossStep(dt);emperorStep(dt);
   for(const k in abilCd)abilCd[k]=Math.max(0,abilCd[k]-dt);
   if(world.banner){world.banner.t+=rdt;if(world.banner.t>world.banner.life)world.banner=null}
+}
+function bossFleet(s,d,n){if(stormOn()||s.frozenT>0||n<1||s===d)return;
+  const v=speedOf(s,s.o),dd=Math.max(1,dist(s,d));
+  fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28})}
+function bossStep(dt){
+  if(!cur||!cur.boss||!world.bossSt)return;
+  const st=world.bossSt,r=cur.boss.r,mine=planets.filter(p=>p.o===2);if(!mine.length)return;
+  const c0=planets[1],cAlive=c0&&c0.o===2;
+  if(r==='colosso'){
+    if(!cAlive||c0.frozenT>0){st.charge=0;return}
+    if(st.charge>0){st.charge-=dt;
+      if(st.charge<=0){const tgt=planets.filter(p=>p.o===1&&inReach(c0,p)&&!blocked(c0,p)).sort((a,b)=>dist(c0,a)-dist(c0,b))[0];
+        if(tgt){bossFleet(c0,tgt,12);c0.flash=1;fx.push({k:'ring',x:px(c0),y:py(c0),r:rad(c0),c:'#ff7043',t:0,life:.9});sfx('boss')}
+        else{c0.t+=12;c0.flash=1;fx.push({k:'txt',x:px(c0),y:py(c0)-rad(c0)-18,c:'#ff7043',t:0,life:1.3,txt:'+12'})}}}
+    else if((st.t-=dt)<=0){st.t=26;st.charge=2.5;banner('Colosso prepara Salva Titânica!','#ff7043');sfx('alarm')}
+  }else if(r==='shield'){
+    if((st.t-=dt)<=0){st.t=30;
+      const tgt=mine.slice().sort((a,b)=>(b===c0?100:0)+pressure(2,b)-((a===c0?100:0)+pressure(2,a)))[0];
+      if(tgt){tgt.shieldT=Math.max(tgt.shieldT||0,6);fx.push({k:'ring',x:px(tgt),y:py(tgt),r:rad(tgt),c:'#7fe3ff',t:0,life:1});burst(px(tgt),py(tgt),'#7fe3ff',22)}
+      for(const p of mine)if(p.shMax&&!(p.shBreak>0))p.sh=Math.min(p.shMax,(p.sh||0)+10);
+      banner('Pulso Égide! Escudos reforçados!','#7fe3ff');sfx('shield')}
+  }else if(r==='fast'){
+    if(st.frenzy>0){st.frenzy-=dt;if(st.frenzy<=0)st.frenzy=0}
+    else if((st.t-=dt)<=0){st.t=24;st.frenzy=7;
+      for(const p of mine)if(!(p.frozenT>0)){p.t+=4;p.flash=.8;fx.push({k:'ring',x:px(p),y:py(p),r:rad(p),c:'#ff5470',t:0,life:.7})}
+      banner('Frenesi de Enxame! Frotas aceleradas!','#ff5470');sfx('boss')}
+  }else if(r==='ghost'){
+    if((st.t-=dt)<=0){st.t=26;
+      const src=mine.filter(p=>p.t>=12&&!(p.frozenT>0)).sort((a,b)=>pressure(2,a)-pressure(2,b))[0];
+      const dst=mine.filter(p=>p!==src).sort((a,b)=>pressure(2,b)-pressure(2,a))[0]||c0;
+      if(src&&dst&&src!==dst){const mv=Math.max(5,Math.floor(src.t*.4));src.t-=mv;dst.t+=mv;dst.flash=1;
+        burst(px(src),py(src),'#b57cff',18);burst(px(dst),py(dst),'#b57cff',24);fx.push({k:'ring',x:px(dst),y:py(dst),r:rad(dst),c:'#b57cff',t:0,life:.9});
+        banner('O Fantasma deslocou suas tropas nas sombras!','#b57cff');sfx('boss')}}
+  }else if(r==='vampire'){
+    if(st.eclipse>0){st.eclipse-=dt;if(st.eclipse<=0)st.eclipse=0}
+    else if((st.t-=dt)<=0){st.t=30;st.eclipse=6;
+      for(const p of mine)if(!(p.frozenT>0))fx.push({k:'ring',x:px(p),y:py(p),r:rad(p),c:'#ff3b6b',t:0,life:.9});
+      banner('Eclipse Sanguíneo! Dreno dobrado por 6s!','#ff3b6b');sfx('boss');buzz('alarm')}
+  }else if(r==='hydra'){
+    if(cAlive&&!(c0.frozenT>0)&&c0.t<capAs(c0,2)*.5)c0.t+=1.5*dt;
+    if(cAlive&&!(c0.frozenT>0)&&mine.length<=2){
+      if((st.t-=dt)<=0){st.t=25;
+        const tgts=planets.filter(p=>p.o!==2&&inReach(c0,p)&&!blocked(c0,p)).sort((a,b)=>(a.o===0?0:10)+a.t-((b.o===0?0:10)+b.t)).slice(0,2);
+        if(tgts.length){for(const d of tgts)bossFleet(c0,d,14);c0.flash=1;fx.push({k:'ring',x:px(c0),y:py(c0),r:rad(c0),c:'#ff5470',t:0,life:1});
+          banner('Duas cabeças brotam da Hidra!','#ff5470');sfx('boss')}}}
+  }
 }
 function emperorStep(dt){
   if(!bossIs('emperor')||!world.emp)return;
@@ -793,9 +848,10 @@ function drawWorldBack(t){
       X.beginPath();X.arc(0,0,c0*(1.55+i*.55),0,Math.PI*1.55);X.stroke();X.restore()}
     X.fillStyle='#000';X.beginPath();X.arc(x,y,c0,0,7);X.fill();
     X.strokeStyle='rgba(255,210,150,.95)';X.lineWidth=1.6;X.shadowColor='#ff9f43';X.shadowBlur=12;X.beginPath();X.arc(x,y,c0+1.5,0,7);X.stroke();X.shadowBlur=0}
-  if(bossIs('vampire')&&running){X.strokeStyle=`rgba(255,84,112,${.2+.12*Math.sin(t*4)})`;X.lineWidth=1.3;X.setLineDash([2,6]);X.lineDashOffset=-t*20;
-    for(const b of planets){if(b.o!==2)continue;for(const q of planets){if(!q.o||q.o===2||q.o===5)continue;
-      if(dist(b,q)<reach(b)*.7){X.beginPath();X.moveTo(px(q),py(q));X.lineTo(px(b),py(b));X.stroke()}}}X.setLineDash([])}
+  if(bossIs('vampire')&&running){const ecl=world.bossSt&&world.bossSt.eclipse>0;
+    X.strokeStyle=`rgba(255,${ecl?'35,90':'84,112'},${(ecl?.45:.2)+.18*Math.sin(t*(ecl?8:4))})`;X.lineWidth=ecl?2.2:1.3;X.setLineDash([2,6]);X.lineDashOffset=-t*(ecl?34:20);
+    for(const b of planets){if(b.o!==2||b.frozenT>0)continue;for(const q of planets){if(!q.o||q.o===2||q.o===5||q.shieldT>0)continue;
+      if(dist(b,q)<reach(b)*.72){X.beginPath();X.moveTo(px(q),py(q));X.lineTo(px(b),py(b));X.stroke()}}}X.setLineDash([])}
   if(bossIs('emperor')&&world.emp&&world.emp.phase>=2&&running&&planets[1]&&planets[1].o===2){
     const b=planets[1];X.strokeStyle=`rgba(255,180,70,${.28+.16*Math.sin(t*5)})`;X.lineWidth=1.6;X.setLineDash([3,6]);X.lineDashOffset=-t*24;
     for(const q of planets){if(q.o!==1)continue;
@@ -847,7 +903,8 @@ function gen(L){
   if(L.ex)for(let o=2;o<=L.e+1;o++){const h=planets[o-1];
     planets.filter(p=>p.o===0&&p.k!=='core'&&dist(h,p)<=reachBase(h)&&!blocked(h,p)).sort((a,b)=>dist(h,a)-dist(h,b)).slice(0,L.ex)
       .forEach(p=>{p.o=o;p.t=Math.round(10+15*dvOf())})}
-  if(L.boss&&L.boss.r==='shield')for(const p of planets)if(p.o===2){p.shMax=p===planets[1]?40:18;p.sh=p.shMax}
+  if(L.boss)world.bossSt={t:L.boss.r==='fast'?18:L.boss.r==='hydra'?16:22,charge:0,frenzy:0,eclipse:0};
+  if(L.boss&&L.boss.r==='shield')for(const p of planets)if(p.o===2){p.shMax=p===planets[1]?45:20;p.sh=p.shMax}
   if(L.boss&&L.boss.r==='emperor'){
     for(const p of planets)if(p.o===2){p.shMax=p===planets[1]?60:24;p.sh=p.shMax}
     world.emp={phase:1,decreeT:26,warn:null,startT:planets[1]?planets[1].t:85,peakP:planets.filter(p=>p.o===2).length};
@@ -883,23 +940,30 @@ function build(L){
 
 function send(s,d,n){if(stormOn()||s.frozenT>0)return;n=Math.floor(Math.min(n,s.t));if(n<1||s===d)return;s.t-=n;
   const empSpd=bossIs('emperor')&&s.o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1;
-  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.04*up.spd:s.o>1&&s.o<5?1+.18*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1)*empSpd,dd=Math.max(1,dist(s,d));
+  const fzSpd=bossIs('fast')&&s.o===2&&world.bossSt&&world.bossSt.frenzy>0?1.25:1;
+  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.04*up.spd:s.o>1&&s.o<5?1+.18*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1)*empSpd*fzSpd,dd=Math.max(1,dist(s,d));
   fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28});if(s.o===1)hint=false}
 
 function arrive(f){const d=f.b;
   if(d.o===f.o){d.t+=f.n;return}
   if(d.shieldT>0){burst(px(d),py(d),'#7fe3ff',16);d.flash=Math.max(d.flash||0,.4);return}
-  const k=armor(d),prev=d.o;let eff=f.n*k;
-  if(d.sh>0){const ab=Math.min(d.sh,eff);d.sh-=ab;eff-=ab;burst(px(d),py(d),'#ff5470',8)}
-  if(eff<=d.t){d.t-=eff;hitFx(f,d);return}
+  const k=armor(d),prev=d.o,prevT=d.t;let eff=f.n*k;
+  if(d.sh>0){const ab=Math.min(d.sh,eff);d.sh-=ab;eff-=ab;burst(px(d),py(d),'#ff5470',8);
+    if(d.sh<=0&&bossIs('shield')){d.shBreak=6;fx.push({k:'txt',x:px(d),y:py(d)-rad(d)-16,c:'#7fe3ff',t:0,life:1.3,txt:'Escudo quebrado!'})}}
+  if(eff<=d.t){d.t-=eff;hitFx(f,d);
+    if(bossIs('vampire')&&f.o===2&&f.a&&f.a.o===2&&eff>=4){const heal=Math.round(eff*.25);if(heal>0){f.a.t+=heal;burst(px(f.a),py(f.a),'#ff3b6b',8)}}
+    return}
   if(prev===1)cur.lost=true;
   d.lv=Math.max(0,(d.lv||0)-1);
-  d.t=(eff-d.t)/k;d.frozenT=0;d.shieldT=0;
+  d.t=(eff-d.t)/k;d.frozenT=0;d.shieldT=0;d.shBreak=0;
   if(f.o===5){d.o=0;routes.delete(d);captureFx(d,5,prev)}
-  else{d.o=f.o;if(f.o!==1)routes.delete(d);captureFx(d,f.o,prev)}
-  if(cur.boss&&prev===2&&bossIs('hydra')){const c0=planets[1];if(c0.o===2){c0.t+=20;c0.flash=1;sfx('boss');burst(px(c0),py(c0),'#ff5470',30);banner('A Hidra se regenera!','#ff5470')}}
+  else{d.o=f.o;if(f.o!==1)routes.delete(d);captureFx(d,f.o,prev);
+    if(bossIs('vampire')&&f.o===2&&prevT>=4){const heal=Math.round(prevT*.25);if(heal>0){d.t+=heal;burst(px(d),py(d),'#ff3b6b',12)}}}
+  if(cur.boss&&prev===2&&bossIs('hydra')){const c0=planets[1]&&planets[1].o===2?planets[1]:planets.filter(p=>p.o===2).sort((a,b)=>b.t-a.t)[0];
+    if(c0){if(c0.frozenT>0){fx.push({k:'txt',x:px(c0),y:py(c0)-rad(c0)-18,c:'#bfefff',t:0,life:1.4,txt:'Regen bloqueada!'})}
+      else{c0.t+=20;c0.flash=1;sfx('boss');burst(px(c0),py(c0),'#ff5470',30);banner('A Hidra se regenera (+20)!','#ff5470')}}}
   if(cur.boss&&prev===2&&bossIs('emperor')&&world.emp&&world.emp.phase===3){const c0=planets[1];if(c0&&c0.o===2){c0.t+=12;c0.flash=1;burst(px(c0),py(c0),'#ffc940',22)}}
-  if(cur.boss&&f.o===2&&(bossIs('shield')||bossIs('emperor'))){d.shMax=bossIs('emperor')?24:18;d.sh=0}}
+  if(cur.boss&&f.o===2&&(bossIs('shield')||bossIs('emperor'))){d.shMax=bossIs('emperor')?24:20;d.sh=0}}
 
 /* efeitos especiais */
 let fx=[],parts=[];
@@ -1004,7 +1068,7 @@ function aiLegacy(o){
 let aiQ=[],aiSh=[0,0,0,0,0];
 const PW={bal:{p:1,n:1,o:1,sn:1,res:.5},agg:{p:2.2,n:.6,o:1.2,sn:1,res:.3},exp:{p:.6,n:1.8,o:.7,sn:.8,res:.4},
   def:{p:.8,n:.8,o:.8,sn:.8,res:.95},opo:{p:1,n:.8,o:1.2,sn:2.6,res:.5}};
-const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.04*up.spd:o>1&&o<5?1+.18*dvOf():1)*(bossIs('fast')&&o===2?1.5:1)*(bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1);
+const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.04*up.spd:o>1&&o<5?1+.18*dvOf():1)*(bossIs('fast')&&o===2?1.5:1)*(bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1)*(bossIs('fast')&&o===2&&world.bossSt&&world.bossSt.frenzy>0?1.25:1);
 function nebFrac(ax,ay,bx,by){if(!world.nebs||!world.nebs.length)return 0;let c=0;for(let i=0;i<10;i++){const u=(i+.5)/10;if(inNeb(ax+(bx-ax)*u,ay+(by-ay)*u))c++}return c/10}
 const travelT=(s,d,o)=>{const nf=nebFrac(px(s),py(s),px(d),py(d));return dist(s,d)*(1-nf+nf/.45)/speedOf(s,o)};
 const fleetETA=f=>{const a=fpos(f),bx=px(f.b),by=py(f.b),nf=nebFrac(a.x,a.y,bx,by);return Math.hypot(bx-a.x,by-a.y)*(1-nf+nf/.45)/Math.max(1,f.v)};
@@ -1247,7 +1311,7 @@ function update(rdt){
     else for(let j=0;j<n;j++){send(s,r.ds[r.i%m],1);r.i++}}
   clashStep(dt);
   for(let i=fleets.length-1;i>=0;i--){const f=fleets[i];let q=fpos(f);
-    if(!f.fight)f.p+=f.v*(inNeb(q.x,q.y)?.45:1)*dt/Math.max(1,dist(f.a,f.b));q=fpos(f);
+    if(!f.fight)f.p+=f.v*(inNeb(q.x,q.y)?(bossIs('fast')&&f.o===2?.75:.45):1)*dt/Math.max(1,dist(f.a,f.b));q=fpos(f);
     const attr=f.loss&&f.p>f.thr?Math.floor(f.n0*f.loss*Math.min(1,(f.p-f.thr)/(1-f.thr||1))):0;
     if(world.hole){const hd=Math.hypot(q.x-world.hole.x*W,q.y-world.hole.y*H);
       if(hd<holeInfl())f.drain=(f.drain||0)+dt*(.22*(1-hd/holeInfl())+(hd<holeCore()*1.6?1.5:0))*f.n0}
@@ -1478,8 +1542,13 @@ function planetDraw(p,hi,t){
   if(p.shieldT>0){const pu=.5+.5*Math.sin(t*6);X.strokeStyle=`rgba(127,227,255,${.55+.35*pu})`;X.lineWidth=2.5;X.beginPath();X.arc(x,y,r+12,0,7);X.stroke();
     X.fillStyle='rgba(127,227,255,.09)';X.fill();X.lineWidth=1.2;for(let i=0;i<6;i++){const a=t*.8+i*1.047;X.beginPath();X.arc(x,y,r+16,a,a+.35);X.stroke()}}
   if(cur&&cur.boss&&p===planets[1]&&p.o===2){crown(x,y-r-15,Math.max(7,r*.32));
+    if(bossIs('colosso')&&world.bossSt&&world.bossSt.charge>0){const u=1-world.bossSt.charge/2.5;
+      X.strokeStyle=`rgba(255,112,67,${.5+.5*Math.sin(t*16)})`;X.lineWidth=3;X.beginPath();X.arc(x,y,r+8+u*16,0,7);X.stroke()}
+    if(bossIs('fast')&&world.bossSt&&world.bossSt.frenzy>0){X.strokeStyle=`rgba(255,84,112,${.55+.4*Math.sin(t*14)})`;X.lineWidth=2.2;
+      X.setLineDash([4,4]);X.lineDashOffset=-t*28;X.beginPath();X.arc(x,y,r+14,0,7);X.stroke();X.setLineDash([])}
     if(bossIs('emperor')&&world.emp){const ph=world.emp.phase||1;X.strokeStyle=ph===3?'#ffc940':ph===2?'#ff7043':'rgba(255,201,64,.55)';X.lineWidth=ph===3?2.4:1.6;
       for(let i=0;i<ph;i++){const a0=t*(.7+i*.35)*(i%2?-1:1),rr=r+17+i*4;X.beginPath();X.arc(x,y,rr,a0,a0+1.45);X.stroke();X.beginPath();X.arc(x,y,rr,a0+Math.PI,a0+Math.PI+1.45);X.stroke()}}}
+  if(p.shBreak>0&&p.o===2){X.strokeStyle='rgba(127,227,255,.75)';X.lineWidth=1.8;X.setLineDash([3,5]);X.beginPath();X.arc(x,y,r+13,0,7);X.stroke();X.setLineDash([])}
   if(world.emp&&world.emp.warn&&world.emp.warn.p===p){const w0=world.emp.warn,u=Math.max(0,w0.t/w0.max),pu=.5+.5*Math.sin(t*14);
     X.strokeStyle=`rgba(255,84,112,${.65+.35*pu})`;X.lineWidth=2.6;X.beginPath();X.arc(x,y,r+10+u*16,0,7);X.stroke();
     for(let i=0;i<4;i++){const a=i*Math.PI/2+t*1.6;X.beginPath();X.moveTo(x+Math.cos(a)*(r+6),y+Math.sin(a)*(r+6));X.lineTo(x+Math.cos(a)*(r+22),y+Math.sin(a)*(r+22));X.stroke()}}
@@ -1513,6 +1582,8 @@ function ship(x,y,a,c,s,st){
 function fleetDraw(f,t){
   const ax=px(f.a),ay=py(f.a),bx=px(f.b),by=py(f.b),ang=Math.atan2(by-ay,bx-ax),ca=Math.cos(ang),sa=Math.sin(ang);
   let x=ax+(bx-ax)*f.p,y=ay+(by-ay)*f.p;const k=Math.min(9,Math.ceil(f.n/3)),sz=Math.max(7.5,S*.02),st=styleOf(f.o);
+  const ghostAl=bossIs('ghost')&&f.o===2?(f.p<.18||f.p>.82?.9:.24+.12*Math.sin(t*6+f.sd)):1;
+  if(ghostAl<1){X.save();X.globalAlpha=ghostAl}
   if(world.hole){const hx=world.hole.x*W,hy=world.hole.y*H,hd=Math.hypot(x-hx,y-hy);if(hd<holeInfl()){const pull=(1-hd/holeInfl())**2*22;x+=(hx-x)/hd*pull;y+=(hy-y)/hd*pull}}
   const tr=X.createLinearGradient(x,y,x-ca*40,y-sa*40);tr.addColorStop(0,COL[f.o]+'55');tr.addColorStop(1,COL[f.o]+'00');
   X.strokeStyle=tr;X.lineWidth=sz*1.6;X.lineCap='round';X.beginPath();X.moveTo(x,y);X.lineTo(x-ca*40,y-sa*40);X.stroke();
@@ -1523,6 +1594,7 @@ function fleetDraw(f,t){
   const lab=bossIs('ghost')&&f.o===2?'?':f.n,lw=X.measureText(lab).width+10;X.fillStyle='rgba(5,8,18,.75)';
   X.beginPath();X.roundRect?X.roundRect(x-lw/2,y-sz*2.4-8,lw,16,8):X.rect(x-lw/2,y-sz*2.4-8,lw,16);X.fill();
   X.fillStyle=COL[f.o];X.fillText(lab,x,y-sz*2.4);
+  if(ghostAl<1)X.restore();
 }
 function arrowTo(ax,ay,bx,by,r){const a=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(a)*(r+10),ey=by-Math.sin(a)*(r+10);
   X.beginPath();X.moveTo(ex,ey);X.lineTo(ex-Math.cos(a-.5)*11,ey-Math.sin(a-.5)*11);X.lineTo(ex-Math.cos(a+.5)*11,ey-Math.sin(a+.5)*11);X.closePath();X.fill()}
@@ -1967,6 +2039,7 @@ function useAbil(k,p){const A=ABIL[k];
   const x=px(p),y=py(p),r=rad(p);
   if(k==='shield'){p.shieldT=12;burst(x,y,'#7fe3ff',34);fx.push({k:'ring',x,y,r,c:'#7fe3ff',t:0,life:.9});fx.push({k:'txt',x,y:y-r-18,c:'#7fe3ff',t:0,life:1.4,txt:'Escudo!'})}
   if(k==='shock'){const l=Math.max(8,Math.round(p.t*.35));p.t=Math.max(0,p.t-l);p.flash=1;
+    if(p.sh>0&&bossIs('shield')){p.sh=0;p.shBreak=6;fx.push({k:'txt',x,y:y-r-34,c:'#7fe3ff',t:0,life:1.5,txt:'Escudo quebrado!'})}
     fx.push({k:'bolt',x,y,t:0,life:.6,seed:Math.random()*1000});fx.push({k:'flash',x,y,r,c:'#7fe3ff',t:0,life:.5});burst(x,y,'#ffffff',40);
     fx.push({k:'txt',x,y:y-r-18,c:'#7fe3ff',t:0,life:1.4,txt:'−'+l})}
   if(k==='freeze'){p.frozenT=15;burst(x,y,'#bfefff',34);fx.push({k:'ring',x,y,r,c:'#bfefff',t:0,life:1});fx.push({k:'txt',x,y:y-r-18,c:'#bfefff',t:0,life:1.4,txt:'Congelado!'})}

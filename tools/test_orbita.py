@@ -278,7 +278,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v11'" in sw or 'V="orbita-v11"' in sw, "sw.js must be orbita-v11"
+    assert "V='orbita-v12'" in sw or 'V="orbita-v12"' in sw, "sw.js must be orbita-v12"
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
     assert m_csp and 'unsafe-eval' not in m_csp.group(1), 'Strict CSP must be preserved'
@@ -377,10 +377,72 @@ print('DIFFICULTY_RUNTIME_OK moves=' + sent.length);
 """
     assert 'DIFFICULTY_RUNTIME_OK' in run_jsc(smoke)
 
-    # Final Boss (Emperor) 3-phase runtime test + Decreto Orbital Shield counterplay
+    # Final Boss (Emperor) + all 7 Sector Bosses handcrafted arenas & runtime mechanics
     m_emp = re.search(r'function emperorStep\(dt\)\{[\s\S]*?\n\}', js)
-    assert m_emp, 'Missing emperorStep(dt) for multi-phase final boss'
-    assert "L.n='Trono do Imperador'" in js, 'Missing handcrafted Mission 105 Trono do Imperador'
+    m_boss = re.search(r'function bossStep\(dt\)\{[\s\S]*?\n\}', js)
+    m_blv = re.search(r'const BOSS_LV=\{[\s\S]*?\n\};', js)
+    assert m_emp and m_boss and m_blv, 'Missing emperorStep, bossStep, or BOSS_LV'
+    for bname in ['Forja do Colosso', 'Bastião de Aegis', 'Colmeia Carmesim', 'Véu Espectral', 'Fenda Sanguínea', 'Ninho da Hidra', 'Trono do Imperador']:
+        assert bname in m_blv.group(0), f'Missing handcrafted boss arena: {bname}'
+    all_boss_code = f"""
+let cur = {{ boss: {{ r: 'colosso' }} }};
+const bossIs = r => !!(cur && cur.boss && cur.boss.r === r);
+let fx = [], spawned = [], banners = [];
+const px = p => p.x * 800, py = p => p.y * 800, rad = p => p.r * 800;
+const dist = (a, b) => Math.hypot(px(a) - px(b), py(a) - py(b));
+const inReach = () => true, blocked = () => false;
+const pressure = (o, p) => p.pr || 0;
+const capAs = () => 100;
+const banner = t => banners.push(t);
+const sfx = () => {{}};
+const buzz = () => {{}};
+const burst = () => {{}};
+const bossFleet = (s, d, n) => spawned.push([cur.boss.r, d.id, n]);
+var planets = [
+  {{ id: 'p1', x: 0.2, y: 0.8, r: 0.05, o: 1, t: 30, pr: 5 }},
+  {{ id: 'cap', x: 0.8, y: 0.2, r: 0.08, o: 2, t: 40, shMax: 45, sh: 10, pr: 20, frozenT: 0 }},
+  {{ id: 'sat', x: 0.7, y: 0.3, r: 0.04, o: 2, t: 25, shMax: 20, sh: 5, pr: 1, frozenT: 0 }},
+  {{ id: 'neu', x: 0.5, y: 0.5, r: 0.04, o: 0, t: 8, pr: 0 }},
+];
+var world = {{ bossSt: {{ t: 0.1, charge: 0, frenzy: 0, eclipse: 0 }} }};
+{m_boss.group(0)}
+
+// 1. Colosso charges & fires Salva Titânica
+bossStep(0.2);
+if (world.bossSt.charge <= 0) throw new Error('Colosso did not start charge');
+bossStep(2.6);
+if (!spawned.some(x => x[0] === 'colosso' && x[2] === 12)) throw new Error('Colosso Salva failed');
+
+// 2. Aegis Pulso Égide grants emergency shield + shield boost
+cur.boss = {{ r: 'shield' }}; world.bossSt = {{ t: 0.1, charge: 0, frenzy: 0, eclipse: 0 }};
+bossStep(0.2);
+if (!(planets[1].shieldT >= 6) || planets[1].sh < 20) throw new Error('Aegis Pulso Égide failed');
+
+// 3. Enxameador Frenesi boosts troops & sets frenzy timer
+cur.boss = {{ r: 'fast' }}; world.bossSt = {{ t: 0.1, charge: 0, frenzy: 0, eclipse: 0 }};
+const tFast0 = planets[1].t;
+bossStep(0.2);
+if (world.bossSt.frenzy <= 0 || planets[1].t !== tFast0 + 4) throw new Error('Enxameador Frenesi failed');
+
+// 4. Fantasma Salto Espectral teleports 40% from safe planet to threatened planet
+cur.boss = {{ r: 'ghost' }}; world.bossSt = {{ t: 0.1, charge: 0, frenzy: 0, eclipse: 0 }};
+const sat0 = planets[2].t, cap0 = planets[1].t;
+bossStep(0.2);
+if (planets[2].t >= sat0 || planets[1].t <= cap0) throw new Error('Fantasma Salto Espectral failed');
+
+// 5. Vampiro Eclipse Sanguíneo activates 6s double drain
+cur.boss = {{ r: 'vampire' }}; world.bossSt = {{ t: 0.1, charge: 0, frenzy: 0, eclipse: 0 }};
+bossStep(0.2);
+if (world.bossSt.eclipse < 5) throw new Error('Vampiro Eclipse failed');
+
+// 6. Hidra Brotamento de Cabeças spawns 2x14 fleets when <=2 planets and NOT frozen
+cur.boss = {{ r: 'hydra' }}; world.bossSt = {{ t: 0.1, charge: 0, frenzy: 0, eclipse: 0 }};
+bossStep(0.2);
+if (spawned.filter(x => x[0] === 'hydra' && x[2] === 14).length !== 2) throw new Error('Hidra sprout failed: ' + JSON.stringify(spawned));
+
+print('ALL_6_BOSSES_OK');
+"""
+    assert 'ALL_6_BOSSES_OK' in run_jsc(all_boss_code)
     emp_code = f"""
 let cur = {{ boss: {{ n: 'Imperador', r: 'emperor' }} }};
 const bossIs = r => !!(cur && cur.boss && cur.boss.r === r);

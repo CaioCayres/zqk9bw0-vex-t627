@@ -153,6 +153,7 @@ canvas.prev{width:72px;height:48px;display:block}
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
   <symbol id="coin" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="#c98a12"/><circle cx="10" cy="9.4" r="8.4" fill="#ffc940"/><circle cx="10" cy="9.4" r="6" fill="none" stroke="#fff1b8" stroke-width="1.3" opacity=".85"/><path d="M10 5.4l1.2 2.7h2.9l-2.3 1.8.9 2.8L10 11 7.3 12.7l.9-2.8-2.3-1.8h2.9z" fill="#fff6d8"/></symbol>
+  <symbol id="gem" viewBox="0 0 20 20"><polygon points="10,1.2 17.5,7.2 14.6,18.4 5.4,18.4 2.5,7.2" fill="#9b6dff"/><polygon points="10,1.2 17.5,7.2 10,9.5 2.5,7.2" fill="#d8bfff"/><polygon points="10,9.5 17.5,7.2 14.6,18.4" fill="#6f3ce0"/><polygon points="10,9.5 14.6,18.4 5.4,18.4" fill="#8452f0"/></symbol>
 </defs></svg>
 <div class="app">
   <header>
@@ -189,7 +190,7 @@ canvas.prev{width:72px;height:48px;display:block}
   </svg>
   <div class="kick" id="hTitle">Comandante · Recruta</div>
   <h2>Órbita</h2>
-  <div class="homebal"><span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="hPts">0</span></span></div>
+  <div class="homebal" style="gap:16px"><span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="hPts">0</span></span><span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="hGems">0</span></span></div>
   <div class="stack">
     <button class="big go" id="hCamp">Campanha</button>
     <button class="big" id="hDaily">Desafio diário <span class="badge" id="hDailyB" hidden>novo</span></button>
@@ -239,7 +240,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <h2>Pesquisa</h2>
   <p>Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="rPts">0</span></span><br>As melhorias valem para todas as partidas.</p>
   <div class="stack" id="rList"></div>
-  <div class="stack" style="margin-top:12px"><button class="big" id="rReset">Reembolsar tudo</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack" style="margin-top:12px"><button class="big" id="rReset">Reembolsar tudo (80%)</button><button class="big" data-back>Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vEnd" hidden><div class="card">
@@ -270,7 +271,7 @@ canvas.prev{width:72px;height:48px;display:block}
 <div class="ov" id="vCol" hidden><div class="card">
   <div class="kick">Hangar</div>
   <h2 id="cTitle">Coleção</h2>
-  <p>Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="cPts">0</span></span></p>
+  <p style="display:flex;justify-content:center;gap:16px;align-items:center">Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="cPts">0</span></span> <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="cGems">0</span></span></p>
   <div class="row" id="colTabs"><button data-t="ship">Naves</button><button data-t="planet">Planetas</button><button data-t="title">Títulos</button><button data-t="ach">Conquistas</button></div>
   <div class="stack" id="colList"></div>
   <div class="stack" style="margin-top:12px"><button class="big" data-back>Voltar</button></div>
@@ -435,12 +436,12 @@ LV.forEach((L,i)=>{L.dv=+(.03+i*.97/(LV.length-1)).toFixed(3);L.neu=L.tutNeu??+(
   if(i%15===14){L.boss=BOSS[L.sec];L.obj='kill';L.goal=2;L.lim=0;L.txt=`Chefe do setor: ${L.boss.n}. ${L.boss.d} Derrote-o para fechar o setor.`}});
 const hasMod=m=>!!(cur&&cur.mods&&cur.mods.includes(m));
 const UPS=[
- {k:'prod',n:'Produção',d:'+12% tropas por segundo'},
- {k:'spd',n:'Propulsores',d:'+10% velocidade das suas naves'},
- {k:'def',n:'Blindagem',d:'−8% de dano nos seus planetas'},
- {k:'start',n:'Reservas',d:'+8 tropas no planeta inicial'},
- {k:'cap',n:'Hangares',d:'+15% capacidade dos planetas'},
- {k:'nav',n:'Navegação',d:'+10% alcance dos seus planetas'}
+ {k:'prod',n:'Produção',d:'+9% tropas por segundo'},
+ {k:'spd',n:'Propulsores',d:'+7% velocidade das suas naves'},
+ {k:'def',n:'Blindagem',d:'−5% de dano nos seus planetas'},
+ {k:'start',n:'Reservas',d:'+6 tropas no planeta inicial'},
+ {k:'cap',n:'Hangares',d:'+11% capacidade dos planetas'},
+ {k:'nav',n:'Navegação',d:'+7% alcance dos seus planetas'}
 ];
 
 /* segurança: todo progresso que entra (do aparelho ou de um código de backup) passa por esta limpeza.
@@ -448,13 +449,13 @@ const UPS=[
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const num=(v,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.min(hi,Math.max(lo,v)):undefined;
-  const id=v=>typeof v==='string'&&/^[a-z0-9]{1,16}$/i.test(v)?v:undefined;
+  const id=v=>typeof v==='string'&&/^[a-z0-9_]{1,16}$/i.test(v)?v:undefined;
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;
   const o={};
-  for(const[k,lo,hi]of[['coins',0,1e9],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
+  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
   if(Array.isArray(d.ach))o.ach=[...new Set(d.ach.map(id).filter(Boolean))].slice(0,64);
-  if(d.up&&typeof d.up==='object'){o.up={};for(const k of['prod','spd','def','start','cap','nav'])o.up[k]=num(d.up[k],0,3)??0}
+  if(d.up&&typeof d.up==='object'){o.up={};for(const k of['prod','spd','def','start','cap','nav'])o.up[k]=num(d.up[k],0,5)??0}
   if(d.owned&&typeof d.owned==='object'){o.owned={};for(const k of['ship','planet'])o.owned[k]=Array.isArray(d.owned[k])?[...new Set(d.owned[k].map(id).filter(Boolean))].slice(0,32):undefined;
     if(!o.owned.ship)delete o.owned.ship;if(!o.owned.planet)delete o.owned.planet}
   if(d.eq&&typeof d.eq==='object'){o.eq={};for(const k of['ship','planet'])if(id(d.eq[k]))o.eq[k]=d.eq[k];o.eq.title=id(d.eq.title)||''}
@@ -463,19 +464,35 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   if(d.surv&&typeof d.surv==='object')o.surv={wave:num(d.surv.wave,0,1e4)??0,time:num(d.surv.time,0,1e7)??0};
   if(d.daily&&typeof d.daily==='object'){const b={};if(d.daily.best&&typeof d.daily.best==='object')for(const[k,v]of Object.entries(d.daily.best))if(day(k)&&num(v,0,1e6)!==undefined)b[k]=v;
     o.daily={best:b,streak:num(d.daily.streak,0,1e5)??0,last:day(d.daily.last)||''}}
+  if(d.missions&&typeof d.missions==='object'){const dm=d.missions,pr={};
+    if(dm.prog&&typeof dm.prog==='object')for(const[k,v]of Object.entries(dm.prog))if(id(k)&&num(v,0,1e6)!==undefined)pr[k]=v;
+    o.missions={day:day(dm.day)||'',prog:pr,claimed:Array.isArray(dm.claimed)?[...new Set(dm.claimed.map(v=>num(v,0,9)).filter(v=>v!==undefined))]:[],chest:dm.chest?1:0}}
+  if(d.login&&typeof d.login==='object')o.login={day:num(d.login.day,0,7)??0,last:day(d.login.last)||''};
   if(d.stats&&typeof d.stats==='object'){const st=d.stats,S0={};
     for(const k of['wins','caps','maxWave','coreWins','fogWins','perfect','dailyWins','maxCoins','ups','clash'])S0[k]=num(st[k],0,1e9)??0;
     S0.bosses=Array.isArray(st.bosses)?[...new Set(st.bosses.map(v=>num(v,0,6)).filter(v=>v!==undefined))]:[];
     S0.abil={};if(st.abil&&typeof st.abil==='object')for(const k of['shield','shock','freeze']){const v=num(st.abil[k],0,1e7);if(v)S0.abil[k]=v}
     o.stats=S0}
   return o}
-let save={unl:0,stars:[],bonus:0,ts:.45,tsv:2,up:{prod:0,spd:0,def:0,start:0,cap:0,nav:0},e:2,d:1,skx:1};
-try{const s=cleanSave(JSON.parse(localStorage.getItem('orbita2')||'null'));Object.assign(save,s);save.up=Object.assign({prod:0,spd:0,def:0,start:0,cap:0,nav:0},s.up)}catch(e){}
+function migrateEconomy(s){
+  if((s.ecoV||0)>=3)return false;
+  const hasOld=(s.unl||0)>0||(s.coins||0)>0;
+  if(typeof s.coins==='number')s.coins=Math.round(s.coins*.25);
+  s.gems=(s.gems||0)+(hasOld?25:0);
+  s.shields=s.shields||0;
+  s.ecoV=3;
+  return true;
+}
+let save={unl:0,stars:[],bonus:0,ts:.45,tsv:2,up:{prod:0,spd:0,def:0,start:0,cap:0,nav:0},e:2,d:1,skx:1,gems:0,shields:0,ecoV:3};
+let hadStored=false;
+try{const raw=localStorage.getItem('orbita2');if(raw){hadStored=true;const s=cleanSave(JSON.parse(raw));Object.assign(save,s);if(s.ecoV==null)save.ecoV=0;save.up=Object.assign({prod:0,spd:0,def:0,start:0,cap:0,nav:0},s.up)}}catch(e){}
 save.stats=Object.assign({wins:0,caps:0,bosses:[],abil:{},maxWave:0,coreWins:0,fogWins:0,perfect:0,dailyWins:0,maxCoins:0},save.stats||{});
 save.owned=Object.assign({ship:['std'],planet:['none']},save.owned||{});
 save.eq=Object.assign({ship:'std',planet:'none',title:''},save.eq||{});
 save.ach=save.ach||[];save.best=save.best||{};
 save.daily=Object.assign({best:{},streak:0,last:''},save.daily||{});
+save.missions=Object.assign({day:'',prog:{},claimed:[],chest:0},save.missions||{});
+save.login=Object.assign({day:0,last:''},save.login||{});
 save.surv=Object.assign({wave:0,time:0},save.surv||{});
 save.tut=save.tut||{};for(const[k,v]of Object.entries({snd:1,mus:1,vib:1,vol:.8,mvol:.5}))if(save[k]==null)save[k]=v;
 if(save.unl>=3&&!save.tutSeen){save.tut={0:1,1:1,2:1};save.tutSeen=1}
@@ -483,14 +500,16 @@ if(save.tsv!==2){save.ts=.45;save.tsv=2}
 let restoring=false;const store=()=>{if(restoring)return;try{localStorage.setItem('orbita2',JSON.stringify(save))}catch(e){}};
 const up=save.up;
 const starSum=()=>save.stars.reduce((a,b)=>a+(b||0),0);
-/* moedas: custo por nível e conversão do saldo antigo de estrelas */
-const COST=[100,220,400];
+/* economia calibrada para 7 setores: 5 níveis de pesquisa + Cristais Estelares */
+const COST=[150,350,700,1300,2200];
+const CAP_COIN_MAX=15;
 const paid=l=>COST.slice(0,l).reduce((a,b)=>a+b,0);
 if(typeof save.coins!=='number'){
   const old=starSum()+(save.bonus||0)-UPS.reduce((a,u)=>a+up[u.k]*(up[u.k]+1)/2,0);
-  save.coins=Math.max(0,old)*120;store()}
+  save.coins=Math.max(0,old)*40;save.ecoV=3;store()}
+else if(hadStored&&migrateEconomy(save)){store()}
 const money=n=>Math.round(n).toLocaleString('pt-BR');
-let matchCoins=0,elR=0,gT=0;
+let matchCoins=0,matchCapCoins=0,matchGems=0,elR=0,gT=0;
 
 let W=0,H=0,S=1,bg=null,planets=[],fleets=[],aiT=[],routes=new Map();
 /* W,H = tamanho do mapa (mundo); VW,VH = tamanho da tela; a câmera leva o mundo para a tela */
@@ -542,12 +561,12 @@ const D=()=>{const v=dvOf();return{int:3.8-2.8*v,frac:.6+.3*v,aggr:4*v,mul:.85+.
 const dLabel=v=>v<.25?'Fácil':v<.5?'Normal':v<.8?'Difícil':'Insano';
 const BASE=1.25;/* tempo base do jogo: +25% em todas as velocidades */
 const TS=()=>(save.ts||.45)*BASE;
-const mul=o=>o===1?1+.12*up.prod:D().mul;
+const mul=o=>o===1?1+.09*up.prod:D().mul;
 const rateAs=(p,o)=>(1+.4*(p.lv||0))*(1+(p.r/.06)*.8)*(p.k==='fab'?1.8:p.k==='core'?1.5:1)*mul(o)*(hasMod('scarce')?.7:hasMod('rich')?1.4:1)*(cur&&cur.boss&&o===2?(cur.boss.r==='colosso'&&p===planets[1]?2:cur.boss.r==='emperor'?1.5:1):1);
 const rate=p=>rateAs(p,p.o);
 const SKINS=['gas','rocha','oceano','lava','gelo','tempestade','deserto'];
 function dress(p){p.skin=SKINS[R()*SKINS.length|0];p.seed=R()*1e9|0;p.ph=R()*6.28;p.dir=R()<.5?-1:1;p.tilt=(R()-.5)*.9;p.sk=null;return p}
-const capAs=(p,o)=>Math.round(p.r*1500*(p.k==='fab'?.7:1)*(o===1?1+.15*up.cap:1)*(1+.35*(p.lv||0)));
+const capAs=(p,o)=>Math.round(p.r*1500*(p.k==='fab'?.7:1)*(o===1?1+.11*up.cap:1)*(1+.35*(p.lv||0)));
 /* evolução: pequenos 1 nível, médios 2, grandes 3 */
 const lvMax=p=>p.k==='core'?0:p.r>=.05?3:p.r>=.036?2:1;
 const upCost=p=>Math.round(p.r*1500*(.3+.15*(p.lv||0)));
@@ -562,10 +581,10 @@ function upgrade(p){if((p.lv||0)>=lvMax(p))return false;const c=upCost(p);
 const cap=p=>capAs(p,p.o);
 /* alcance: planetas maiores e relés vão mais longe; viagens longas perdem tropas (relés não) */
 const reachBase=p=>S*(.55+(p.r/.06)*.25)*(p.k==='rele'?1.6:1);
-const reach=p=>reachBase(p)*(p.o===1?1+.1*up.nav:1);
+const reach=p=>reachBase(p)*(p.o===1?1+.07*up.nav:1);
 const inReach=(s,d)=>dist(s,d)<=reach(s);
 const lossOf=(s,d)=>s.k==='rele'?0:Math.max(0,Math.min(1,(dist(s,d)/reach(s)-.45)/.55))*.3;
-const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.08*up.def:1);
+const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.05*up.def:1);
 const armor=d=>armorAs(d,d.o);
 
 let belts=[],beltC=null;
@@ -671,7 +690,7 @@ function worldStep(dt,rdt){
   if(world.revT&&(world.revT-=dt)<=0){world.revT=55+Math.random()*30;revolt()}
   if(world.pirT&&(world.pirT-=dt)<=0){world.pirT=45+Math.random()*25;pirateRaid(1,Math.round(8+22*dvOf()+el/25))}
   if(cur.obj==='surv'){world.waveT-=dt;if(world.waveT<=0){world.wave++;const k=world.wave;world.waveT=Math.max(16,30-k*.8);
-    if(k>1){const g=4+2*(k-1);matchCoins+=g;say(`Onda ${k-1} resistida! +${g} moedas`)}
+    if(k>1){const g=Math.round(3+1.5*(k-1)),gm=(k-1)%5===0?2:0;matchCoins+=g;matchGems+=gm;say(`Onda ${k-1} resistida! +${g} moedas${gm?` +${gm}💎`:''}`)}
     pirateRaid(1+Math.floor(k/3),Math.round(6+5*k+.35*k*k),true)}}
   for(const p of planets){if(p.shieldT>0)p.shieldT-=dt;if(p.frozenT>0)p.frozenT-=dt;
     if(p.shMax){if(p.o===2)p.sh=Math.min(p.shMax,(p.sh||0)+2.5*dt);else{p.shMax=0;p.sh=0}}}
@@ -760,7 +779,7 @@ function build(L){
   const lowY=Math.min(.82,(H-BOT-.06*S)/H),hi=Math.max(.12,(.06*S+14)/H);
   const homes=[[.16,lowY],[.84,hi],[.84,lowY],[.16,hi]];
   for(let i=0;i<=L.e;i++){const col=L.boss&&i===1&&L.boss.r==='colosso';
-    planets.push(dress({x:homes[homeOrder[i]][0],y:homes[homeOrder[i]][1],r:col?.078:.058,o:i+1,k:'n',t:i?(L.tut===0?16:Math.round((24+24*dvOf())*(col?1.6:1))):(hasMod('weak')?18:30)+8*up.start}))}
+    planets.push(dress({x:homes[homeOrder[i]][0],y:homes[homeOrder[i]][1],r:col?.078:.058,o:i+1,k:'n',t:i?(L.tut===0?16:Math.round((24+24*dvOf())*(col?1.6:1))):(hasMod('weak')?18:30)+6*up.start}))}
   if(L.obj==='core')planets.push(dress({x:.5,y:(hi+lowY)/2,r:.072,o:0,k:'core',t:Math.round(55*L.neu)}));
   placeWorld(L,lowY,hi);
   let tries=0;const neu=[];
@@ -780,7 +799,7 @@ function build(L){
 }
 
 function send(s,d,n){if(stormOn()||s.frozenT>0)return;n=Math.floor(Math.min(n,s.t));if(n<1||s===d)return;s.t-=n;
-  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.1*up.spd:1)*(bossIs('fast')&&s.o===2?1.5:1),dd=Math.max(1,dist(s,d));
+  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.07*up.spd:1)*(bossIs('fast')&&s.o===2?1.5:1),dd=Math.max(1,dist(s,d));
   fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28});if(s.o===1)hint=false}
 
 function arrive(f){const d=f.b;
@@ -808,7 +827,9 @@ function hitFx(f,d){
 }
 function captureFx(d,o,prev){
   if(o===1){sfx('capture');sfx('coin',.1);buzz('capture');tutF.caps=(tutF.caps||0)+1}else if(prev===1){sfx('lost');buzz('alarm')}else sfx('enemyCap',.25);
-  if(o===1){const g=prev===0?3:6;matchCoins+=g;fx.push({k:'coin',x:px(d),y:py(d)+rad(d)+18,t:0,life:1.5,txt:'+'+g});SS().caps++;achCheck()}
+  if(o===1){const raw=prev===0?1:2,g=Math.min(raw,Math.max(0,CAP_COIN_MAX-matchCapCoins));
+    if(g>0){matchCapCoins+=g;matchCoins+=g;fx.push({k:'coin',x:px(d),y:py(d)+rad(d)+18,t:0,life:1.5,txt:'+'+g})}
+    SS().caps++;achCheck()}
   const x=px(d),y=py(d),r=rad(d),c=COL[o];
   d.flash=1;
   fx.push({k:'flash',x,y,r,c,t:0,life:.6});
@@ -897,7 +918,7 @@ function aiLegacy(o){
 let aiQ=[],aiSh=[0,0,0,0,0];
 const PW={bal:{p:1,n:1,o:1,sn:1,res:.5},agg:{p:2.2,n:.6,o:1.2,sn:1,res:.3},exp:{p:.6,n:1.8,o:.7,sn:.8,res:.4},
   def:{p:.8,n:.8,o:.8,sn:.8,res:.95},opo:{p:1,n:.8,o:1.2,sn:2.6,res:.5}};
-const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.1*up.spd:1)*(bossIs('fast')&&o===2?1.5:1);
+const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.07*up.spd:1)*(bossIs('fast')&&o===2?1.5:1);
 function nebFrac(ax,ay,bx,by){if(!world.nebs||!world.nebs.length)return 0;let c=0;for(let i=0;i<10;i++){const u=(i+.5)/10;if(inNeb(ax+(bx-ax)*u,ay+(by-ay)*u))c++}return c/10}
 const travelT=(s,d,o)=>{const nf=nebFrac(px(s),py(s),px(d),py(d));return dist(s,d)*(1-nf+nf/.45)/speedOf(s,o)};
 const fleetETA=f=>{const a=fpos(f),bx=px(f.b),by=py(f.b),nf=nebFrac(a.x,a.y,bx,by);return Math.hypot(bx-a.x,by-a.y)*(1-nf+nf/.45)/Math.max(1,f.v)};
@@ -1032,46 +1053,55 @@ function starsFor(){
   if(cur.obj==='survive'){const f=mineN()/planets.length;return f>=.4?3:f>=.2?2:1}
   return el<=cur.par?3:el<=cur.par*1.6?2:1;
 }
+function campWinRewards(L,st,old){
+  const rows=[['Vitória',15+Math.round(35*L.dv)],[`Estrelas (${st})`,8*st]];
+  if(!old)rows.push(['Primeira vez',25]);
+  let gems=0;
+  if(L.boss){rows.push([`Chefe: ${L.boss.n}`,60+25*L.sec]);gems+=15+5*L.sec}
+  if(!L.lost)rows.push(['Sem perder planetas',12]);
+  return{rows,gems};
+}
 function end(win,why){
   if(tut)tutEnd(win);
-  running=false;targeting=null;let st=0,txt='';const rows=[];
+  running=false;targeting=null;let st=0,txt='',gemsWon=matchGems;const rows=[];
   if(cur.free)return endFree(win);
   const kind=cur.kind;
   if(kind==='surv'){const w=world.wave||0,pb=save.surv.wave||0;
     if(w>pb){save.surv.wave=w;save.surv.time=Math.round(elR)}
     SS().maxWave=Math.max(SS().maxWave,w);
-    if(matchCoins)rows.push([`Ondas e conquistas`,matchCoins]);
-    finishEnd(rows,'Fim da linha','',`Você chegou à onda ${w} em ${fmt(elR)}.`+(w>pb&&w>0?' Novo recorde!':` Recorde: onda ${pb}.`),'Sobrevivência');return}
+    if(matchCoins)rows.push([`Ondas e capturas`,matchCoins]);
+    finishEnd(rows,'Fim da linha','',`Você chegou à onda ${w} em ${fmt(elR)}.`+(w>pb&&w>0?' Novo recorde!':` Recorde: onda ${pb}.`),'Sobrevivência',gemsWon);return}
   if(win){st=starsFor();SS().wins++;
     if(!cur.lost)SS().perfect++;
     if(cur.obj==='core')SS().coreWins++;
     if(hasMod('fog'))SS().fogWins++;
     if(kind==='camp'){const old=save.stars[curIdx]||0,pb=save.best[curIdx];save.stars[curIdx]=Math.max(old,st);save.unl=Math.max(save.unl,curIdx+1);
       if(!pb||elR<pb)save.best[curIdx]=Math.round(elR);
-      rows.push(['Vitória',40+Math.round(60*cur.dv)],[`Estrelas (${st})`,25*st]);if(!old)rows.push(['Primeira vez',60]);
-      if(cur.boss){rows.push([`Chefe: ${cur.boss.n}`,150+50*cur.sec]);if(!SS().bosses.includes(cur.sec))SS().bosses.push(cur.sec)}
-      if(!cur.lost)rows.push(['Sem perder planetas',30]);
+      const cw=campWinRewards(cur,st,old);rows.push(...cw.rows);gemsWon+=cw.gems;
+      if(cur.boss&&!SS().bosses.includes(cur.sec))SS().bosses.push(cur.sec);
       txt=`Tempo ${fmt(elR)}.`+(pb&&elR<pb?' Novo recorde!':pb?` Recorde: ${fmt(pb)}.`:'')}
     else if(kind==='daily'){const k=cur.key,pb=save.daily.best[k];
       if(pb==null||elR<pb)save.daily.best[k]=Math.round(elR);
       if(pb==null){const y=dayKey(new Date(Date.now()-864e5));save.daily.streak=save.daily.last===y?save.daily.streak+1:1;save.daily.last=k;SS().dailyWins++;
-        rows.push(['Desafio do dia',120],[`Sequência de ${save.daily.streak} dia(s)`,20*Math.min(save.daily.streak,5)])}
+        rows.push(['Desafio do dia',60],[`Sequência de ${save.daily.streak} dia(s)`,12*Math.min(save.daily.streak,5)]);gemsWon+=8}
       const ks=Object.keys(save.daily.best).sort();while(ks.length>30)delete save.daily.best[ks.shift()];
       txt=`Tempo ${fmt(elR)}.`+(pb!=null?(elR<pb?' Novo recorde do dia!':` Seu melhor hoje: ${fmt(pb)}.`):'')}
-    else{rows.push(['Vitória · '+dLabel(cur.dv),30+30*cur.ai]);txt=`Tempo ${fmt(elR)}.`}
-    if(!cur.lost&&kind!=='camp')rows.push(['Sem perder planetas',20])}
+    else{rows.push(['Vitória · '+dLabel(cur.dv),15+15*cur.ai]);txt=`Tempo ${fmt(elR)}.`}
+    if(!cur.lost&&kind!=='camp')rows.push(['Sem perder planetas',10])}
   else txt=why+' Dica: tome os neutros pequenos e as fábricas primeiro.';
-  if(matchCoins)rows.push(['Conquistas',matchCoins]);
-  finishEnd(rows,win?'Vitória!':'Derrota',win?'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>':'',txt,kind==='daily'?'Desafio diário':kind==='sk'?'Escaramuça':'Relatório de missão');
+  if(matchCoins)rows.push(['Capturas na partida',matchCoins]);
+  finishEnd(rows,win?'Vitória!':'Derrota',win?'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>':'',txt,kind==='daily'?'Desafio diário':kind==='sk'?'Escaramuça':'Relatório de missão',gemsWon);
   $('eNext').hidden=!(win&&kind==='camp'&&curIdx<LV.length-1);
   $('eCont').hidden=!(win&&kind==='camp'&&foesAlive().length);
 }
-function finishEnd(rows,title,starsHtml,txt,kick){
+const GEM='<svg class="coin"><use href="#gem"/></svg>';
+function finishEnd(rows,title,starsHtml,txt,kick,gemsWon=0){
   const good=title!=='Derrota'&&title!=='Fim da linha'&&title!=='Fim da partida';sfx(good?'win':'lose');buzz(good?'win':'lose');
-  const total=rows.reduce((a,r)=>a+r[1],0);save.coins+=total;store();
+  const total=rows.reduce((a,r)=>a+r[1],0);save.coins+=total;save.gems=(save.gems||0)+gemsWon;store();
   $('eRw').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>+${money(r[1])}${COIN}</b></div>`).join('')+
+    (gemsWon?`<div><span>Cristais Estelares</span><b style="color:#c7a4ff">+${money(gemsWon)}${GEM}</b></div>`:'')+
     `<div class="tot"><span>Total</span><b>+<span id="eTot">0</span>${COIN}</b></div>`;
-  $('eRw').hidden=!rows.length;
+  $('eRw').hidden=!rows.length&&!gemsWon;
   let k=0;const step=()=>{k=Math.min(total,k+Math.max(1,total/30));$('eTot')&&($('eTot').textContent=money(k));if(k<total)requestAnimationFrame(step)};step();
   $('eTitle').textContent=title;$('eStars').innerHTML=starsHtml;$('eText').textContent=txt;$('eKick').textContent=kick;
   $('eNext').hidden=true;$('eCont').hidden=true;show('vEnd');abilUI();achCheck()}
@@ -1462,7 +1492,7 @@ $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 /* telas */
 const VIEWS=['vHome','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet'];
 function show(id){for(const v of VIEWS)$(v).hidden=v!==id}
-function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);
+function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
   $('hTitle').textContent='Comandante · '+titleText();$('hDailyB').hidden=save.daily.best[dayKey()]!=null;hud();abilUI();show('vHome')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=home);
 
@@ -1510,7 +1540,7 @@ $('bBack').onclick=levels;
 function start(L){if(tut)tutEnd(false);
   if((L.mapK||1)>1&&!L._sc){const k=L.mapK,a=k*k*.8;L._sc=1;L.pl=Math.round(L.pl*a);
     if(L.ty){const t={};for(const[x,n]of Object.entries(L.ty))t[x]=Math.round(n*k);L.ty=t}
-    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
+    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
 $('bStart').onclick=()=>start(Object.assign({seed:1000+curIdx*7919},LV[curIdx]));
@@ -1528,11 +1558,13 @@ $('skGo').onclick=()=>{curIdx=-1;const e=save.e,n=12+e*2+Math.min(4,Math.floor(V
 
 function research(){$('rPts').textContent=money(save.coins);
   $('rList').innerHTML=UPS.map(u=>{const l=up[u.k],c=COST[l];
-    return `<div class="up"><div><h4>${u.n}</h4><p>${u.d}</p><div class="pips">${[0,1,2].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</div></div>
-    <button data-k="${u.k}" ${l>=3||save.coins<c?'disabled':''}>${l>=3?'Máx.':`<svg class="coin"><use href="#coin"/></svg>${money(c)}`}</button></div>`}).join('');show('vRes')}
+    return `<div class="up"><div><h4>${u.n} <small style="color:var(--dim);font-weight:500">Nv.${l}/5</small></h4><p>${u.d}</p><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</div></div>
+    <button data-k="${u.k}" ${l>=5||save.coins<c?'disabled':''}>${l>=5?'Máx.':`<svg class="coin"><use href="#coin"/></svg>${money(c)}`}</button></div>`}).join('');show('vRes')}
 $('rList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k,c=COST[up[k]];
   if(save.coins<c)return;save.coins-=c;up[k]++;store();research();achCheck()};
-$('rReset').onclick=()=>{for(const u of UPS){save.coins+=paid(up[u.k]);up[u.k]=0}store();research()};
+$('rReset').onclick=()=>{let spent=0;for(const u of UPS)spent+=paid(up[u.k]);if(!spent)return;
+  const back=Math.round(spent*.8);if(!confirm(`Reembolsar pesquisas por ${money(back)} moedas (80% do valor gasto)?`))return;
+  save.coins+=back;for(const u of UPS)up[u.k]=0;store();research()};
 $('hCamp').onclick=levels;$('hSk').onclick=()=>show('vSk');$('hRes').onclick=research;
 $('hDaily').onclick=dailyScreen;$('dGo').onclick=startDaily;$('hSurv').onclick=survScreen;$('sGo').onclick=startSurv;
 $('hCol').onclick=()=>collection('ship');$('hSet').onclick=settings;$('hTut').onclick=redoTutorial;$('setTut').onclick=redoTutorial;$('hAch').onclick=()=>collection('ach');$('hRec').onclick=records;
@@ -1646,6 +1678,7 @@ $('bkCopy').onclick=async()=>{const c=bkCode();$('bkTxt').value=c;
   catch(e){$('bkTxt').select();$('bkMsg').textContent='Não consegui copiar sozinho: o código está no campo acima, selecione e copie.'}};
 $('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();
   try{if(!v.startsWith('ORB1-'))throw 0;if(v.length>20000)throw 0;const raw=JSON.parse(decodeURIComponent(escape(atob(v.slice(5))))),d=cleanSave(raw);if(typeof d.coins!=='number')throw 0;
+    if(d.ecoV==null)d.ecoV=0;migrateEconomy(d);
     restoring=true;localStorage.setItem('orbita2',JSON.stringify(d));$('bkMsg').textContent='Backup restaurado! Recarregando…';setTimeout(()=>location.reload(),700)}
   catch(e){$('bkMsg').textContent='Código inválido. Confira se copiou ele inteiro, começando com ORB1-.'}};
 function redoTutorial(){save.tut={};save.sec=0;store();curIdx=0;brief(0)}
@@ -1757,63 +1790,69 @@ function useAbil(k,p){const A=ABIL[k];
 /* ===== conquistas e títulos ===== */
 const SS=()=>save.stats;
 const ACH=[
- {id:'first',n:'Primeiro passo',d:'Vença uma partida.',r:50,p:()=>[SS().wins,1]},
- {id:'win10',n:'Veterano',d:'Vença 10 partidas.',r:150,p:()=>[SS().wins,10]},
- {id:'win50',n:'Lenda viva',d:'Vença 50 partidas.',r:500,p:()=>[SS().wins,50]},
- {id:'cap50',n:'Conquistador',d:'Conquiste 50 planetas.',r:100,p:()=>[SS().caps,50]},
- {id:'cap300',n:'Devorador de mundos',d:'Conquiste 300 planetas.',r:300,p:()=>[SS().caps,300]},
- {id:'up25',n:'Evolução',d:'Evolua planetas 25 vezes.',r:150,p:()=>[SS().ups||0,25]},
- {id:'clash',n:'Duelo no vácuo',d:'Destrua 300 naves inimigas em combate no caminho.',r:200,p:()=>[Math.floor(SS().clash||0),300]},
- {id:'perfect',n:'Intocável',d:'Vença sem perder nenhum planeta.',r:150,p:()=>[SS().perfect,1]},
- {id:'stars15',n:'Estrelado',d:'Tenha 3 estrelas em 15 missões.',r:200,p:()=>[save.stars.filter(x=>x===3).length,15]},
- {id:'sec1',n:'Setor conquistado',d:'Feche o Setor Inicial derrotando o primeiro chefe.',r:100,p:()=>[Math.min(save.unl,15),15]},
- {id:'sec7',n:'Senhor da galáxia',d:'Complete as 105 missões da campanha.',r:1000,p:()=>[save.unl,105]},
- {id:'boss1',n:'Matador de chefes',d:'Derrote um chefe de setor.',r:150,p:()=>[SS().bosses.length,1]},
- {id:'boss7',n:'Caçador de lendas',d:'Derrote os 7 chefes.',r:800,p:()=>[SS().bosses.length,7]},
- {id:'abil3',n:'Arsenal completo',d:'Use as 3 habilidades.',r:100,p:()=>[Object.keys(SS().abil).length,3]},
- {id:'wave10',n:'Muralha viva',d:'Chegue à onda 10 na Sobrevivência.',r:200,p:()=>[SS().maxWave,10]},
- {id:'wave25',n:'Inquebrável',d:'Chegue à onda 25 na Sobrevivência.',r:500,p:()=>[SS().maxWave,25]},
- {id:'daily1',n:'Diário de bordo',d:'Vença um desafio diário.',r:100,p:()=>[SS().dailyWins,1]},
- {id:'streak3',n:'Constância',d:'Vença o desafio diário 3 dias seguidos.',r:200,p:()=>[save.daily.streak,3]},
- {id:'core3',n:'Guardião do Núcleo',d:'Vença 3 missões do Núcleo.',r:150,p:()=>[SS().coreWins,3]},
- {id:'fog',n:'Olhos na névoa',d:'Vença uma partida com Névoa.',r:100,p:()=>[SS().fogWins,1]},
- {id:'skin',n:'Estilo próprio',d:'Compre uma skin na Coleção.',r:50,p:()=>[save.owned.ship.length+save.owned.planet.length-2,1]},
- {id:'rich',n:'Magnata',d:'Junte 5.000 moedas ao mesmo tempo.',r:200,p:()=>[SS().maxCoins,5000]},
- {id:'lab',n:'Cientista',d:'Leve todas as pesquisas ao nível máximo.',r:400,p:()=>[Object.values(up).reduce((a,b)=>a+b,0),18]}];
+ {id:'first',n:'Primeiro passo',d:'Vença uma partida.',r:30,g:5,p:()=>[SS().wins,1]},
+ {id:'win10',n:'Veterano',d:'Vença 10 partidas.',r:80,g:10,p:()=>[SS().wins,10]},
+ {id:'win50',n:'Lenda viva',d:'Vença 50 partidas.',r:250,g:30,p:()=>[SS().wins,50]},
+ {id:'cap50',n:'Conquistador',d:'Conquiste 50 planetas.',r:50,g:5,p:()=>[SS().caps,50]},
+ {id:'cap300',n:'Devorador de mundos',d:'Conquiste 300 planetas.',r:160,g:20,p:()=>[SS().caps,300]},
+ {id:'up25',n:'Evolução',d:'Evolua planetas 25 vezes.',r:75,g:10,p:()=>[SS().ups||0,25]},
+ {id:'clash',n:'Duelo no vácuo',d:'Destrua 300 naves inimigas em combate no caminho.',r:100,g:12,p:()=>[Math.floor(SS().clash||0),300]},
+ {id:'perfect',n:'Intocável',d:'Vença sem perder nenhum planeta.',r:70,g:8,p:()=>[SS().perfect,1]},
+ {id:'stars15',n:'Estrelado',d:'Tenha 3 estrelas em 15 missões.',r:100,g:15,p:()=>[save.stars.filter(x=>x===3).length,15]},
+ {id:'sec1',n:'Setor conquistado',d:'Feche o Setor Inicial derrotando o primeiro chefe.',r:60,g:10,p:()=>[Math.min(save.unl,15),15]},
+ {id:'sec7',n:'Senhor da galáxia',d:'Complete as 105 missões da campanha.',r:450,g:50,p:()=>[save.unl,105]},
+ {id:'boss1',n:'Matador de chefes',d:'Derrote um chefe de setor.',r:70,g:10,p:()=>[SS().bosses.length,1]},
+ {id:'boss7',n:'Caçador de lendas',d:'Derrote os 7 chefes.',r:400,g:50,p:()=>[SS().bosses.length,7]},
+ {id:'abil3',n:'Arsenal completo',d:'Use as 3 habilidades.',r:50,g:6,p:()=>[Object.keys(SS().abil).length,3]},
+ {id:'wave10',n:'Muralha viva',d:'Chegue à onda 10 na Sobrevivência.',r:100,g:15,p:()=>[SS().maxWave,10]},
+ {id:'wave25',n:'Inquebrável',d:'Chegue à onda 25 na Sobrevivência.',r:260,g:35,p:()=>[SS().maxWave,25]},
+ {id:'daily1',n:'Diário de bordo',d:'Vença um desafio diário.',r:50,g:8,p:()=>[SS().dailyWins,1]},
+ {id:'streak3',n:'Constância',d:'Vença o desafio diário 3 dias seguidos.',r:110,g:15,p:()=>[save.daily.streak,3]},
+ {id:'core3',n:'Guardião do Núcleo',d:'Vença 3 missões do Núcleo.',r:80,g:10,p:()=>[SS().coreWins,3]},
+ {id:'fog',n:'Olhos na névoa',d:'Vença uma partida com Névoa.',r:60,g:8,p:()=>[SS().fogWins,1]},
+ {id:'skin',n:'Estilo próprio',d:'Compre uma skin na Coleção.',r:40,g:5,p:()=>[save.owned.ship.length+save.owned.planet.length-2,1]},
+ {id:'rich',n:'Magnata',d:'Junte 5.000 moedas ao mesmo tempo.',r:120,g:15,p:()=>[SS().maxCoins,5000]},
+ {id:'lab',n:'Cientista',d:'Leve todas as pesquisas ao nível máximo.',r:300,g:40,p:()=>[Object.values(up).reduce((a,b)=>a+b,0),30]}];
 function achCheck(){SS().maxCoins=Math.max(SS().maxCoins,save.coins);let ch=false;
-  for(const a of ACH){if(save.ach.includes(a.id))continue;const[c,m]=a.p();if(c>=m){save.ach.push(a.id);save.coins+=a.r;ch=true;popAch(a)}}
+  for(const a of ACH){if(save.ach.includes(a.id))continue;const[c,m]=a.p();if(c>=m){save.ach.push(a.id);save.coins+=a.r;save.gems=(save.gems||0)+(a.g||0);ch=true;popAch(a)}}
   if(ch){store();hud()}}
 let achQ=[],achBusy=false;
 function popAch(a){achQ.push(a);if(!achBusy)nextAch()}
 function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;const el=$('achPop');sfx('ach');buzz('capture');
-  el.innerHTML=`<small>Conquista desbloqueada</small><b>${a.n}</b><span>+${money(a.r)} <svg class="coin"><use href="#coin"/></svg></span>`;
+  el.innerHTML=`<small>Conquista desbloqueada</small><b>${a.n}</b><span>+${money(a.r)} <svg class="coin"><use href="#coin"/></svg>${a.g?` · +${a.g} <svg class="coin"><use href="#gem"/></svg>`:''}</span>`;
   el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   setTimeout(()=>{el.classList.remove('in');setTimeout(()=>{el.hidden=true;nextAch()},380)},2800)}
 const titleText=()=>{const a=ACH.find(x=>x.id===save.eq.title);return a&&save.ach.includes(a.id)?a.n:'Recruta'};
 
 /* ===== coleção ===== */
-const SHIPS=[{k:'std',n:'Flecha',d:'O caça padrão da frota.',p:0},{k:'delta',n:'Delta',d:'Asa larga, perfil agressivo.',p:150},
-  {k:'agulha',n:'Agulha',d:'Fina e veloz como um raio.',p:250},{k:'disco',n:'Disco',d:'O clássico pires voador, com luzes.',p:300},
-  {k:'cristal',n:'Cristal',d:'Casco facetado que reflete a luz.',p:400},{k:'fenix',n:'Fênix',d:'Asas curvas de ave de fogo.',p:600}];
-const PSKINS=[{k:'none',n:'Original',d:'A superfície natural de cada planeta.',p:0},{k:'neon',n:'Grade neon',d:'Linhas de luz girando sobre o planeta.',p:200},
-  {k:'ouro',n:'Anel dourado',d:'Um anel brilhante com faíscas.',p:300},{k:'holo',n:'Holograma',d:'Projeção com linhas de varredura.',p:350},
-  {k:'aurora',n:'Aurora',d:'Luzes polares dançando no topo.',p:450},{k:'solar',n:'Coroa solar',d:'Labaredas em volta do planeta.',p:600}];
+const SHIPS=[{k:'std',n:'Flecha',d:'O caça padrão da frota.',p:0},{k:'delta',n:'Delta',d:'Asa larga, perfil agressivo.',p:350},
+  {k:'agulha',n:'Agulha',d:'Fina e veloz como um raio.',p:650},{k:'disco',n:'Disco',d:'O clássico cruzador orbital.',p:950},
+  {k:'cristal',n:'Cristal',d:'Casco facetado que reflete a luz.',p:1400},{k:'fenix',n:'Fênix',d:'Asas curvas de ave de fogo.',p:2200},
+  {k:'kharzul',n:"Frota Khar'zul",d:'Prestígio: casco angular de assalto carmesim.',p:45,gem:1},
+  {k:'zelari',n:'Frota Zelari',d:'Prestígio: asas psíquicas cristalinas.',p:60,gem:1},
+  {k:'xylar',n:'Frota Xylar',d:'Prestígio: caça biomecânico do enxame.',p:75,gem:1},
+  {k:'corsario',n:'Frota Corsária',d:'Prestígio: gunship sucateira de elite.',p:90,gem:1}];
+const PSKINS=[{k:'none',n:'Original',d:'A superfície natural de cada planeta.',p:0},{k:'neon',n:'Grade neon',d:'Linhas de luz girando sobre o planeta.',p:450},
+  {k:'ouro',n:'Anel dourado',d:'Um anel brilhante com faíscas.',p:750},{k:'holo',n:'Holograma',d:'Projeção com linhas de varredura.',p:1100},
+  {k:'aurora',n:'Aurora',d:'Luzes polares dançando no topo.',p:1500},{k:'solar',n:'Coroa solar',d:'Labaredas em volta do planeta.',p:2100}];
 let colTab='ship',colAnim=0;
 const COIN='<svg class="coin"><use href="#coin"/></svg>';
-function collection(tab){colTab=tab||colTab;$('cPts').textContent=money(save.coins);
+function collection(tab){colTab=tab||colTab;$('cPts').textContent=money(save.coins);if($('cGems'))$('cGems').textContent=money(save.gems||0);
   $('cTitle').textContent=colTab==='ach'?'Conquistas':'Coleção';
   document.querySelectorAll('#colTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===colTab));
   let h='';
   if(colTab==='ship'||colTab==='planet'){const list=colTab==='ship'?SHIPS:PSKINS;
-    h=list.map(s=>{const own=save.owned[colTab].includes(s.k),eq=save.eq[colTab]===s.k;
+    h=list.map(s=>{const own=save.owned[colTab].includes(s.k),eq=save.eq[colTab]===s.k,bal=s.gem?(save.gems||0):save.coins,ic=s.gem?GEM:COIN;
       return `<div class="up item"><canvas class="prev" data-type="${colTab}" data-k="${s.k}" width="144" height="96"></canvas><div><h4>${s.n}</h4><p>${s.d}</p></div>
-      <button data-buy="${colTab}:${s.k}" class="${eq?'on':''}" ${!own&&save.coins<s.p?'disabled':''}>${eq?'Em uso':own?'Usar':COIN+money(s.p)}</button></div>`}).join('')}
+      <button data-buy="${colTab}:${s.k}" class="${eq?'on':''}" style="${s.gem&&!own?'color:#c7a4ff':''}" ${!own&&bal<s.p?'disabled':''}>${eq?'Em uso':own?'Usar':ic+money(s.p)}</button></div>`}).join('');
+    if(colTab==='ship')h+=`<div class="up item1"><div><h4>Protetor de Sequência (${save.shields||0})</h4><p>Salva automaticamente sua sequência do Desafio Diário se você perder 1 dia.</p></div>
+      <button data-shield="1" style="color:#c7a4ff" ${(save.gems||0)<15?'disabled':''}>${GEM}15</button></div>`}
   else if(colTab==='title'){const ts=[{id:'',n:'Recruta',d:'Título inicial.'},...ACH.filter(a=>save.ach.includes(a.id))];
     h=ts.map(a=>`<div class="up item1"><div><h4>${a.n}</h4><p>${a.d}</p></div><button data-title="${a.id}" class="${save.eq.title===a.id?'on':''}">${save.eq.title===a.id?'Em uso':'Usar'}</button></div>`).join('')+
       `<p style="margin:4px 0 0">Cada conquista libera um título novo. ${save.ach.length} de ${ACH.length} liberados.</p>`}
   else h=ACH.map(a=>{const[c,m]=a.p(),done=save.ach.includes(a.id);
     return `<div class="up item1 ${done?'done':''}"><div><h4>${a.n}</h4><p>${a.d}</p><div class="prog"><i style="width:${Math.min(100,Math.max(0,c)/m*100)}%"></i></div>
-      <p>${done?'Concluída':money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:15px">+${money(a.r)}${COIN}</span></div>`}).join('');
+      <p>${done?'Concluída':money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:14px;flex-direction:column;gap:2px"><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</span></div>`}).join('');
   $('colList').innerHTML=h;show('vCol');drawPreviews()}
 function drawPreviews(){cancelAnimationFrame(colAnim);const cs=[...document.querySelectorAll('canvas.prev')];if(!cs.length)return;
   const step=tt=>{if($('vCol').hidden)return;const t=tt/1000;
@@ -1826,9 +1865,13 @@ function drawPreviews(){cancelAnimationFrame(colAnim);const cs=[...document.quer
     colAnim=requestAnimationFrame(step)};colAnim=requestAnimationFrame(step)}
 $('colTabs').onclick=e=>{const b=e.target.closest('button');if(b)collection(b.dataset.t)};
 $('colList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.shield){if((save.gems||0)<15)return;save.gems-=15;save.shields=(save.shields||0)+1;store();sfx('ok');collection();return}
   if(b.dataset.title!=null){save.eq.title=b.dataset.title;store();collection();return}
   if(!b.dataset.buy)return;const[type,k]=b.dataset.buy.split(':'),it=(type==='ship'?SHIPS:PSKINS).find(s=>s.k===k);
-  if(!save.owned[type].includes(k)){if(save.coins<it.p)return;save.coins-=it.p;save.owned[type].push(k)}
+  if(!save.owned[type].includes(k)){
+    if(it.gem){if((save.gems||0)<it.p)return;save.gems-=it.p}
+    else{if(save.coins<it.p)return;save.coins-=it.p}
+    save.owned[type].push(k)}
   save.eq[type]=k;store();achCheck();collection()};
 
 /* ===== desafio diário ===== */

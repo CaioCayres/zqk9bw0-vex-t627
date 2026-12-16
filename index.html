@@ -358,7 +358,7 @@ function rollEnemyShips(){
   for(const o of[2,3,4,5]){const list=ENEMY_SHIPS[o];enemyShip[o]=list[Math.floor(R()*list.length)%list.length]}
 }
 const ENERGY_MAX=100,ENERGY_START=25;
-let energy=ENERGY_START,clashEng=0;
+let energy=ENERGY_START,clashEng=0,clashMis=0;
 const DIFF=[{int:3.6,frac:.6,aggr:0,mul:.9,think:30,noise:1.5},{int:2.4,frac:.72,aggr:1.5,mul:1,think:18,noise:.8},{int:1.6,frac:.82,aggr:2.5,mul:1.1,think:12,noise:.4},{int:1.1,frac:.88,aggr:3.5,mul:1.25,think:8,noise:0}];
 const PERS={bal:'Equilibrado',agg:'Agressivo — vem pra cima de você',exp:'Expansionista — pega os neutros rápido',def:'Defensivo — reforça e segura posição',opo:'Oportunista — ataca planetas enfraquecidos'};
 const PN={bal:'Equilibrado',agg:'Agressivo',exp:'Expansionista',def:'Defensivo',opo:'Oportunista'};
@@ -1091,12 +1091,13 @@ function campWinRewards(L,st,old){
   const rows=[['Vitória',15+Math.round(35*L.dv)],[`Estrelas (${st})`,8*st]];
   if(!old)rows.push(['Primeira vez',25]);
   let gems=0;
-  if(L.boss){rows.push([`Chefe: ${L.boss.n}`,60+25*L.sec]);gems+=15+5*L.sec}
+  if(L.boss&&!old){rows.push([`Chefe: ${L.boss.n}`,60+25*L.sec]);gems+=15+5*L.sec}
   if(!L.lost)rows.push(['Sem perder planetas',12]);
   return{rows,gems};
 }
 function end(win,why){
   if(tut)tutEnd(win);
+  if(clashMis>=1&&typeof trackMission==='function'){trackMission('clash',Math.floor(clashMis));clashMis=0}
   running=false;targeting=null;let st=0,txt='',gemsWon=matchGems;const rows=[];
   if(cur.free)return endFree(win);
   const kind=cur.kind;
@@ -1153,7 +1154,7 @@ function clashStep(dt){clashes.length=0;if(fleets.length<2)return;const R2=(S*.0
       if(cur.ally&&a.o>1&&b.o>1&&a.o!==5&&b.o!==5)continue;
       const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y;if(dx*dx+dy*dy>R2)continue;
       const m=Math.min(a.n,b.n),k=Math.min(m,dt*(8+.8*m));a.cb=(a.cb||0)+k;b.cb=(b.cb||0)+k;a.fight=b.fight=1;
-      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;if(typeof trackMission==='function')trackMission('clash',k);if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
+      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;clashMis+=k;if(clashMis>=5&&typeof trackMission==='function'){const mGain=Math.floor(clashMis);clashMis-=mGain;trackMission('clash',mGain)}if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
       clashes.push([P[i],P[j],a.o,b.o]);
       if(Math.random()<.4){const t=Math.random(),x=P[i].x+(P[j].x-P[i].x)*t,y=P[i].y+(P[j].y-P[i].y)*t,an=Math.random()*6.28,v=30+Math.random()*80;
         parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:0,life:.25+Math.random()*.3,c:Math.random()<.5?COL[a.o]:'#fff',s:1.2+Math.random()*1.4})}}}
@@ -1304,10 +1305,10 @@ function hull(g,st,s,c){
       g.fillStyle=dk;g.fillRect(-s*.35,-s*.68,s*1.1,s*.18);g.fillRect(-s*.35,s*.5,s*1.1,s*.18);
       g.fillStyle=hi;g.beginPath();g.arc(-s*.1,0,s*.17,0,7);g.fill();break;
     case 'violet_3':
-      /* Zelari 3: crescente astral com núcleo flutuante */
-      g.fillStyle=dk;g.beginPath();g.arc(-s*.05,0,s*.82,-2.2,2.2);g.arc(s*.3,0,s*.56,1.9,-1.9,true);g.closePath();g.fill();
-      g.fillStyle=c;g.beginPath();g.arc(-s*.05,0,s*.66,-2.05,2.05);g.arc(s*.25,0,s*.44,1.8,-1.8,true);g.closePath();g.fill();
-      g.fillStyle=hi;g.beginPath();g.arc(s*.55,0,s*.2,0,7);g.fill();break;
+      /* Zelari 3: crescente astral aberto à frente envolvendo o núcleo flutuante */
+      g.fillStyle=dk;g.beginPath();g.moveTo(s*.72,-s*.72);g.quadraticCurveTo(-s*.98,0,s*.72,s*.72);g.quadraticCurveTo(-s*.12,0,s*.72,-s*.72);g.closePath();g.fill();
+      g.fillStyle=c;g.beginPath();g.moveTo(s*.56,-s*.54);g.quadraticCurveTo(-s*.74,0,s*.56,s*.54);g.quadraticCurveTo(-s*.16,0,s*.56,-s*.54);g.closePath();g.fill();
+      g.fillStyle=hi;g.beginPath();g.arc(s*.5,0,s*.2,0,7);g.fill();break;
     case 'green_1':case 'xylar':
       /* Xylar 1: vespa biomecânica com pinças frontais */
       g.fillStyle=dk;g.beginPath();g.moveTo(s*1.05,s*.32);g.lineTo(s*.3,s*.52);g.lineTo(-s*.65,s*.72);g.lineTo(-s*.4,0);g.lineTo(-s*.65,-s*.72);g.lineTo(s*.3,-s*.52);g.lineTo(s*1.05,-s*.32);g.lineTo(s*.55,-s*.14);g.lineTo(s*.55,s*.14);g.closePath();g.fill();
@@ -1532,7 +1533,7 @@ function endFree(win){
   $('eKick').textContent='Partida encerrada';sfx(win?'win':'lose');buzz(win?'win':'lose');
   $('eTitle').textContent=win?'Galáxia dominada!':'Fim da partida';$('eStars').innerHTML='';
   $('eText').textContent=win?`Tempo total ${fmt(elR)}.`:'Seus planetas caíram, mas a vitória da missão continua garantida.';
-  $('eCont').hidden=true;$('eNext').hidden=!(curIdx>=0&&curIdx<LV.length-1);show('vEnd');achCheck()}
+  $('eCont').hidden=true;$('b2x').hidden=true;lastEndTotal=0;doubledEnd=false;$('eNext').hidden=!(curIdx>=0&&curIdx<LV.length-1);show('vEnd');achCheck()}
 function objText(){const L=cur;
   if(L.free)return 'Dominar o restante';
   if(L.obj==='surv')return world.wave?`Onda ${world.wave} · próxima ${fmt(world.waveT/TS())}`:`1ª onda em ${fmt(world.waveT/TS())}`;
@@ -1666,7 +1667,7 @@ $('bBack').onclick=levels;
 function start(L){if(tut)tutEnd(false);
   if((L.mapK||1)>1&&!L._sc){const k=L.mapK,a=k*k*.8;L._sc=1;L.pl=Math.round(L.pl*a);
     if(L.ty){const t={};for(const[x,n]of Object.entries(L.ty))t[x]=Math.round(n*k);L.ty=t}
-    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
+    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;clashMis=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
 $('bStart').onclick=()=>start(Object.assign({seed:1000+curIdx*7919},LV[curIdx]));

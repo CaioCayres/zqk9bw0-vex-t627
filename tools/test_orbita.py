@@ -95,6 +95,13 @@ if (s1Coins < 1100 || s1Coins > 1700) {{
 }}
 if (s1Gems < 15) throw new Error('Sector 1 boss must award >= 15 gems, got ' + s1Gems);
 
+// 3b. Boss replay (old > 0) MUST NOT farm infinite gems or boss bounty
+const bossReplay = campWinRewards({{dv: 0.16, sec: 0, boss: {{n:'Colosso'}}, lost: false}}, 3, 3);
+if (bossReplay.gems !== 0) throw new Error('Boss replay must award 0 gems, got ' + bossReplay.gems);
+if (bossReplay.rows.some(r => String(r[0]).startsWith('Chefe:'))) {{
+  throw new Error('Boss replay must not repeat full boss bounty');
+}}
+
 // 4. cleanSave supports 5-level research, gems, shields, ecoV
 const c = cleanSave({{coins: 5000, gems: 30, shields: 2, ecoV: 3, up: {{prod: 5, spd: 4, def: 9}}}});
 if (c.up.prod !== 5 || c.up.def !== 5 || c.gems !== 30 || c.shields !== 2 || c.ecoV !== 3) {{
@@ -172,6 +179,12 @@ print('VISUAL_SHIPS_OK');
     assert 'VISUAL_SHIPS_OK' in run_jsc(code)
     for hull_id in ['red_1', 'red_2', 'red_3', 'violet_1', 'violet_2', 'violet_3', 'green_1', 'green_2', 'green_3', 'pirata_1', 'pirata_2', 'neutral', 'kharzul', 'zelari', 'xylar', 'corsario']:
         assert f"'{hull_id}'" in js, f'Missing refined vector hull case for {hull_id}'
+    # violet_3 must not use the self-intersecting overlapping arc(-s*.05,...,-2.2,2.2) + arc(s*.3,...,1.9,-1.9,true)
+    m_v3 = re.search(r"case 'violet_3':([\s\S]*?)break;", js)
+    assert m_v3, 'Missing violet_3 case'
+    assert 'arc(s*.3,0,s*.56,1.9,-1.9,true)' not in m_v3.group(1).replace(' ', ''), (
+        'violet_3 still has self-intersecting crescent arc geometry'
+    )
 
 
 def test_retention(html: str, js: str) -> None:
@@ -184,6 +197,19 @@ def test_retention(html: str, js: str) -> None:
         assert sym in js, f'Missing retention/monetization symbol: {sym}'
     for dom_id in ['vMissions', 'vLogin', 'hMiss', 'hLogin', 'hGems', 'gemHud', 'b2x', 'setReset']:
         assert f'id="{dom_id}"' in html, f'Missing DOM element id="{dom_id}"'
+
+    # Ensure clashStep batches mission tracking (never calls trackMission on raw fractional k per frame)
+    m_clash = re.search(r'function clashStep\(dt\)\{[\s\S]*?\n  if\(clashes\.length', js)
+    assert m_clash, 'Missing clashStep()'
+    assert "trackMission('clash',k)" not in m_clash.group(0).replace(' ', ''), (
+        'clashStep must not call trackMission(clash, k) synchronously on every animation frame'
+    )
+    # Ensure endFree resets/hides #b2x so stale AdBridge reward button never shows
+    m_ef = re.search(r'function endFree\(win\)\{[\s\S]*?achCheck\(\)\}', js)
+    assert m_ef, 'Missing endFree()'
+    assert "$('b2x').hidden=true" in m_ef.group(0).replace(' ', ''), (
+        'endFree() must hide #b2x to prevent stale 2x reward button'
+    )
 
     # Run real JSC tests on Daily Missions, Login 7-day idempotency, and Streak Shield!
     m_ret = re.search(r'/\* ===== retenção: missões diárias, login 7 dias, protetor e AdBridge ===== \*/([\s\S]*?)/\* ===== fim retenção ===== \*/', js)

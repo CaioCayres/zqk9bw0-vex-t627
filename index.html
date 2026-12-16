@@ -23,53 +23,58 @@
    PICTURE: o tabuleiro em canvas com moldura de mira; menus como telas de comando
    COLOUR and TYPE: espaço profundo, ciano (você) e ouro (moedas) contra vermelho/violeta/verde; Chakra Petch
    LAYOUT: HUD em cima (missão, tempo, moedas, domínio), tabuleiro, controles com folga embaixo */
-:root{color-scheme:dark;--bg:#050816;--ink:#e6f1ff;--dim:#8a9bba;--me:#3ec6ff;--gold:#ffc940;
-  --edge:rgba(62,198,255,.42);--fill:rgba(8,15,34,.94)}
+:root{color-scheme:dark;--bg:#040814;--ink:#eaf4ff;--dim:#8da5c8;--me:#3ec6ff;--gold:#ffc940;
+  --edge:rgba(86,204,255,.46);--fill:linear-gradient(180deg,rgba(11,24,52,.9),rgba(5,11,26,.94));--line:rgba(86,204,255,.32)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 .app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background:radial-gradient(120% 60% at 50% 0,#0b1838 0,transparent 60%),var(--bg)}
-/* painel chanfrado com borda de luz */
+  background:radial-gradient(120% 55% at 50% 0,rgba(18,46,96,.55) 0,transparent 62%),var(--bg)}
+/* painel chanfrado ponte de comando em vidro escuro */
 .cut,button,.card,.info,.up,.achpop{--c:10px;position:relative;isolation:isolate;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:var(--edge)}
 .cut::before,button::before,.card::before,.info::before,.up::before,.achpop::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:var(--fill)}
-button{--c:8px;font:inherit;font-weight:700;color:var(--ink);border:0;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s}
+button{--c:8px;font:inherit;font-weight:700;color:var(--ink);border:0;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s,filter .15s}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--me);outline-offset:2px}
-button.on,button.go{--edge:#9be9ff;--fill:linear-gradient(180deg,#5cd5ff,#1590cc);color:#03121c;text-shadow:none}
+button.on,button.go{--edge:#aef0ff;--fill:linear-gradient(180deg,#5ad6ff,#1185c4);color:#03121c;text-shadow:none}
 button:disabled{opacity:.35;cursor:default}
 button svg{flex:none}
-/* HUD */
+/* HUD ponte de comando */
 header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;padding:8px 10px 0;flex:none}
-.mission,.chip{--c:8px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-height:46px}
-.mission{--fill:linear-gradient(90deg,rgba(14,32,66,.95),rgba(8,15,34,.94))}
-header small{font-size:12px;color:var(--dim);line-height:1.1}
-#obj{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 10px rgba(62,198,255,.6)}
-.chip b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:4px}
-#clock{color:#9fe7ff;text-shadow:0 0 8px rgba(62,198,255,.6)}
-.gold{--edge:rgba(255,201,64,.6)}.gold b{color:var(--gold);text-shadow:0 0 8px rgba(255,201,64,.5)}
-.coin{width:17px;height:17px;flex:none;filter:drop-shadow(0 0 3px rgba(255,201,64,.6))}
-.dom{display:flex;align-items:center;gap:8px;margin:7px 12px 2px;flex:none}
-.dom small{font-size:12px;color:var(--dim)}
-.bar{flex:1;height:10px;display:flex;background:#0b1430;position:relative;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
-.bar i{display:block;height:100%;transition:width .4s;box-shadow:inset 0 0 6px rgba(255,255,255,.4)}
-.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(5,8,22,.9) 7px 9px)}
-#domPct{font-size:13px;font-weight:700;color:var(--me);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
-#ais{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 10px 2px;min-height:22px;flex:none}
-.tag{--c:6px;position:relative;isolation:isolate;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:currentColor;padding:2px 9px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
-.tag::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:rgba(6,10,24,.94)}
-.tag i{width:6px;height:6px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 6px currentColor}
+.mission,.chip{--c:9px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-height:46px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mission{--fill:linear-gradient(90deg,rgba(14,35,72,.92),rgba(7,15,34,.92))}
+header small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);line-height:1.1}
+#obj{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 10px rgba(62,198,255,.55)}
+.chip b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:5px}
+#clock{color:#b6f0ff;text-shadow:0 0 10px rgba(62,198,255,.65);font-size:16px}
+.gold{--edge:rgba(255,201,64,.68);--fill:linear-gradient(180deg,rgba(36,28,10,.9),rgba(10,14,28,.94))}.gold b{color:var(--gold);text-shadow:0 0 10px rgba(255,201,64,.55)}
+.coin{width:17px;height:17px;flex:none;filter:drop-shadow(0 0 4px rgba(255,201,64,.65))}
+.coin-wrap{position:relative;display:inline-flex;width:18px;height:18px;flex:none;align-items:center;justify-content:center}
+.coin-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}.coin-wrap img.ok{opacity:1}.coin-wrap img.ok+svg{opacity:0}
+.dom{display:flex;align-items:center;gap:8px;margin:6px 12px 2px;flex:none}
+.dom small{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.bar{flex:1;height:11px;display:flex;background:rgba(7,15,34,.95);border:1px solid rgba(86,204,255,.28);position:relative;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.bar i{display:block;height:100%;transition:width .4s;box-shadow:inset 0 0 8px rgba(255,255,255,.45)}
+.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(4,8,20,.88) 7px 9px)}
+#domPct{font-size:13px;font-weight:700;color:var(--me);min-width:38px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(62,198,255,.45)}
+#ais{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;height:28px;margin:3px 10px 2px;flex:none}
+#ais::-webkit-scrollbar{display:none}
+.tag{--c:6px;position:relative;isolation:isolate;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:currentColor;padding:2px 8px 2px 5px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;height:24px}
+.tag::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:rgba(5,10,24,.94)}
+.tag i{width:6px;height:6px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 6px currentColor;flex:none}
+.tag img.av{width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid currentColor;flex:none;display:none}.tag img.av.ok{display:block}.tag img.av.ok+i{display:none}
 /* palco com moldura de mira */
-.stage{flex:1;position:relative;margin:4px 6px 0}
+.stage{flex:1;position:relative;margin:3px 6px 0}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
-  background:linear-gradient(var(--me),var(--me)) 0 0/16px 2px,linear-gradient(var(--me),var(--me)) 0 0/2px 16px,
-  linear-gradient(var(--me),var(--me)) 100% 0/16px 2px,linear-gradient(var(--me),var(--me)) 100% 0/2px 16px,
-  linear-gradient(var(--me),var(--me)) 0 100%/16px 2px,linear-gradient(var(--me),var(--me)) 0 100%/2px 16px,
-  linear-gradient(var(--me),var(--me)) 100% 100%/16px 2px,linear-gradient(var(--me),var(--me)) 100% 100%/2px 16px;background-repeat:no-repeat}
-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px 24px;flex-wrap:wrap;flex:none}
-.seg{--c:10px;display:flex;gap:4px;padding:4px}.seg[hidden]{display:none}
-.seg button{min-height:40px;padding:0 11px;font-size:15px}
+.fitb{position:absolute;right:10px;bottom:10px;z-index:3;min-width:44px;min-height:44px;font-size:18px;backdrop-filter:blur(6px)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.62;
+  background:linear-gradient(var(--me),var(--me)) 0 0/18px 2px,linear-gradient(var(--me),var(--me)) 0 0/2px 18px,
+  linear-gradient(var(--me),var(--me)) 100% 0/18px 2px,linear-gradient(var(--me),var(--me)) 100% 0/2px 18px,
+  linear-gradient(var(--me),var(--me)) 0 100%/18px 2px,linear-gradient(var(--me),var(--me)) 0 100%/2px 18px,
+  linear-gradient(var(--me),var(--me)) 100% 100%/18px 2px,linear-gradient(var(--me),var(--me)) 100% 100%/2px 18px;background-repeat:no-repeat}
+footer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px 20px;flex-wrap:wrap;flex:none}
+.seg{--c:10px;display:flex;gap:4px;padding:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.seg[hidden]{display:none}
+.seg button{min-height:40px;padding:0 11px;font-size:14px}
 /* telas */
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,6,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));overflow-y:auto}
 .ov[hidden]{display:none}
@@ -103,18 +108,28 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .pips{display:flex;gap:4px;margin-top:6px}.pips i{width:24px;height:6px;background:#1f2950;transform:skewX(-25deg)}.pips i.f{background:var(--me);box-shadow:0 0 6px var(--me)}
 .bal{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:18px}
 .hero{display:block;margin:0 auto 6px;width:200px;height:120px}
+.hero-wrap{position:relative;margin:0 0 12px;border-radius:10px;overflow:hidden;border:1px solid rgba(86,204,255,.45);background:radial-gradient(circle at 50% 40%,rgba(22,52,102,.7),rgba(5,10,24,.95));min-height:124px;display:grid;place-items:center;box-shadow:0 0 24px rgba(62,198,255,.16)}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.hero-img.ok{opacity:1}.hero-img.ok+svg{opacity:0}
+.cmd-row{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 0 4px}
+.cmd-av{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--me);box-shadow:0 0 10px rgba(62,198,255,.45);display:none}.cmd-av.ok{display:block}
+.brief-et{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;background:rgba(5,11,26,.72);border:1px solid rgba(86,204,255,.22)}
+.brief-av{width:40px;height:40px;border-radius:8px;object-fit:cover;border:1.5px solid var(--c,#3ec6ff);box-shadow:0 0 10px rgba(62,198,255,.25);flex:none;display:none}.brief-av.ok{display:block}.brief-av.ok+.dot{display:none}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .grid2 button{min-height:50px}
 .homebal{display:flex;justify-content:center;margin:-4px 0 14px}
 .badge{font-size:12px;color:#03121c;background:var(--gold);padding:1px 7px;border-radius:9px;font-weight:700}
 .lv.boss{--edge:rgba(255,201,64,.75);--fill:linear-gradient(180deg,rgba(60,40,8,.9),rgba(8,15,34,.94))}
 .lv.boss small{color:var(--gold)}
-/* barra de habilidades */
-.abil{display:flex;gap:6px;padding:6px 10px 0;flex:none}
-.abil button{flex:1;min-height:48px;flex-direction:column;gap:0;padding:2px 4px;font-size:14px;line-height:1.1}
-.abil button span{display:flex;align-items:center;gap:5px}
-.abil button em{font-style:normal;font-size:12px;color:var(--gold);display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+/* barra de habilidades com medalhões luminosos */
+.abil{display:flex;gap:8px;padding:6px 10px 0;flex:none}
+.abil button{flex:1;min-height:54px;flex-direction:row;gap:8px;padding:4px 8px;font-size:13px;line-height:1.15;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.abil button .ab-med{position:relative;width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(62,198,255,.25),rgba(6,14,32,.9));border:1.5px solid rgba(92,214,255,.6);box-shadow:0 0 12px rgba(62,198,255,.25);overflow:hidden}
+.abil button .ab-ic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}.abil button .ab-ic.ok{opacity:1}.abil button .ab-ic.ok+svg{opacity:0}
+.abil button .ab-tx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.abil button span{display:flex;align-items:center;gap:4px}
+.abil button em{font-style:normal;font-size:11.5px;color:var(--gold);display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
 .abil button.on{--edge:#ffe28a;--fill:linear-gradient(180deg,#ffd866,#e0a412)}
+.abil button.on .ab-med{border-color:#fff3bf;box-shadow:0 0 14px rgba(255,201,64,.7)}
 .abil button.on em{color:#3a2600}
 /* coleção, conquistas e recordes */
 .up.item{grid-template-columns:72px minmax(0,1fr) auto}
@@ -159,15 +174,15 @@ canvas.prev{width:72px;height:48px;display:block}
     <button id="bPause" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg></button>
     <div class="mission cut"><small>Missão</small><div id="obj">Órbita</div></div>
     <div class="chip cut"><small>Tempo</small><b id="clock">0:00</b></div>
-    <div class="chip cut gold"><small>Moedas</small><b><svg class="coin"><use href="#coin"/></svg><span id="coinHud">0</span></b></div>
+    <div class="chip cut gold"><small>Moedas</small><b><span class="coin-wrap"><img src="assets/ui/ic_coin.webp" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><svg class="coin"><use href="#coin"/></svg></span><span id="coinHud">0</span></b></div>
   </header>
   <div class="dom"><small>Domínio</small><div class="bar" id="bar" aria-label="Domínio de tropas"></div><span id="domPct">—</span></div>
   <div id="ais" aria-label="Postura dos inimigos"></div>
   <div class="stage"><canvas id="c"></canvas><button id="bFit" class="cut fitb" hidden aria-label="Ver mapa todo">⤢</button><div class="cut tutbox" id="tutBox" hidden></div></div>
   <div class="abil" id="abil" aria-label="Habilidades">
-    <button id="ab-shield"><span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l6 2.5V8c0 3.4-2.6 6-6 7-3.4-1-6-3.6-6-7V3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Escudo</span><em><svg class="coin"><use href="#coin"/></svg><i>40</i></em></button>
-    <button id="ab-shock"><span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4.5L6 15l7-8.5H8.5z" fill="currentColor"/></svg>Choque</span><em><svg class="coin"><use href="#coin"/></svg><i>60</i></em></button>
-    <button id="ab-freeze"><span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M2 11.5l12-7M6 2.5L8 4l2-1.5M6 13.5L8 12l2 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Congelar</span><em><svg class="coin"><use href="#coin"/></svg><i>50</i></em></button>
+    <button id="ab-shield"><span class="ab-med"><img class="ab-ic" src="assets/ui/ic_shield.webp" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M8 1l6 2.5V8c0 3.4-2.6 6-6 7-3.4-1-6-3.6-6-7V3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="ab-tx"><span>Escudo</span><em><svg class="coin"><use href="#coin"/></svg><i>40</i></em></span></button>
+    <button id="ab-shock"><span class="ab-med"><img class="ab-ic" src="assets/ui/ic_shock.webp" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4.5L6 15l7-8.5H8.5z" fill="currentColor"/></svg></span><span class="ab-tx"><span>Choque</span><em><svg class="coin"><use href="#coin"/></svg><i>60</i></em></span></button>
+    <button id="ab-freeze"><span class="ab-med"><img class="ab-ic" src="assets/ui/ic_freeze.webp" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M2 11.5l12-7M6 2.5L8 4l2-1.5M6 13.5L8 12l2 1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="ab-tx"><span>Congelar</span><em><svg class="coin"><use href="#coin"/></svg><i>50</i></em></span></button>
   </div>
   <footer>
     <div class="seg cut">
@@ -180,14 +195,17 @@ canvas.prev{width:72px;height:48px;display:block}
 </div>
 
 <div class="ov" id="vHome"><div class="card">
-  <svg class="hero" viewBox="0 0 200 120" aria-hidden="true">
-    <defs><radialGradient id="hg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#3ec6ff"/><stop offset="1" stop-color="#0a2a3d"/></radialGradient>
-    <radialGradient id="hr" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#ff5470"/><stop offset="1" stop-color="#3d0a14"/></radialGradient></defs>
-    <circle cx="48" cy="70" r="34" fill="url(#hg)"/><ellipse cx="48" cy="70" rx="50" ry="11" fill="none" stroke="#3ec6ff" stroke-opacity=".5" stroke-width="2"/>
-    <circle cx="168" cy="34" r="20" fill="url(#hr)"/>
-    <g fill="#3ec6ff"><path d="M128 52l-14 4 3-4-3-4z"/><path d="M116 62l-14 4 3-4-3-4z"/><path d="M116 42l-14 4 3-4-3-4z"/></g>
-  </svg>
-  <div class="kick" id="hTitle">Comandante · Recruta</div>
+  <div class="hero-wrap">
+    <img class="hero-img" src="assets/ui/hero_banner.webp" alt="Órbita" onload="this.classList.add('ok')" onerror="this.hidden=true">
+    <svg class="hero" viewBox="0 0 200 120" aria-hidden="true">
+      <defs><radialGradient id="hg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#3ec6ff"/><stop offset="1" stop-color="#0a2a3d"/></radialGradient>
+      <radialGradient id="hr" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#ff5470"/><stop offset="1" stop-color="#3d0a14"/></radialGradient></defs>
+      <circle cx="48" cy="70" r="34" fill="url(#hg)"/><ellipse cx="48" cy="70" rx="50" ry="11" fill="none" stroke="#3ec6ff" stroke-opacity=".5" stroke-width="2"/>
+      <circle cx="168" cy="34" r="20" fill="url(#hr)"/>
+      <g fill="#3ec6ff"><path d="M128 52l-14 4 3-4-3-4z"/><path d="M116 62l-14 4 3-4-3-4z"/><path d="M116 42l-14 4 3-4-3-4z"/></g>
+    </svg>
+  </div>
+  <div class="cmd-row"><img class="cmd-av" src="assets/portraits/et_player.webp" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><div class="kick" id="hTitle" style="margin:0">Comandante · Recruta</div></div>
   <h2>Órbita</h2>
   <div class="homebal"><span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="hPts">0</span></span></div>
   <div class="stack">
@@ -1512,11 +1530,11 @@ function hud(){fitUI();
   if(!cur){$('domPct').textContent='—';return}
   $('domPct').textContent=Math.round(tot[1]/sum*100)+'%';
   $('obj').textContent=objText();
-  let ch='';if(cur.boss&&alive(2))ch+=`<span class="tag" style="color:#ffc940"><i></i>Chefe: ${cur.boss.n}</span>`;
+  let ch='';if(cur.boss&&alive(2))ch+=`<span class="tag" style="color:#ffc940"><img class="av" src="${BOSS_PORTRAIT}" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><i></i>Chefe: ${cur.boss.n}</span>`;
   if(stormOn())ch+=`<span class="tag" style="color:#ff9f43"><i></i>Tempestade</span>`;
-  if(cur.obj==='surv')ch+=`<span class="tag" style="color:#ff9f43"><i></i>Recorde: onda ${save.surv.wave||0}</span>`;
-  for(let o=2;o<=cur.e+1;o++)if(alive(o))ch+=`<span class="tag" style="color:${COL[o]}"><i></i>${PN[mind[o].p]}</span>`;
-  if($('ais').innerHTML!==ch)$('ais').innerHTML=ch;
+  if(cur.obj==='surv')ch+=`<span class="tag" style="color:#ff9f43"><img class="av" src="${PORTRAIT[5]}" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><i></i>Recorde: onda ${save.surv.wave||0}</span>`;
+  for(let o=2;o<=cur.e+1;o++)if(alive(o))ch+=`<span class="tag" style="color:${COL[o]}"><img class="av" src="${PORTRAIT[o]}" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><i></i>${SHORT_NAME[o]} · ${PN[mind[o].p]}</span>`;
+  if(hud._ais!==ch){hud._ais=ch;$('ais').innerHTML=ch}
   abilUI();
   $('clock').textContent=cur.obj==='surv'?fmt(elR):cur.free?fmt(elR):cur.obj==='survive'?fmt((cur.goal-el)/TS()):cur.lim?fmt((cur.lim-el)/TS()):fmt(elR);
 }
@@ -1639,10 +1657,10 @@ function brief(i){curIdx=i;const L=LV[i];
   $('bName').textContent=L.n;$('bText').textContent=L.txt;
   const goal=L.obj==='core'?'Objetivo: tomar o Núcleo e segurar por '+fmt(L.goal/TS())+` · 3★ em até ${fmt(L.par/TS())}`:L.obj==='survive'?'Objetivo: sobreviver '+fmt(L.goal/TS()):'Objetivo: '+(L.obj==='all'?'eliminar todos':L.obj==='kill'?'eliminar o '+NAME[L.goal]:`controlar ${L.goal} planetas`)+(L.lim?' em até '+fmt(L.lim/TS()):'')+` · 3★ em até ${fmt(L.par/TS())}`;
   let h=`<div><b>${goal}</b></div>`;
-  if(L.boss)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 22V10l6 6 5-9 5 9 6-6v12z" fill="#ffc940"/></svg><span><b>Chefe: ${L.boss.n}</b> — ${L.boss.d}</span></div>`;
+  if(L.boss)h+=`<div class="brief-et" style="--c:#ffc940"><img class="brief-av" src="${BOSS_PORTRAIT}" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><svg class="dot" style="width:28px;height:28px;transform:none" viewBox="0 0 30 30"><path d="M4 22V10l6 6 5-9 5 9 6-6v12z" fill="#ffc940"/></svg><span><b>Chefe: ${L.boss.n}</b> — ${L.boss.d}</span></div>`;
   if(save.best[i])h+=`<div><span class="dot" style="background:#3ec6ff"></span>Seu recorde nesta missão: ${fmt(save.best[i])}</div>`;
   if(i<3)h+=`<div><span class="dot" style="background:#ffc940"></span>Habilidades (embaixo do mapa) custam moedas: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.</div>`;
-  for(let o=2;o<=L.e+1;o++)h+=`<div><span class="dot" style="background:${COL[o]}"></span>${NAME[o]} começa ${PERS[(L.pers||[])[o-2]||'bal']}</div>`;
+  for(let o=2;o<=L.e+1;o++)h+=`<div class="brief-et" style="--c:${COL[o]}"><img class="brief-av" src="${PORTRAIT[o]}" alt="" onload="this.classList.add('ok')" onerror="this.hidden=true"><span class="dot" style="background:${COL[o]}"></span><span><b>${NAME[o]}</b> — ${PERS[(L.pers||[])[o-2]||'bal']}</span></div>`;
   if(i<4)h+=`<div>Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.</div>`;
   if(i<4)h+=`<div>Cada planeta tem um alcance (o anel ao arrastar). Depois do anel interno a frota perde tropas na viagem, até 30%. Relés alcançam mais longe e não perdem nada.</div>`;
   if(i<20)h+=`<div>${L.fix?'Os inimigos mantêm a mesma estratégia nesta missão.':'Os inimigos leem a partida e podem mudar de estratégia — ou manter, se estiver dando certo.'}</div>`;

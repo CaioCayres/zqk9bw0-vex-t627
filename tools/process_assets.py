@@ -330,6 +330,49 @@ def make_contact_sheet(dst: Path, inputs: list[Path], cols: int = 6, tile: int =
     sheet.save(dst, 'PNG')
 
 
+def slice_grid(
+    src: Path,
+    cols: int,
+    rows: int,
+    outputs: list[Path],
+    mode: str = 'sprite',
+    size: int = 128,
+    width: int = 0,
+    height: int = 0,
+    chroma: str = 'auto',
+    tol: float = 68.0,
+    margin: float = 0.03,
+    quality: int = 85,
+) -> None:
+    im = Image.open(src).convert('RGB')
+    w, h = im.size
+    cw, ch = w / cols, h / rows
+    if len(outputs) > cols * rows:
+        raise ValueError(f'Too many outputs ({len(outputs)}) for {cols}x{rows} grid')
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        for idx, dst in enumerate(outputs):
+            r, c = divmod(idx, cols)
+            mx, my = cw * margin, ch * margin
+            box = (
+                int(round(c * cw + mx)),
+                int(round(r * ch + my)),
+                int(round((c + 1) * cw - mx)),
+                int(round((r + 1) * ch - my)),
+            )
+            cell = im.crop(box)
+            tmp = Path(td) / f'cell_{idx}.png'
+            cell.save(tmp, 'PNG')
+            if mode == 'sprite':
+                process_sprite(tmp, dst, width=width or size, height=height or size, chroma=chroma, tol=tol)
+            elif mode == 'planet':
+                process_planet(tmp, dst, size=size, feather=1.5)
+            elif mode == 'opaque':
+                process_opaque(tmp, dst, width=width or size, height=height or size, quality=quality)
+            else:
+                raise ValueError(f'Unknown slice-grid mode: {mode}')
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description='Process Órbita game assets')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -370,6 +413,20 @@ def main() -> int:
     p_cs.add_argument('--cols', type=int, default=6)
     p_cs.add_argument('--tile', type=int, default=160)
 
+    p_sg = sub.add_parser('slice-grid')
+    p_sg.add_argument('src', type=Path)
+    p_sg.add_argument('--cols', type=int, required=True)
+    p_sg.add_argument('--rows', type=int, required=True)
+    p_sg.add_argument('--mode', choices=['sprite', 'planet', 'opaque'], default='sprite')
+    p_sg.add_argument('--size', type=int, default=128)
+    p_sg.add_argument('--width', type=int, default=0)
+    p_sg.add_argument('--height', type=int, default=0)
+    p_sg.add_argument('--chroma', choices=['auto', 'magenta', 'green', 'black', 'black-glow'], default='auto')
+    p_sg.add_argument('--tol', type=float, default=68.0)
+    p_sg.add_argument('--margin', type=float, default=0.03)
+    p_sg.add_argument('--quality', type=int, default=85)
+    p_sg.add_argument('outputs', nargs='+', type=Path)
+
     args = ap.parse_args()
     if args.cmd == 'planet':
         process_planet(args.src, args.dst, args.size, args.feather, args.inset)
@@ -393,6 +450,21 @@ def main() -> int:
         process_pwa_icons(args.src, args.out_dir)
     elif args.cmd == 'contact-sheet':
         make_contact_sheet(args.dst, args.inputs, args.cols, args.tile)
+    elif args.cmd == 'slice-grid':
+        slice_grid(
+            args.src,
+            args.cols,
+            args.rows,
+            args.outputs,
+            mode=args.mode,
+            size=args.size,
+            width=args.width,
+            height=args.height,
+            chroma=args.chroma,
+            tol=args.tol,
+            margin=args.margin,
+            quality=args.quality,
+        )
     return 0
 
 

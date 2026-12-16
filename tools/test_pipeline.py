@@ -131,10 +131,37 @@ def test_contact_sheet_and_verifier_missing():
         assert res.returncode != 0
 
 
+def test_slice_grid():
+    with tempfile.TemporaryDirectory() as d:
+        src = Path(d) / 'grid.png'
+        im = Image.new('RGB', (600, 400), (255, 0, 255))
+        dr = ImageDraw.Draw(im)
+        for r in range(2):
+            for c in range(3):
+                cx, cy = c * 200 + 100, r * 200 + 100
+                dr.ellipse((cx - 45, cy - 30, cx + 45, cy + 30), fill=(60, 190, 255))
+        im.save(src, 'PNG')
+        outs = [Path(d) / f's{i}.webp' for i in range(6)]
+        subprocess.run(
+            [
+                sys.executable, 'tools/process_assets.py', 'slice-grid', str(src),
+                '--cols', '3', '--rows', '2', '--mode', 'sprite', '--size', '128', '--chroma', 'magenta',
+                *[str(o) for o in outs],
+            ],
+            check=True,
+        )
+        for o in outs:
+            img = Image.open(o)
+            assert img.size == (128, 128) and img.mode == 'RGBA'
+            assert img.getpixel((0, 0))[3] <= 5
+            assert img.getpixel((64, 64))[3] > 230
+
+
 if __name__ == '__main__':
     test_planet_circular_mask()
     test_sprite_chroma_magenta_and_green()
     test_sprite_black_glow()
     test_opaque_and_pwa_icons()
     test_contact_sheet_and_verifier_missing()
+    test_slice_grid()
     print('ALL PASS')

@@ -71,20 +71,22 @@ header small{font-size:12px;color:var(--dim);line-height:1.1}
 footer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px 24px;flex-wrap:wrap;flex:none}
 .seg{--c:10px;display:flex;gap:4px;padding:4px}.seg[hidden]{display:none}
 .seg button{min-height:40px;padding:0 11px;font-size:15px}
-/* telas */
-.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,6,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));overflow-y:auto}
+/* telas — Ponte de Comando Orbital */
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(90% 60% at 50% 15%,rgba(16,44,96,.48),rgba(2,5,14,.84) 72%);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);z-index:5;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));overflow-y:auto}
 .ov[hidden]{display:none}
-.card{--c:18px;--edge:linear-gradient(160deg,rgba(62,198,255,.75),rgba(62,198,255,.15) 40%,rgba(176,124,255,.5));
-  --fill:repeating-linear-gradient(0deg,rgba(62,198,255,.045) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(62,198,255,.045) 0 1px,transparent 1px 22px),linear-gradient(180deg,rgba(13,25,54,.97),rgba(5,9,22,.98));
-  padding:24px 18px 20px;width:min(420px,100%);text-align:center}
-.card::after{content:"";position:absolute;inset:7px;pointer-events:none;opacity:.8;
-  background:linear-gradient(var(--me),var(--me)) 18px 0/40px 2px,linear-gradient(var(--me),var(--me)) calc(100% - 18px) 100%/40px 2px;background-repeat:no-repeat}
-.card h2{font-size:32px;line-height:1.05;margin:0 0 6px;text-wrap:balance;text-shadow:0 0 18px rgba(62,198,255,.55)}
-.card p{color:var(--dim);margin:0 0 14px;font-size:15px}
-.kick{font-size:13px;color:var(--me);margin:0 0 4px;opacity:.85}
+.card{--c:20px;--edge:linear-gradient(155deg,rgba(110,224,255,.88),rgba(62,198,255,.22) 38%,rgba(176,124,255,.52) 78%,rgba(255,201,64,.42));
+  --fill:radial-gradient(100% 45% at 50% 0%,rgba(62,198,255,.16),transparent 70%),repeating-linear-gradient(0deg,rgba(62,198,255,.035) 0 1px,transparent 1px 24px),linear-gradient(180deg,rgba(11,22,48,.97),rgba(5,9,22,.985));
+  padding:22px 18px 18px;width:min(430px,100%);text-align:center;animation:cardIn .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.card::after{content:"";position:absolute;inset:8px;pointer-events:none;opacity:.85;
+  background:linear-gradient(90deg,transparent,var(--me),transparent) 50% 0/120px 2px,
+  linear-gradient(var(--me),var(--me)) 14px 0/22px 2px,linear-gradient(var(--me),var(--me)) calc(100% - 14px) 100%/22px 2px;background-repeat:no-repeat}
+.card h2{font-size:29px;line-height:1.05;margin:0 0 6px;letter-spacing:.03em;text-wrap:balance;background:linear-gradient(180deg,#ffffff 20%,#a8e9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(62,198,255,.35))}
+.card p{color:var(--dim);margin:0 0 14px;font-size:14.5px}
+.kick{font-size:11.5px;color:var(--me);margin:0 0 5px;opacity:.92;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 .stack{display:grid;gap:10px}
-.big{width:100%;min-height:54px;font-size:18px}
-.lbl{font-size:13px;color:var(--dim);margin:6px 0}
+.big{width:100%;min-height:52px;font-size:17px;letter-spacing:.02em}
+.lbl{font-size:12px;color:#93b6db;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;text-align:left;padding-left:2px}
 .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
 .lv{display:grid;gap:2px;padding:10px 4px;min-height:86px;text-align:center}
@@ -99,15 +101,64 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .rw div{justify-content:space-between}.rw b{display:flex;align-items:center;gap:5px;color:var(--gold);font-variant-numeric:tabular-nums}
 .rw .tot{border-top:1px solid rgba(62,198,255,.25);padding-top:8px;font-size:17px}
 .up{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;padding:12px;align-items:center}
-.up h4{margin:0;font-size:16px}.up p{margin:0;font-size:13px;color:var(--dim)}
+.up h4{margin:0;font-size:15.5px;display:flex;align-items:center;gap:6px}.up p{margin:0;font-size:13px;color:var(--dim)}
 .up button{min-width:84px;color:var(--gold)}
 .pips{display:flex;gap:3px;margin-top:6px}.pips i{width:12px;height:6px;background:#1f2950;transform:skewX(-25deg)}.pips i.f{background:var(--me);box-shadow:0 0 6px var(--me)}
-.bal{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:18px}
-.hero{display:block;margin:0 auto 6px;width:200px;height:120px}
+.bal{display:inline-flex;align-items:center;gap:5px;color:var(--gold);font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums}
+/* menu principal polido */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rank-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(62,198,255,.1);border:1px solid rgba(62,198,255,.28);font-size:12px;font-weight:700;color:#aee8ff;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-pill i{width:6px;height:6px;background:var(--me);transform:rotate(45deg);box-shadow:0 0 8px var(--me);flex:none}
+.bal-pill{display:inline-flex;align-items:center;gap:10px;padding:4px 10px;border-radius:99px;background:rgba(7,13,30,.82);border:1px solid rgba(255,201,64,.28)}
+.hero-wrap{position:relative;margin:2px 0 12px;padding:4px 0 6px}
+.hero{display:block;margin:0 auto 2px;width:230px;height:112px;filter:drop-shadow(0 6px 18px rgba(62,198,255,.22))}
+.hero-planet{animation:floatP 5.5s ease-in-out infinite}
+@keyframes floatP{50%{transform:translateY(-3px)}}
+.logo-title{font-size:38px!important;letter-spacing:.16em!important;margin:0!important;line-height:1!important;background:linear-gradient(180deg,#ffffff 15%,#7fe3ff 70%,#3ec6ff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 0 20px rgba(62,198,255,.55))!important}
+.logo-sub{font-size:11.5px;color:#8ab1d8;letter-spacing:.22em;text-transform:uppercase;margin:4px 0 0;opacity:.85}
+.play-btn{width:100%;min-height:66px;padding:10px 16px;justify-content:space-between;text-align:left;--c:14px;--edge:linear-gradient(120deg,#dff8ff,#3ec6ff 45%,#a5f0ff);--fill:linear-gradient(135deg,#68ddff 0%,#1ca5e8 55%,#0e6fb8 100%);color:#031422;box-shadow:0 10px 28px rgba(34,174,242,.3)}
+.play-btn .p-left{display:flex;align-items:center;gap:12px}
+.play-btn .p-ico{width:40px;height:40px;border-radius:10px;background:rgba(3,20,34,.18);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:none}
+.play-btn b{display:block;font-size:22px;line-height:1.05;letter-spacing:.08em}
+.play-btn small{display:block;font-size:12px;font-weight:700;color:rgba(3,20,34,.78);margin-top:1px}
+.play-btn .p-arr{font-size:24px;line-height:1;opacity:.85}
+.tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{--c:11px;--edge:rgba(62,198,255,.32);--fill:linear-gradient(180deg,rgba(14,27,58,.94),rgba(7,14,32,.96));min-height:56px;padding:8px 11px;justify-content:flex-start;gap:10px;text-align:left;position:relative}
+.tile .t-ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(62,198,255,.12);border:1px solid rgba(62,198,255,.28);color:var(--tc,#3ec6ff)}
+.tile .t-txt{display:grid;line-height:1.15;min-width:0}
+.tile .t-txt b{font-size:14.5px;color:#edf5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .t-txt small{font-size:11px;color:var(--dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .badge{position:absolute;top:6px;right:8px;font-size:10.5px;padding:1px 6px}
+.tile[data-ac="gold"]{--tc:#ffc940}.tile[data-ac="gold"] .t-ico{background:rgba(255,201,64,.13);border-color:rgba(255,201,64,.35)}
+.tile[data-ac="gem"]{--tc:#c7a4ff}.tile[data-ac="gem"] .t-ico{background:rgba(176,124,255,.14);border-color:rgba(176,124,255,.35)}
+.tile[data-ac="mint"]{--tc:#66f2b5}.tile[data-ac="mint"] .t-ico{background:rgba(102,242,181,.12);border-color:rgba(102,242,181,.32)}
+.tile[data-ac="amber"]{--tc:#ff9f43}.tile[data-ac="amber"] .t-ico{background:rgba(255,159,67,.12);border-color:rgba(255,159,67,.32)}
+.tile[data-ac="slate"]{--tc:#9cc3e8}.tile[data-ac="slate"] .t-ico{background:rgba(156,195,232,.11);border-color:rgba(156,195,232,.28)}
+/* cards de modos de jogo */
+.mode-card{--c:14px;width:100%;min-height:70px;padding:12px 14px;justify-content:space-between;text-align:left;gap:12px;--edge:rgba(62,198,255,.38);--fill:linear-gradient(135deg,rgba(15,31,66,.96),rgba(7,14,32,.97))}
+.mode-card .m-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mode-card .m-ico{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(62,198,255,.14);border:1px solid rgba(62,198,255,.38);color:var(--mc,#3ec6ff)}
+.mode-card .m-txt{display:grid;gap:2px;min-width:0}
+.mode-card b{font-size:17px;line-height:1.1;color:#fff;display:flex;align-items:center;gap:7px}
+.mode-card small{font-size:12.5px;color:#93accb;font-weight:500;line-height:1.25}
+.mode-card .m-arr{font-size:22px;color:var(--mc,#3ec6ff);opacity:.85;flex:none}
+.mode-card.mc-camp{--mc:#3ec6ff;--edge:rgba(62,198,255,.68);--fill:linear-gradient(135deg,rgba(15,44,86,.96),rgba(7,16,38,.97))}
+.mode-card.mc-daily{--mc:#ffc940;--edge:rgba(255,201,64,.55);--fill:linear-gradient(135deg,rgba(46,35,10,.95),rgba(10,14,30,.97))}.mode-card.mc-daily .m-ico{background:rgba(255,201,64,.14);border-color:rgba(255,201,64,.4)}
+.mode-card.mc-surv{--mc:#ff7b54;--edge:rgba(255,123,84,.52);--fill:linear-gradient(135deg,rgba(48,20,16,.95),rgba(10,13,30,.97))}.mode-card.mc-surv .m-ico{background:rgba(255,123,84,.14);border-color:rgba(255,123,84,.4)}
+.mode-card.mc-sk{--mc:#b988ff;--edge:rgba(185,136,255,.5);--fill:linear-gradient(135deg,rgba(32,18,58,.95),rgba(9,13,30,.97))}.mode-card.mc-sk .m-ico{background:rgba(185,136,255,.14);border-color:rgba(185,136,255,.4)}
+/* abas de missões & conquistas */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 12px}
+.tabs button{min-height:44px;font-size:14.5px;--c:10px;--edge:rgba(62,198,255,.28);--fill:rgba(8,16,36,.92)}
+.tabs button.on{--edge:#9be9ff;--fill:linear-gradient(180deg,#5cd5ff,#1590cc);color:#03121c}
+.tabs button.tab-ach.on{--edge:#ffe28a;--fill:linear-gradient(180deg,#ffd866,#d69510);color:#221600}
+.trophy-ico{width:18px;height:18px;flex:none;color:var(--gold)}
+.tabs button.tab-ach.on .trophy-ico{color:#2c1b00}
+.ach-ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.05);border:1px solid rgba(138,155,186,.24);color:#5c6c8a}
+.up.done .ach-ico{background:rgba(255,201,64,.16);border-color:rgba(255,201,64,.55);color:var(--gold);box-shadow:0 0 12px rgba(255,201,64,.22)}
+.up.ach-row{grid-template-columns:36px minmax(0,1fr) auto;gap:8px 10px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .grid2 button{min-height:50px}
-.homebal{display:flex;justify-content:center;margin:-4px 0 14px}
-.badge{font-size:12px;color:#03121c;background:var(--gold);padding:1px 7px;border-radius:9px;font-weight:700}
+.badge{font-size:11.5px;color:#03121c;background:var(--gold);padding:1px 7px;border-radius:9px;font-weight:700}
 .lv.boss{--edge:rgba(255,201,64,.75);--fill:linear-gradient(180deg,rgba(60,40,8,.9),rgba(8,15,34,.94))}
 .lv.boss small{color:var(--gold)}
 /* barra de habilidades + energia tática enxuta */
@@ -135,7 +186,7 @@ canvas.prev{width:72px;height:48px;display:block}
   --edge:linear-gradient(90deg,#ffc940,#ff9f43);--fill:linear-gradient(180deg,rgba(40,28,6,.97),rgba(10,12,24,.97));display:grid;gap:2px;transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .achpop.in{transform:translate(-50%,0)}
 .achpop small{color:var(--gold);font-size:12px}.achpop b{font-size:17px}.achpop span{display:flex;justify-content:center;align-items:center;gap:4px;color:var(--gold);font-weight:700}
-@media(prefers-reduced-motion:reduce){.achpop{transition:none}}
+@media(prefers-reduced-motion:reduce){.achpop,.card,.hero-planet{transition:none;animation:none}}
 /* tutorial */
 .tutbox{--c:12px;position:absolute;left:8px;right:8px;top:8px;z-index:4;padding:12px 14px;display:grid;gap:4px;
   --edge:linear-gradient(90deg,#ffc940,#3ec6ff);--fill:linear-gradient(180deg,rgba(12,20,44,.97),rgba(5,9,22,.97));box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -151,9 +202,11 @@ canvas.prev{width:72px;height:48px;display:block}
 @keyframes tutb{50%{transform:translateY(-6px)}}
 .tut-hi{--edge:#ffc940!important;animation:tutp 1s ease-in-out infinite}
 @keyframes tutp{50%{filter:brightness(1.7)}}
-/* ajustes */
+/* configurações */
 .set div{justify-content:space-between}.set input[type=range]{width:46%;accent-color:var(--me);min-height:32px}
-.set button{min-width:108px}
+.set button{min-width:104px}
+.set-opt{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.set-opt button{min-width:64px;min-height:36px;padding:0 10px;font-size:13.5px}
 @media(prefers-reduced-motion:reduce){.tutptr,.tut-hi{animation:none}}
 </style>
 </head>
@@ -161,6 +214,18 @@ canvas.prev{width:72px;height:48px;display:block}
 <svg width="0" height="0" style="position:absolute"><defs>
   <symbol id="coin" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="#c98a12"/><circle cx="10" cy="9.4" r="8.4" fill="#ffc940"/><circle cx="10" cy="9.4" r="6" fill="none" stroke="#fff1b8" stroke-width="1.3" opacity=".85"/><path d="M10 5.4l1.2 2.7h2.9l-2.3 1.8.9 2.8L10 11 7.3 12.7l.9-2.8-2.3-1.8h2.9z" fill="#fff6d8"/></symbol>
   <symbol id="gem" viewBox="0 0 20 20"><polygon points="10,1.2 17.5,7.2 14.6,18.4 5.4,18.4 2.5,7.2" fill="#9b6dff"/><polygon points="10,1.2 17.5,7.2 10,9.5 2.5,7.2" fill="#d8bfff"/><polygon points="10,9.5 17.5,7.2 14.6,18.4" fill="#6f3ce0"/><polygon points="10,9.5 14.6,18.4 5.4,18.4" fill="#8452f0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8l13 7.2-13 7.2z" fill="currentColor"/></symbol>
+  <symbol id="i-camp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="11" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></symbol>
+  <symbol id="i-daily" viewBox="0 0 24 24"><path d="M12 2.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.1 6.7 19l1.1-6-4.4-4.2 6-.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-surv" viewBox="0 0 24 24"><path d="M12 2.5l8 3.2v6c0 4.8-3.4 8.4-8 9.8-4.6-1.4-8-5-8-9.8v-6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 7v10M8.5 10.5L12 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-sk" viewBox="0 0 24 24"><path d="M5 19L19 5M14 5h5v5M5 5l5 5M14 14l5 5M5 14v5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-miss" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7 6H4v2.5A3.5 3.5 0 0 0 7.5 12M17 6h3v2.5A3.5 3.5 0 0 1 16.5 12M12 14v4M8.5 20h7M9.5 18h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.8h17M8 3v3.5M16 3v3.5M9.2 14.8l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-res" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(90 12 12)"/></symbol>
+  <symbol id="i-col" viewBox="0 0 24 24"><path d="M12 3l3.2 8.5L21 15l-5.5 1.2L12 21l-3.5-4.8L3 15l5.8-3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><path d="M5 19V11M10 19V5M15 19V9M20 19V13M3 19h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
 <div class="app">
   <header>
@@ -189,33 +254,113 @@ canvas.prev{width:72px;height:48px;display:block}
 </div>
 
 <div class="ov" id="vHome"><div class="card">
-  <svg class="hero" viewBox="0 0 200 120" aria-hidden="true">
-    <defs><radialGradient id="hg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#3ec6ff"/><stop offset="1" stop-color="#0a2a3d"/></radialGradient>
-    <radialGradient id="hr" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".2" stop-color="#ff5470"/><stop offset="1" stop-color="#3d0a14"/></radialGradient></defs>
-    <circle cx="48" cy="70" r="34" fill="url(#hg)"/><ellipse cx="48" cy="70" rx="50" ry="11" fill="none" stroke="#3ec6ff" stroke-opacity=".5" stroke-width="2"/>
-    <circle cx="168" cy="34" r="20" fill="url(#hr)"/>
-    <g fill="#3ec6ff"><path d="M128 52l-14 4 3-4-3-4z"/><path d="M116 62l-14 4 3-4-3-4z"/><path d="M116 42l-14 4 3-4-3-4z"/></g>
-  </svg>
-  <div class="kick" id="hTitle">Comandante · Recruta</div>
-  <h2>Órbita</h2>
-  <div class="homebal" style="gap:16px"><span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="hPts">0</span></span><span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="hGems">0</span></span></div>
+  <div class="top-bar">
+    <div class="rank-pill"><i></i><span id="hTitle">Comandante · Recruta</span></div>
+    <div class="bal-pill">
+      <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="hPts">0</span></span>
+      <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="hGems">0</span></span>
+    </div>
+  </div>
+  <div class="hero-wrap">
+    <svg class="hero" viewBox="0 0 240 116" aria-hidden="true">
+      <defs>
+        <radialGradient id="hg" cx=".32" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#5ad8ff"/><stop offset=".68" stop-color="#135e96"/><stop offset="1" stop-color="#06162b"/></radialGradient>
+        <radialGradient id="hr" cx=".32" cy=".3"><stop offset="0" stop-color="#ffd0d8"/><stop offset=".28" stop-color="#ff5470"/><stop offset="1" stop-color="#3a0814"/></radialGradient>
+        <linearGradient id="htr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ec6ff" stop-opacity="0"/><stop offset="1" stop-color="#7fe3ff" stop-opacity=".85"/></linearGradient>
+      </defs>
+      <g fill="#fff" opacity=".65"><circle cx="24" cy="20" r="1.2"/><circle cx="116" cy="14" r="1.5"/><circle cx="222" cy="84" r="1.2"/><circle cx="152" cy="96" r="1"/><circle cx="90" cy="98" r="1.3"/></g>
+      <path d="M84 62 Q132 48 182 32" fill="none" stroke="url(#htr)" stroke-width="1.6" stroke-dasharray="3 5"/>
+      <g class="hero-planet">
+        <ellipse cx="64" cy="64" rx="54" ry="12" fill="none" stroke="#3ec6ff" stroke-opacity=".28" stroke-width="1.6" transform="rotate(-14 64 64)"/>
+        <circle cx="64" cy="64" r="32" fill="url(#hg)"/>
+        <path d="M12 73 A54 12 -14 0 0 116 55" fill="none" stroke="#8ce6ff" stroke-opacity=".72" stroke-width="2.2"/>
+        <circle cx="109" cy="40" r="4.5" fill="#ffc940"/>
+      </g>
+      <circle cx="192" cy="30" r="18" fill="url(#hr)"/>
+      <circle cx="192" cy="30" r="24" fill="none" stroke="#ff5470" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <g fill="#7fe3ff">
+        <path d="M150 43l-15 4.2 3.4-4.2-3.4-4.2z"/>
+        <path d="M136 53l-13 3.6 3-3.6-3-3.6z" opacity=".88"/>
+        <path d="M137 33l-13 3.6 3-3.6-3-3.6z" opacity=".88"/>
+      </g>
+    </svg>
+    <h2 class="logo-title">ÓRBITA</h2>
+    <div class="logo-sub">Comando Estelar</div>
+  </div>
+  <button class="play-btn" id="hPlay">
+    <span class="p-left">
+      <span class="p-ico"><svg width="22" height="22"><use href="#i-play"/></svg></span>
+      <span><b>JOGAR</b><small id="hPlaySub">Escolha o modo de batalha</small></span>
+    </span>
+    <span style="display:flex;align-items:center;gap:8px"><span class="badge" id="hPlayB" hidden>novo</span><span class="p-arr">›</span></span>
+  </button>
+  <div class="tile-grid">
+    <button class="tile" id="hMiss" data-ac="gold">
+      <span class="t-ico"><svg width="19" height="19"><use href="#i-miss"/></svg></span>
+      <span class="t-txt"><b>Missões</b><small>Diárias e Troféus</small></span>
+      <span class="badge" id="hMissB" hidden>!</span>
+    </button>
+    <button class="tile" id="hLogin" data-ac="gem">
+      <span class="t-ico"><svg width="19" height="19"><use href="#i-login"/></svg></span>
+      <span class="t-txt"><b>Login 7d</b><small>Prêmios diários</small></span>
+      <span class="badge" id="hLoginB" hidden>novo</span>
+    </button>
+    <button class="tile" id="hRes">
+      <span class="t-ico"><svg width="19" height="19"><use href="#i-res"/></svg></span>
+      <span class="t-txt"><b>Pesquisa</b><small>Melhorias Nv.10</small></span>
+    </button>
+    <button class="tile" id="hCol" data-ac="mint">
+      <span class="t-ico"><svg width="19" height="19"><use href="#i-col"/></svg></span>
+      <span class="t-txt"><b>Coleção</b><small>Naves e planetas</small></span>
+    </button>
+    <button class="tile" id="hRec" data-ac="amber">
+      <span class="t-ico"><svg width="19" height="19"><use href="#i-rec"/></svg></span>
+      <span class="t-txt"><b>Recordes</b><small>Diário de bordo</small></span>
+    </button>
+    <button class="tile" id="hSet" data-ac="slate">
+      <span class="t-ico"><svg width="19" height="19"><use href="#i-set"/></svg></span>
+      <span class="t-txt"><b>Configurações</b><small>Som, jogo e dados</small></span>
+    </button>
+  </div>
+</div></div>
+
+<div class="ov" id="vPlay" hidden><div class="card">
+  <div class="kick">Central de Operações</div>
+  <h2>Modos de Jogo</h2>
+  <p>Selecione sua próxima missão na galáxia.</p>
   <div class="stack">
-    <button class="big go" id="hCamp">Campanha</button>
-    <button class="big" id="hDaily">Desafio diário <span class="badge" id="hDailyB" hidden>novo</span></button>
-    <button class="big" id="hSurv">Sobrevivência</button>
-    <button class="big" id="hSk">Escaramuça</button>
-    <div class="grid2"><button id="hMiss">Missões <span class="badge" id="hMissB" hidden>!</span></button><button id="hLogin">Login 7d <span class="badge" id="hLoginB" hidden>novo</span></button><button id="hRes">Pesquisa</button><button id="hCol">Coleção</button><button id="hAch">Conquistas</button><button id="hRec">Recordes</button><button id="hTut">Tutorial</button><button id="hSet">Ajustes</button></div>
+    <button class="mode-card mc-camp" id="hCamp">
+      <span class="m-left"><span class="m-ico"><svg width="24" height="24"><use href="#i-camp"/></svg></span>
+        <span class="m-txt"><b>Campanha</b><small id="mCampSub">7 setores · 105 missões e chefes</small></span></span>
+      <span class="m-arr">›</span>
+    </button>
+    <button class="mode-card mc-daily" id="hDaily">
+      <span class="m-left"><span class="m-ico"><svg width="24" height="24"><use href="#i-daily"/></svg></span>
+        <span class="m-txt"><b>Desafio Diário <span class="badge" id="hDailyB" hidden>novo</span></b><small id="mDailySub">Um mapa novo por dia · bônus de sequência</small></span></span>
+      <span class="m-arr">›</span>
+    </button>
+    <button class="mode-card mc-surv" id="hSurv">
+      <span class="m-left"><span class="m-ico"><svg width="24" height="24"><use href="#i-surv"/></svg></span>
+        <span class="m-txt"><b>Sobrevivência</b><small id="mSurvSub">Ondas infinitas de piratas</small></span></span>
+      <span class="m-arr">›</span>
+    </button>
+    <button class="mode-card mc-sk" id="hSk">
+      <span class="m-left"><span class="m-ico"><svg width="24" height="24"><use href="#i-sk"/></svg></span>
+        <span class="m-txt"><b>Escaramuça</b><small id="mSkSub">Simulação livre · personalize mapa e IA</small></span></span>
+      <span class="m-arr">›</span>
+    </button>
+    <button class="big" data-back style="margin-top:4px">Voltar</button>
   </div>
 </div></div>
 
 <div class="ov" id="vLevels" hidden><div class="card">
   <div class="kick">Setores</div>
   <h2>Campanha</h2>
-  <p><span id="lvStars">0</span> de <span id="lvMax">90</span> estrelas</p>
+  <p><span id="lvStars">0</span> de <span id="lvMax">315</span> estrelas</p>
   <div class="row" id="lvTabs"></div>
   <div class="kick" id="lvSect"></div>
   <div class="grid" id="lvGrid"></div>
-  <button class="big" data-back>Voltar</button>
+  <button class="big" data-back="play">Voltar</button>
 </div></div>
 
 <div class="ov" id="vBrief" hidden><div class="card">
@@ -238,9 +383,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="row" id="optM"><button data-v="0">Normal</button><button data-v="1">Grande</button><button data-v="2">Gigante</button></div>
   <div class="lbl">Surpresas (mapas vivos e eventos)</div>
   <div class="row" id="optX"><button data-v="1">Ligadas</button><button data-v="0">Desligadas</button></div>
-  <div class="lbl">Velocidade do jogo</div>
-  <div class="row optT"><button data-v=".3">Lenta</button><button data-v=".45">Média</button><button data-v=".7">Rápida</button></div>
-  <div class="stack"><button class="big go" id="skGo">Jogar</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack" style="margin-top:8px"><button class="big go" id="skGo">Jogar</button><button class="big" data-back="play">Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vRes" hidden><div class="card">
@@ -262,8 +405,12 @@ canvas.prev{width:72px;height:48px;display:block}
 
 <div class="ov" id="vMissions" hidden><div class="card">
   <div class="kick" id="mDate">Hoje</div>
-  <h2>Missões diárias</h2>
-  <p>Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).</p>
+  <h2 id="mHead">Missões</h2>
+  <div class="tabs" id="mTabs">
+    <button data-mt="daily" class="on"><svg width="16" height="16"><use href="#i-miss"/></svg>Diárias <span class="badge" id="mDailyTabB" hidden>0</span></button>
+    <button data-mt="ach" class="tab-ach"><svg class="trophy-ico"><use href="#i-trophy"/></svg>Conquistas <small id="mAchCnt" style="opacity:.85"></small></button>
+  </div>
+  <p id="mSub">Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).</p>
   <div class="stack" id="mList"></div>
   <div class="stack" style="margin-top:12px"><button class="big go" id="mChest" disabled>Abrir Baú Orbital</button><button class="big" data-back>Voltar</button></div>
 </div></div>
@@ -281,7 +428,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <h2>Desafio diário</h2>
   <p>Um desafio novo por dia, gerado a partir da data: todo mundo recebe as mesmas regras e inimigos (o desenho do mapa pode variar um pouco com o tamanho da tela). A primeira vitória do dia vale moedas extras, e vencer em dias seguidos aumenta a sequência.</p>
   <div class="info" id="dInfo"></div>
-  <div class="stack"><button class="big go" id="dGo">Jogar o desafio</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack"><button class="big go" id="dGo">Jogar o desafio</button><button class="big" data-back="play">Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vSurv" hidden><div class="card">
@@ -289,35 +436,40 @@ canvas.prev{width:72px;height:48px;display:block}
   <h2>Sobrevivência</h2>
   <p>Você contra ondas de piratas cada vez maiores. Cada onda resistida rende moedas. Até onde você aguenta?</p>
   <div class="info" id="sInfo"></div>
-  <div class="stack"><button class="big go" id="sGo">Começar</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack"><button class="big go" id="sGo">Começar</button><button class="big" data-back="play">Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vCol" hidden><div class="card">
   <div class="kick">Hangar</div>
   <h2 id="cTitle">Coleção</h2>
   <p style="display:flex;justify-content:center;gap:16px;align-items:center">Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="cPts">0</span></span> <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="cGems">0</span></span></p>
-  <div class="row" id="colTabs"><button data-t="ship">Naves</button><button data-t="planet">Planetas</button><button data-t="title">Títulos</button><button data-t="ach">Conquistas</button></div>
+  <div class="row" id="colTabs"><button data-t="ship">Naves</button><button data-t="planet">Planetas</button><button data-t="title">Títulos</button></div>
   <div class="stack" id="colList"></div>
   <div class="stack" style="margin-top:12px"><button class="big" data-back>Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vSet" hidden><div class="card">
-  <div class="kick">Sistemas</div>
-  <h2>Ajustes</h2>
+  <div class="kick">Sistemas da Nave</div>
+  <h2>Configurações</h2>
+  <div class="lbl">Áudio e Háptica</div>
   <div class="info set">
     <div><span>Efeitos sonoros</span><button data-set="snd"></button></div>
     <div><span>Volume dos efeitos</span><input type="range" min="0" max="100" data-vol="vol" aria-label="Volume dos efeitos"></div>
     <div><span>Música</span><button data-set="mus"></button></div>
     <div><span>Volume da música</span><input type="range" min="0" max="100" data-vol="mvol" aria-label="Volume da música"></div>
     <div><span>Vibração</span><button data-set="vib"></button></div>
-    <p id="vibNote" style="margin:0;font-size:13px"></p>
+    <p id="vibNote" style="margin:0;font-size:12.5px;color:var(--dim)"></p>
   </div>
-  <div class="lbl">Velocidade do jogo</div>
-  <div class="row optT"><button data-v=".3">Lenta</button><button data-v=".45">Média</button><button data-v=".7">Rápida</button></div>
-  <div class="lbl">Backup do progresso</div>
+  <div class="lbl">Jogabilidade e Controles</div>
+  <div class="info set">
+    <div><span>Velocidade</span><span class="set-opt optT"><button data-v=".3">Lenta</button><button data-v=".45">Média</button><button data-v=".7">Rápida</button></span></div>
+    <div><span>Envio padrão</span><span class="set-opt" id="optDefF"><button data-v=".5">50%</button><button data-v="1">100%</button></span></div>
+    <div><span>Modo padrão</span><span class="set-opt" id="optDefM"><button data-v="0">1× vez</button><button data-v="1">Contínuo</button></span></div>
+  </div>
+  <div class="lbl">Dados e Backup</div>
   <div class="info" style="gap:10px">
-    <p style="margin:0;font-size:14px">Copie o código e guarde (no Notas, por exemplo). Se trocar de aparelho ou perder os dados, cole aqui para recuperar moedas, missões, skins e conquistas.</p>
-    <textarea id="bkTxt" rows="3" aria-label="Código de backup" placeholder="Cole aqui um código de backup" style="width:100%;font:13px/1.3 ui-monospace,monospace;background:#070d22;color:#cfe0ff;border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical"></textarea>
+    <p style="margin:0;font-size:13.5px">Copie o código e guarde num lugar seguro. Se trocar de aparelho, cole aqui para recuperar moedas, missões, skins e conquistas.</p>
+    <textarea id="bkTxt" rows="3" aria-label="Código de backup" placeholder="Cole aqui um código de backup" style="width:100%;font:13px/1.3 ui-monospace,monospace;background:#070d22;color:#cfe0ff;border:1px solid rgba(62,198,255,.32);border-radius:10px;padding:8px;resize:vertical"></textarea>
     <div class="row" style="margin:0"><button id="bkCopy">Copiar meu backup</button><button id="bkLoad">Restaurar</button></div>
     <p id="bkMsg" style="margin:0;font-size:13px;color:var(--gold)"></p>
   </div>
@@ -340,7 +492,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <h2>Pausado</h2>
   <p id="pObj"></p>
   <div class="row"><button data-set="snd" data-lb="Som"></button><button data-set="mus" data-lb="Música"></button></div>
-  <div class="lbl">Velocidade do jogo</div>
+  <div class="lbl" style="text-align:center">Velocidade do jogo</div>
   <div class="row optT"><button data-v=".3">Lenta</button><button data-v=".45">Média</button><button data-v=".7">Rápida</button></div>
   <div class="stack"><button class="big go" id="pGo">Continuar</button><button class="big" id="pRetry">Reiniciar</button><button class="big" id="pMenu">Sair para o menu</button></div>
 </div></div>
@@ -495,7 +647,7 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const id=v=>typeof v==='string'&&/^[a-z0-9_]{1,16}$/i.test(v)?v:undefined;
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;
   const o={};
-  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
+  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
   if(Array.isArray(d.ach))o.ach=[...new Set(d.ach.map(id).filter(Boolean))].slice(0,64);
   if(d.up&&typeof d.up==='object'){o.up={};for(const k of['prod','spd','def','start','cap','nav'])o.up[k]=num(d.up[k],0,10)??0}
@@ -537,7 +689,7 @@ save.daily=Object.assign({best:{},streak:0,last:''},save.daily||{});
 save.missions=Object.assign({day:'',prog:{},claimed:[],chest:0},save.missions||{});
 save.login=Object.assign({day:0,last:''},save.login||{});
 save.surv=Object.assign({wave:0,time:0},save.surv||{});
-save.tut=save.tut||{};for(const[k,v]of Object.entries({snd:1,mus:1,vib:1,vol:.8,mvol:.5}))if(save[k]==null)save[k]=v;
+save.tut=save.tut||{};for(const[k,v]of Object.entries({snd:1,mus:1,vib:1,vol:.8,mvol:.5,defF:.5,defM:0}))if(save[k]==null)save[k]=v;
 if(save.unl>=3&&!save.tutSeen){save.tut={0:1,1:1,2:1};save.tutSeen=1}
 if(save.tsv!==2){save.ts=.45;save.tsv=2}
 let restoring=false;const store=()=>{if(restoring)return;try{localStorage.setItem('orbita2',JSON.stringify(save))}catch(e){}};
@@ -1754,14 +1906,28 @@ C.addEventListener('wheel',e=>{if(!running)return;e.preventDefault();const q=spo
 $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 
 /* telas */
-const VIEWS=['vHome','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vLogin'];
+const VIEWS=['vHome','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vLogin'];
 function show(id){for(const v of VIEWS)$(v).hidden=v!==id}
 function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
-  $('hTitle').textContent='Comandante · '+titleText();$('hDailyB').hidden=save.daily.best[dayKey()]!=null;
+  $('hTitle').textContent='Comandante · '+titleText();
+  const dailyNew=save.daily.best[dayKey()]==null;
+  if($('hDailyB'))$('hDailyB').hidden=!dailyNew;
+  if($('hPlayB'))$('hPlayB').hidden=!dailyNew;
+  const nextM=Math.min(save.unl+1,LV.length),secN=Math.min(SECT.length,Math.floor(Math.min(save.unl,LV.length-1)/15)+1);
+  if($('hPlaySub'))$('hPlaySub').textContent=`Setor ${secN} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
   const mc=readyMissionCount(dayKey());if($('hMissB')){$('hMissB').hidden=!mc;$('hMissB').textContent=mc}
   if($('hLoginB'))$('hLoginB').hidden=save.login.last===dayKey();
   hud();abilUI();show('vHome')}
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=home);
+function playScreen(){
+  const nextM=Math.min(save.unl+1,LV.length),secIdx=Math.min(SECT.length-1,Math.floor(Math.min(save.unl,LV.length-1)/15));
+  if($('mCampSub'))$('mCampSub').textContent=`${SECT[secIdx]} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
+  const k=dayKey(),pb=save.daily.best[k];
+  if($('hDailyB'))$('hDailyB').hidden=pb!=null;
+  if($('mDailySub'))$('mDailySub').textContent=pb!=null?`Concluído hoje (${fmt(pb)}) · Sequência: ${save.daily.streak}d`:`Novo mapa hoje · Sequência: ${save.daily.streak}d`;
+  if($('mSurvSub'))$('mSurvSub').textContent=save.surv.wave?`Recorde: onda ${save.surv.wave} (${fmt(save.surv.time)})`:'Ondas infinitas de piratas';
+  if($('mSkSub'))$('mSkSub').textContent=`${save.e} inimigo(s) · ${['Fácil','Normal','Difícil','Insano'][save.d]} · mapa livre`;
+  show('vPlay')}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='play'?playScreen():home());
 
 function stars(n){return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'}
 function levels(){
@@ -1800,7 +1966,7 @@ function brief(i){curIdx=i;const L=LV[i];
   if(L.ex)h+=`<div><span class="dot" style="background:#b07cff"></span>Cada inimigo já começa com ${L.ex} planetas extras.</div>`;
   if(L.dv>=.6)h+=`<div><span class="dot" style="background:#ff5470"></span>Inimigos de elite: coordenam ataques com vários planetas e podem usar um escudo de emergência de tempos em tempos.</div>`;
   if(L.belts&&L.belts.length)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><g fill="#8b7d6d"><path d="M5 12l4-3 4 2 1 4-4 3-4-2z"/><path d="M16 17l3-2 4 1 1 3-3 3-4-1z"/><path d="M19 6l3-1 2 2-1 3-3 0z"/></g></svg>Cinturão de asteroides — bloqueia envios que cruzem por ele. Contorne pelas passagens.</div>`;
-  if(L.tut!=null){h=`<div><b>${goal}</b></div><div><span class="dot" style="background:#ffc940"></span>${save.tut[L.tut]?'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Ajustes.':'Esta missão tem um tutorial guiado, passo a passo.'}</div>`}
+  if(L.tut!=null){h=`<div><b>${goal}</b></div><div><span class="dot" style="background:#ffc940"></span>${save.tut[L.tut]?'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Configurações.':'Esta missão tem um tutorial guiado, passo a passo.'}</div>`}
   $('bStart').textContent=L.tut!=null&&!save.tut[L.tut]?'Começar treinamento':'Começar';
   $('bInfo').innerHTML=h;show('vBrief')}
 $('bBack').onclick=levels;
@@ -1809,6 +1975,7 @@ function start(L){if(tut)tutEnd(false);
     if(L.ty){const t={};for(const[x,n]of Object.entries(L.ty))t[x]=Math.round(n*k);L.ty=t}
     if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;clashMis=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
+  applyControlDefaults(!!tut);
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
 $('bStart').onclick=()=>start(Object.assign({seed:1000+curIdx*7919},LV[curIdx]));
 
@@ -1816,6 +1983,16 @@ function opts(id,key){const box=$(id);
   const paint=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===save[key]));
   box.onclick=e=>{const b=e.target.closest('button');if(b){save[key]=+b.dataset.v;store();paint()}};paint()}
 if(save.msz==null)save.msz=0;opts('optE','e');opts('optD','d');opts('optX','skx');opts('optM','msz');
+function applyControlDefaults(forceSingle){
+  frac=save.defF===1?1:.5;mode=forceSingle?0:(save.defM?1:0);
+  document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',+x.dataset.f===frac));
+  document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',+x.dataset.m===mode));
+  $('segF').hidden=mode===1;$('segR').hidden=mode===0;
+}
+opts('optDefF','defF');opts('optDefM','defM');
+$('optDefF').addEventListener('click',()=>applyControlDefaults(false));
+$('optDefM').addEventListener('click',()=>applyControlDefaults(false));
+applyControlDefaults(false);
 document.querySelectorAll('.optT').forEach(box=>{const paint=()=>document.querySelectorAll('.optT button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(save.ts||.45)));
   box.onclick=e=>{const b=e.target.closest('button');if(b){save.ts=+b.dataset.v;store();paint();if(cur){hud();$('pObj')&&running&&($('pObj').textContent=objText())}}};paint()});
 $('skGo').onclick=()=>{curIdx=-1;const e=save.e,n=12+e*2+Math.min(4,Math.floor(VW*VH/120000));
@@ -1832,10 +2009,11 @@ $('rList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
 $('rReset').onclick=()=>{let spent=0;for(const u of UPS)spent+=paid(up[u.k]);if(!spent)return;
   const back=Math.round(spent*.8);if(!confirm(`Reembolsar pesquisas por ${money(back)} moedas (80% do valor gasto)?`))return;
   save.coins+=back;for(const u of UPS)up[u.k]=0;store();research()};
+$('hPlay').onclick=playScreen;
 $('hCamp').onclick=levels;$('hSk').onclick=()=>show('vSk');$('hRes').onclick=research;
 $('hDaily').onclick=dailyScreen;$('dGo').onclick=startDaily;$('hSurv').onclick=survScreen;$('sGo').onclick=startSurv;
-$('hCol').onclick=()=>collection('ship');$('hSet').onclick=settings;$('hTut').onclick=redoTutorial;$('setTut').onclick=redoTutorial;$('hAch').onclick=()=>collection('ach');$('hRec').onclick=records;
-$('hMiss').onclick=missionsScreen;$('hLogin').onclick=loginScreen;$('setReset').onclick=resetProgress;
+$('hCol').onclick=()=>collection('ship');$('hSet').onclick=settings;$('setTut').onclick=redoTutorial;$('hRec').onclick=records;
+$('hMiss').onclick=()=>missionsScreen('daily');$('hLogin').onclick=loginScreen;$('setReset').onclick=resetProgress;
 $('b2x').onclick=()=>{if(doubledEnd||!lastEndTotal||!AdBridge.available())return;$('b2x').disabled=true;
   AdBridge.showRewarded('end_2x',()=>{doubledEnd=true;save.coins+=lastEndTotal;store();sfx('coin');$('eTot').textContent=money(lastEndTotal*2);$('b2x').textContent='Recompensa dobrada!';hud()},()=>{$('b2x').disabled=false})};
 
@@ -2095,8 +2273,8 @@ const PSKINS=[{k:'none',n:'Original',d:'A superfície natural de cada planeta.',
   {k:'aurora',n:'Aurora',d:'Luzes polares dançando no topo.',p:1500},{k:'solar',n:'Coroa solar',d:'Labaredas em volta do planeta.',p:2100}];
 let colTab='ship',colAnim=0;
 const COIN='<svg class="coin"><use href="#coin"/></svg>';
-function collection(tab){colTab=tab||colTab;$('cPts').textContent=money(save.coins);if($('cGems'))$('cGems').textContent=money(save.gems||0);
-  $('cTitle').textContent=colTab==='ach'?'Conquistas':'Coleção';
+function collection(tab){if(tab==='ach')return missionsScreen('ach');colTab=tab||colTab;if(colTab==='ach')colTab='ship';$('cPts').textContent=money(save.coins);if($('cGems'))$('cGems').textContent=money(save.gems||0);
+  $('cTitle').textContent='Coleção';
   document.querySelectorAll('#colTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===colTab));
   let h='';
   if(colTab==='ship'||colTab==='planet'){const list=colTab==='ship'?SHIPS:PSKINS;
@@ -2243,20 +2421,38 @@ const AdBridge={
   }
 };
 /* ===== fim retenção ===== */
-function missionsScreen(){
-  const key=dayKey(),ms=dailyMissionsFor(key),dm=ensureDailyMissions(key);
-  $('mDate').textContent='Hoje, '+key.split('-').reverse().join('/');
-  $('mList').innerHTML=ms.map((m,i)=>{
-    const curV=Math.floor(dm.prog[m.k]||0),done=curV>=m.goal,cl=dm.claimed.includes(i);
-    return `<div class="up item1 ${cl?'done':''}"><div><h4>${m.n}</h4><div class="prog"><i style="width:${Math.min(100,curV/m.goal*100)}%"></i></div><p>${Math.min(curV,m.goal)} / ${m.goal}</p></div>
-      <button data-mi="${i}" class="${done&&!cl?'go':''}" ${cl||!done?'disabled':''}>${cl?'Resgatada':COIN+m.r}</button></div>`;
-  }).join('');
-  const chBtn=$('mChest');chBtn.disabled=!!dm.chest||dm.claimed.length<3;
-  chBtn.textContent=dm.chest?'Baú Orbital já aberto hoje':dm.claimed.length<3?`Complete as 3 missões (${dm.claimed.length}/3)`:'Abrir Baú Orbital (+120 moedas · +10💎)';
+let missTab='daily';
+function missionsScreen(tab){
+  if(tab)missTab=tab;
+  const key=dayKey(),ms=dailyMissionsFor(key),dm=ensureDailyMissions(key),rc=readyMissionCount(key);
+  document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mt===missTab));
+  if($('mDailyTabB')){$('mDailyTabB').hidden=!rc;$('mDailyTabB').textContent=rc}
+  if($('mAchCnt'))$('mAchCnt').textContent=`${save.ach.length}/${ACH.length}`;
+  if(missTab==='ach'){
+    $('mDate').textContent=`${save.ach.length} de ${ACH.length} desbloqueadas`;
+    $('mHead').textContent='Conquistas';
+    $('mSub').textContent='Complete marcos épicos para ganhar créditos, cristais e novos títulos de Comandante.';
+    $('mList').innerHTML=ACH.map(a=>{const[c,m]=a.p(),done=save.ach.includes(a.id);
+      return `<div class="up ach-row ${done?'done':''}"><span class="ach-ico"><svg width="19" height="19"><use href="#i-trophy"/></svg></span><div><h4>${a.n}</h4><p>${a.d}</p><div class="prog"><i style="width:${Math.min(100,Math.max(0,c)/m*100)}%"></i></div>
+        <p>${done?'Concluída':money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:13.5px;flex-direction:column;gap:2px"><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</span></div>`}).join('');
+    $('mChest').hidden=true;
+  }else{
+    $('mDate').textContent='Hoje, '+key.split('-').reverse().join('/');
+    $('mHead').textContent='Missões diárias';
+    $('mSub').textContent='Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).';
+    $('mList').innerHTML=ms.map((m,i)=>{
+      const curV=Math.floor(dm.prog[m.k]||0),done=curV>=m.goal,cl=dm.claimed.includes(i);
+      return `<div class="up item1 ${cl?'done':''}"><div><h4>${m.n}</h4><div class="prog"><i style="width:${Math.min(100,curV/m.goal*100)}%"></i></div><p>${Math.min(curV,m.goal)} / ${m.goal}</p></div>
+        <button data-mi="${i}" class="${done&&!cl?'go':''}" ${cl||!done?'disabled':''}>${cl?'Resgatada':COIN+m.r}</button></div>`;
+    }).join('');
+    const chBtn=$('mChest');chBtn.hidden=false;chBtn.disabled=!!dm.chest||dm.claimed.length<3;
+    chBtn.textContent=dm.chest?'Baú Orbital já aberto hoje':dm.claimed.length<3?`Complete as 3 missões (${dm.claimed.length}/3)`:'Abrir Baú Orbital (+120 moedas · +10💎)';
+  }
   show('vMissions');
 }
-$('mList').onclick=e=>{const b=e.target.closest('button[data-mi]');if(b&&!b.disabled&&claimDailyMission(+b.dataset.mi))missionsScreen()};
-$('mChest').onclick=()=>{if(claimDailyChest())missionsScreen()};
+$('mTabs').onclick=e=>{const b=e.target.closest('button[data-mt]');if(b)missionsScreen(b.dataset.mt)};
+$('mList').onclick=e=>{const b=e.target.closest('button[data-mi]');if(b&&!b.disabled&&claimDailyMission(+b.dataset.mi))missionsScreen('daily')};
+$('mChest').onclick=()=>{if(claimDailyChest())missionsScreen('daily')};
 function loginScreen(){
   const st=loginStatus(dayKey());
   $('lList').innerHTML=st.rewards.map((rw,i)=>{

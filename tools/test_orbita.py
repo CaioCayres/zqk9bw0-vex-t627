@@ -278,7 +278,25 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v12'" in sw or 'V="orbita-v12"' in sw, "sw.js must be orbita-v12"
+    assert "V='orbita-v13'" in sw or 'V="orbita-v13"' in sw, "sw.js must be orbita-v13"
+    # Verify redesigned menu structure: Jogar -> Modos de Jogo, Conquistas w/ trophy inside Missões, Configurações consolidated
+    m_home = re.search(r'<div class="ov" id="vHome">([\s\S]*?)</div></div>\s*<div class="ov" id="vPlay"', html)
+    assert m_home, 'vHome must be followed by vPlay (Modos de Jogo)'
+    assert 'id="hPlay"' in m_home.group(1), 'vHome must have primary Jogar button (#hPlay)'
+    for removed in ['id="hCamp"', 'id="hDaily"', 'id="hSurv"', 'id="hSk"', 'id="hAch"', 'id="hTut"']:
+        assert removed not in m_home.group(1), f'{removed} should not be directly on vHome anymore'
+    m_play = re.search(r'<div class="ov" id="vPlay"[\s\S]*?</div></div>\s*<div class="ov" id="vLevels"', html)
+    assert m_play, 'Missing vPlay screen'
+    for mode_id in ['id="hCamp"', 'id="hDaily"', 'id="hSurv"', 'id="hSk"']:
+        assert mode_id in m_play.group(0), f'{mode_id} must live inside vPlay'
+    m_miss = re.search(r'<div class="ov" id="vMissions"[\s\S]*?</div></div>\s*<div class="ov" id="vLogin"', html)
+    assert m_miss and 'data-mt="ach"' in m_miss.group(0) and '#i-trophy' in m_miss.group(0), (
+        'vMissions must include Conquistas tab with trophy icon (#i-trophy)'
+    )
+    m_set = re.search(r'<div class="ov" id="vSet"[\s\S]*?</div></div>\s*<div class="ov" id="vRec"', html)
+    assert m_set and '<h2>Configurações</h2>' in m_set.group(0) and 'id="optDefF"' in m_set.group(0) and 'id="setTut"' in m_set.group(0) and 'id="setReset"' in m_set.group(0), (
+        'vSet must be titled Configurações and consolidate audio, speed, control defaults, tutorial, backup, and reset'
+    )
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)
     assert m_csp and 'unsafe-eval' not in m_csp.group(1), 'Strict CSP must be preserved'

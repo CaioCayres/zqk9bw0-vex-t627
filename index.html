@@ -57,8 +57,9 @@ header small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:
 .bar i{display:block;height:100%;transition:width .4s;box-shadow:inset 0 0 8px rgba(255,255,255,.45)}
 .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(4,8,20,.88) 7px 9px)}
 #domPct{font-size:13px;font-weight:700;color:var(--me);min-width:38px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(62,198,255,.45)}
-#ais{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;height:28px;margin:3px 10px 2px;flex:none}
+#ais{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;height:28px;margin:3px 10px 2px;flex:none}
 #ais::-webkit-scrollbar{display:none}
+.tag:first-child{margin-left:auto}.tag:last-child{margin-right:auto}
 .tag{--c:6px;position:relative;isolation:isolate;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:currentColor;padding:2px 8px 2px 5px;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;height:24px}
 .tag::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));background:rgba(5,10,24,.94)}
 .tag i{width:6px;height:6px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 6px currentColor;flex:none}
@@ -121,13 +122,14 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .lv.boss{--edge:rgba(255,201,64,.75);--fill:linear-gradient(180deg,rgba(60,40,8,.9),rgba(8,15,34,.94))}
 .lv.boss small{color:var(--gold)}
 /* barra de habilidades com medalhões luminosos */
-.abil{display:flex;gap:8px;padding:6px 10px 0;flex:none}
-.abil button{flex:1;min-height:54px;flex-direction:row;gap:8px;padding:4px 8px;font-size:13px;line-height:1.15;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.abil button .ab-med{position:relative;width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(62,198,255,.25),rgba(6,14,32,.9));border:1.5px solid rgba(92,214,255,.6);box-shadow:0 0 12px rgba(62,198,255,.25);overflow:hidden}
+.abil{display:flex;gap:6px;padding:6px 8px 0;flex:none}
+.abil button{flex:1;min-height:50px;flex-direction:row;gap:6px;padding:4px 6px;font-size:12px;line-height:1.15;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.abil button .ab-med{position:relative;width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(62,198,255,.25),rgba(6,14,32,.9));border:1.5px solid rgba(92,214,255,.6);box-shadow:0 0 12px rgba(62,198,255,.25);overflow:hidden}
 .abil button .ab-ic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}.abil button .ab-ic.ok{opacity:1}.abil button .ab-ic.ok+svg{opacity:0}
 .abil button .ab-tx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .abil button span{display:flex;align-items:center;gap:4px}
-.abil button em{font-style:normal;font-size:11.5px;color:var(--gold);display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.abil button em{font-style:normal;font-size:11px;color:var(--gold);display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
+.abil button em .coin{width:14px;height:14px}
 .abil button.on{--edge:#ffe28a;--fill:linear-gradient(180deg,#ffd866,#e0a412)}
 .abil button.on .ab-med{border-color:#fff3bf;box-shadow:0 0 14px rgba(255,201,64,.7)}
 .abil button.on em{color:#3a2600}
@@ -1631,7 +1633,7 @@ $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 /* telas */
 const VIEWS=['vHome','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet'];
 function show(id){for(const v of VIEWS)$(v).hidden=v!==id}
-function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);
+function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};hud._ais='';$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);
   $('hTitle').textContent='Comandante · '+titleText();$('hDailyB').hidden=save.daily.best[dayKey()]!=null;hud();abilUI();show('vHome')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=home);
 
@@ -1679,7 +1681,7 @@ $('bBack').onclick=levels;
 function start(L){if(tut)tutEnd(false);
   if((L.mapK||1)>1&&!L._sc){const k=L.mapK,a=k*k*.8;L._sc=1;L.pl=Math.round(L.pl*a);
     if(L.ty){const t={};for(const[x,n]of Object.entries(L.ty))t[x]=Math.round(n*k);L.ty=t}
-    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
+    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;abilCd={};targeting=null;hud._ais='';gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
 $('bStart').onclick=()=>start(Object.assign({seed:1000+curIdx*7919},LV[curIdx]));

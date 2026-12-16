@@ -21,6 +21,7 @@ REQUIRED_IDS = [
 def test_sw_parity(strict_disk: bool) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     assert "V='orbita-v6'" in sw or 'V="orbita-v6"' in sw, "sw.js must define V='orbita-v6'"
+    assert 'c.addAll(CORE)' in sw, 'sw.js install must use atomic c.addAll(CORE) so offline cache never partially commits'
     m = re.search(r'CORE=\[([\s\S]*?)\]', sw)
     assert m, 'Could not find CORE array in sw.js'
     core_items = set(re.findall(r"['\"]([^'\"]+)['\"]", m.group(1)))
@@ -52,8 +53,17 @@ def test_hud_and_csp() -> None:
     assert m_ais, 'Missing #ais CSS rule'
     ais_css = m_ais.group(1)
     assert 'flex-wrap:nowrap' in ais_css.replace(' ', ''), f'#ais must enforce flex-wrap:nowrap, got: {ais_css}'
+    assert 'justify-content:center' not in ais_css.replace(' ', ''), (
+        '#ais must NOT use justify-content:center with overflow-x:auto (clips left tags on 375px screens)'
+    )
+    assert '.tag:first-child{margin-left:auto}' in html.replace(' ', ''), (
+        'Expected safe centering .tag:first-child{margin-left:auto}'
+    )
     assert re.search(r'(?:^|;)height:\s*2[68]px', ais_css.replace(' ', '')), (
         f'#ais must have fixed height (26px or 28px), got: {ais_css}'
+    )
+    assert re.search(r'\.abil button \.ab-med\{[^}]*width:\s*3[02]px', html), (
+        '.abil button .ab-med must be <= 32px wide so buttons fit 360px-375px screens without clipping'
     )
 
     # 3. Hero banner & portrait HUD integration present

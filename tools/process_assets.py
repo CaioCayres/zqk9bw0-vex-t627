@@ -219,18 +219,32 @@ def process_sprite(
                             bg_mask[nidx] = 1
                             q.append((nx, ny))
 
-        # Interior pure chroma holes (e.g., wing cutouts)
+        # Interior pure chroma holes (e.g., wing/ring cutouts) expanded via BFS flood-fill
         if mode in ('magenta', 'green'):
-            hole_tol = tol * 0.65
+            hole_tol = tol * 0.8
+            hq = deque()
             for y in range(h):
                 for x in range(w):
                     idx = y * w + x
                     if not bg_mask[idx]:
                         r, g, b, _ = px[x, y]
-                        if color_dist((r, g, b), bg_col) <= hole_tol and is_chroma_dominant(r, g, b, mode):
+                        if (color_dist((r, g, b), bg_col) <= hole_tol and is_chroma_dominant(r, g, b, mode)) or (
+                            mode == 'green' and g > 145 and g > max(r, b) + 45
+                        ):
                             bg_mask[idx] = 1
+                            hq.append((x, y))
+            while hq:
+                x, y = hq.popleft()
+                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if 0 <= nx < w and 0 <= ny < h:
+                        nidx = ny * w + nx
+                        if not bg_mask[nidx]:
+                            r, g, b, _ = px[nx, ny]
+                            if color_dist((r, g, b), bg_col) <= tol or is_chroma_dominant(r, g, b, mode):
+                                bg_mask[nidx] = 1
+                                hq.append((nx, ny))
 
-        # Apply alpha + smooth 2px border transition + despill
+        # Apply alpha + smooth 2px border transition + 5x5 despill
         for y in range(h):
             for x in range(w):
                 idx = y * w + x
@@ -238,7 +252,6 @@ def process_sprite(
                 if bg_mask[idx]:
                     px[x, y] = (0, 0, 0, 0)
                     continue
-                # Check if adjacent to background
                 near_bg = False
                 for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
                     if 0 <= nx < w and 0 <= ny < h and bg_mask[ny * w + nx]:
@@ -253,13 +266,20 @@ def process_sprite(
                         a = 210
                     px[x, y] = (nr, ng, nb, a)
                 elif mode in ('magenta', 'green'):
-                    # Check 2px ring for subtle spill suppression
-                    near2 = False
-                    for nx, ny in ((x - 2, y), (x + 2, y), (x, y - 2), (x, y + 2)):
-                        if 0 <= nx < w and 0 <= ny < h and bg_mask[ny * w + nx]:
-                            near2 = True
+                    near5 = False
+                    for dy in (-2, -1, 0, 1, 2):
+                        ny = y + dy
+                        if ny < 0 or ny >= h:
+                            continue
+                        row_off = ny * w
+                        for dx in (-2, -1, 0, 1, 2):
+                            nx = x + dx
+                            if 0 <= nx < w and bg_mask[row_off + nx]:
+                                near5 = True
+                                break
+                        if near5:
                             break
-                    if near2:
+                    if near5 or is_chroma_dominant(r, g, b, mode):
                         nr, ng, nb = despill_pixel(r, g, b, mode)
                         px[x, y] = (nr, ng, nb, 255)
 

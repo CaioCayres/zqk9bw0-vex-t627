@@ -15,7 +15,7 @@ const V='orbita-v6',CORE=[
   'assets/portraits/et_green.webp','assets/portraits/et_pirate.webp','assets/portraits/et_boss.webp',
   'assets/ui/hero_banner.webp','assets/ui/ic_shield.webp','assets/ui/ic_shock.webp','assets/ui/ic_freeze.webp','assets/ui/ic_coin.webp'
 ];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url),font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);

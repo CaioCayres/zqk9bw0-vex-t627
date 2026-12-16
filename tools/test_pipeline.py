@@ -157,6 +157,32 @@ def test_slice_grid():
             assert img.getpixel((64, 64))[3] > 230
 
 
+def test_sprite_interior_green_hole_cleanup():
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = Path(d) / 'ring.jpg', Path(d) / 'ring.webp'
+        im = Image.new('RGB', (300, 300), (0, 255, 0))
+        dr = ImageDraw.Draw(im)
+        # Violet ring enclosing an interior bright-green hole (reproduces violet_2 cutout)
+        dr.ellipse((40, 40, 260, 260), fill=(176, 124, 255))
+        dr.ellipse((110, 110, 190, 190), fill=(95, 190, 118))
+        dr.ellipse((125, 125, 175, 175), fill=(0, 255, 0))
+        im.save(src, 'JPEG', quality=90)
+        subprocess.run(
+            [sys.executable, 'tools/process_assets.py', 'sprite', str(src), str(dst), '--chroma', 'green', '--tol', '86'],
+            check=True,
+        )
+        out = Image.open(dst)
+        px = out.load()
+        w, h = out.size
+        bad = sum(
+            1
+            for yy in range(h)
+            for xx in range(w)
+            if (p := px[xx, yy])[3] > 40 and p[1] > 130 and p[1] > max(p[0], p[2]) + 35
+        )
+        assert bad == 0, f'Expected 0 opaque green chroma pixels inside cutout, got {bad}'
+
+
 if __name__ == '__main__':
     test_planet_circular_mask()
     test_sprite_chroma_magenta_and_green()
@@ -164,4 +190,5 @@ if __name__ == '__main__':
     test_opaque_and_pwa_icons()
     test_contact_sheet_and_verifier_missing()
     test_slice_grid()
+    test_sprite_interior_green_hole_cleanup()
     print('ALL PASS')

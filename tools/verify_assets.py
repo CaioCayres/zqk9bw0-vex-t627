@@ -110,6 +110,17 @@ def verify(group: str, root: Path = ROOT) -> int:
                     alpha_extrema = im.split()[3].getextrema()
                     if alpha_extrema[1] < 120:
                         errors.append(f'EMPTY ALPHA: {rel} max_alpha={alpha_extrema[1]}')
+                    # Non-green ships must not retain opaque bright-green chroma cutouts
+                    if rel.startswith('assets/ships/') and not Path(rel).name.startswith('green_'):
+                        px = im.load()
+                        bad_green = sum(
+                            1
+                            for yy in range(h)
+                            for xx in range(w)
+                            if (p := px[xx, yy])[3] > 40 and p[1] > 130 and p[1] > max(p[0], p[2]) + 35
+                        )
+                        if bad_green > 0:
+                            errors.append(f'GREEN CHROMA RESIDUE: {rel} has {bad_green} opaque green pixel(s)')
 
     if group == 'all' and total_assets_bytes > MAX_ASSETS_BYTES:
         errors.append(

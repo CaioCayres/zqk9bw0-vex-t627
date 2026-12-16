@@ -88,6 +88,13 @@ def test_factions_ships_and_copy(js: str) -> None:
     for phrase in forbidden_legacy:
         assert phrase not in js, f'Legacy copy still present: {phrase!r}'
 
+    # home() must reset hud._ais so restarting the same mission re-populates #ais
+    m_home = re.search(r'function home\(\)\{[\s\S]*?show\(\'vHome\'\)\}', js)
+    assert m_home, 'Could not locate home() function'
+    assert "hud._ais=''" in m_home.group(0).replace(' ', ''), (
+        "home() must clear hud._ais='' when clearing $('ais').innerHTML"
+    )
+
 
 def test_runtime_invariants_in_jsc(js: str) -> None:
     # Extract cleanSave, ENEMY_SHIPS, SHORT_NAME, NAME, styleOf, rollEnemyShips via controlled eval harness

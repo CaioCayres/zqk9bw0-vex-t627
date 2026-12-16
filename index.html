@@ -204,7 +204,7 @@ canvas.prev{width:72px;height:48px;display:block}
     <button class="big" id="hDaily">Desafio diário <span class="badge" id="hDailyB" hidden>novo</span></button>
     <button class="big" id="hSurv">Sobrevivência</button>
     <button class="big" id="hSk">Escaramuça</button>
-    <div class="grid2"><button id="hRes">Pesquisa</button><button id="hCol">Coleção</button><button id="hAch">Conquistas</button><button id="hRec">Recordes</button><button id="hTut">Tutorial</button><button id="hSet">Ajustes</button></div>
+    <div class="grid2"><button id="hMiss">Missões <span class="badge" id="hMissB" hidden>!</span></button><button id="hLogin">Login 7d <span class="badge" id="hLoginB" hidden>novo</span></button><button id="hRes">Pesquisa</button><button id="hCol">Coleção</button><button id="hAch">Conquistas</button><button id="hRec">Recordes</button><button id="hTut">Tutorial</button><button id="hSet">Ajustes</button></div>
   </div>
 </div></div>
 
@@ -246,7 +246,7 @@ canvas.prev{width:72px;height:48px;display:block}
 <div class="ov" id="vRes" hidden><div class="card">
   <div class="kick">Laboratório</div>
   <h2>Pesquisa</h2>
-  <p>Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="rPts">0</span></span><br>As melhorias valem para todas as partidas.</p>
+  <p>Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="rPts">0</span></span> · <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="gemHud">0</span></span><br>As melhorias valem para todas as partidas.</p>
   <div class="stack" id="rList"></div>
   <div class="stack" style="margin-top:12px"><button class="big" id="rReset">Reembolsar tudo (80%)</button><button class="big" data-back>Voltar</button></div>
 </div></div>
@@ -257,7 +257,23 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="stars" id="eStars"></div>
   <div class="info rw" id="eRw"></div>
   <p id="eText"></p>
-  <div class="stack"><button class="big go" id="eCont" hidden>Continuar até dominar tudo</button><button class="big go" id="eNext">Próxima missão</button><button class="big" id="eRetry">Jogar de novo</button><button class="big" id="eMenu">Menu</button></div>
+  <div class="stack"><button class="big go" id="b2x" hidden>Dobrar moedas (2× vídeo)</button><button class="big go" id="eCont" hidden>Continuar até dominar tudo</button><button class="big go" id="eNext">Próxima missão</button><button class="big" id="eRetry">Jogar de novo</button><button class="big" id="eMenu">Menu</button></div>
+</div></div>
+
+<div class="ov" id="vMissions" hidden><div class="card">
+  <div class="kick" id="mDate">Hoje</div>
+  <h2>Missões diárias</h2>
+  <p>Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).</p>
+  <div class="stack" id="mList"></div>
+  <div class="stack" style="margin-top:12px"><button class="big go" id="mChest" disabled>Abrir Baú Orbital</button><button class="big" data-back>Voltar</button></div>
+</div></div>
+
+<div class="ov" id="vLogin" hidden><div class="card">
+  <div class="kick">Recompensa diária</div>
+  <h2>Login 7 dias</h2>
+  <p>Entre todo dia para resgatar créditos, cristais e um Protetor de Sequência no 7º dia.</p>
+  <div class="stack" id="lList"></div>
+  <div class="stack" style="margin-top:12px"><button class="big go" id="lClaim">Resgatar hoje</button><button class="big" data-back>Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vDaily" hidden><div class="card">
@@ -305,7 +321,7 @@ canvas.prev{width:72px;height:48px;display:block}
     <div class="row" style="margin:0"><button id="bkCopy">Copiar meu backup</button><button id="bkLoad">Restaurar</button></div>
     <p id="bkMsg" style="margin:0;font-size:13px;color:var(--gold)"></p>
   </div>
-  <div class="stack"><button class="big go" id="setTut">Refazer tutorial</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack"><button class="big go" id="setTut">Refazer tutorial</button><button class="big" id="setReset" style="--edge:rgba(255,84,112,.6);color:#ff9ab0">Resetar progresso</button><button class="big" data-back>Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vRec" hidden><div class="card">
@@ -591,7 +607,7 @@ function upgrade(p){if((p.lv||0)>=lvMax(p))return false;const c=upCost(p);
   if(p.t<c+1){if(p.o===1)say(`Faltam ${Math.ceil(c+1-p.t)} tropas para evoluir`);return false}
   p.t-=c;p.lv=(p.lv||0)+1;p.flash=Math.max(p.flash||0,.8);const x=px(p),y=py(p),r=rad(p),col=COL[p.o];
   fx.push({k:'ring',x,y,r,c:col,t:0,life:.9});fx.push({k:'ring',x,y,r,c:'#ffc940',t:-.15,life:1});burst(x,y,'#ffc940',14);
-  if(p.o===1){sfx('upgrade');buzz('capture');tutF.up=1;say(`Planeta evoluído para o nível ${p.lv}${p.lv>=lvMax(p)?' (máximo)':''}`);SS().ups=(SS().ups||0)+1}
+  if(p.o===1){sfx('upgrade');buzz('capture');tutF.up=1;say(`Planeta evoluído para o nível ${p.lv}${p.lv>=lvMax(p)?' (máximo)':''}`);SS().ups=(SS().ups||0)+1;if(typeof trackMission==='function')trackMission('ups',1)}
   else if(fogVis==null||fogVis.has(p))sfx('upgrade',.25);
   return true}
 const cap=p=>capAs(p,p.o);
@@ -847,7 +863,7 @@ function captureFx(d,o,prev){
   if(o===1){energy=Math.min(ENERGY_MAX,energy+(prev===0?6:10));
     const raw=prev===0?1:2,g=Math.min(raw,Math.max(0,CAP_COIN_MAX-matchCapCoins));
     if(g>0){matchCapCoins+=g;matchCoins+=g;fx.push({k:'coin',x:px(d),y:py(d)+rad(d)+18,t:0,life:1.5,txt:'+'+g})}
-    SS().caps++;achCheck()}
+    SS().caps++;if(typeof trackMission==='function')trackMission('caps',1);achCheck()}
   const x=px(d),y=py(d),r=rad(d),c=COL[o];
   d.flash=1;
   fx.push({k:'flash',x,y,r,c,t:0,life:.6});
@@ -1100,12 +1116,13 @@ function end(win,why){
       txt=`Tempo ${fmt(elR)}.`+(pb&&elR<pb?' Novo recorde!':pb?` Recorde: ${fmt(pb)}.`:'')}
     else if(kind==='daily'){const k=cur.key,pb=save.daily.best[k];
       if(pb==null||elR<pb)save.daily.best[k]=Math.round(elR);
-      if(pb==null){const y=dayKey(new Date(Date.now()-864e5));save.daily.streak=save.daily.last===y?save.daily.streak+1:1;save.daily.last=k;SS().dailyWins++;
-        rows.push(['Desafio do dia',60],[`Sequência de ${save.daily.streak} dia(s)`,12*Math.min(save.daily.streak,5)]);gemsWon+=8}
+      if(pb==null){const sr=applyDailyStreak(k);SS().dailyWins++;
+        rows.push(['Desafio do dia',60],[`Sequência de ${save.daily.streak} dia(s)${sr.shielded?' (protegida!)':''}`,12*Math.min(save.daily.streak,5)]);gemsWon+=8}
       const ks=Object.keys(save.daily.best).sort();while(ks.length>30)delete save.daily.best[ks.shift()];
       txt=`Tempo ${fmt(elR)}.`+(pb!=null?(elR<pb?' Novo recorde do dia!':` Seu melhor hoje: ${fmt(pb)}.`):'')}
     else{rows.push(['Vitória · '+dLabel(cur.dv),15+15*cur.ai]);txt=`Tempo ${fmt(elR)}.`}
-    if(!cur.lost&&kind!=='camp')rows.push(['Sem perder planetas',10])}
+    if(!cur.lost&&kind!=='camp')rows.push(['Sem perder planetas',10]);
+    if(typeof trackMission==='function')trackMission('wins',1)}
   else txt=why+' Dica: tome os neutros pequenos e as fábricas primeiro.';
   if(matchCoins)rows.push(['Capturas na partida',matchCoins]);
   finishEnd(rows,win?'Vitória!':'Derrota',win?'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>':'',txt,kind==='daily'?'Desafio diário':kind==='sk'?'Escaramuça':'Relatório de missão',gemsWon);
@@ -1113,15 +1130,17 @@ function end(win,why){
   $('eCont').hidden=!(win&&kind==='camp'&&foesAlive().length);
 }
 const GEM='<svg class="coin"><use href="#gem"/></svg>';
+let lastEndTotal=0,doubledEnd=false;
 function finishEnd(rows,title,starsHtml,txt,kick,gemsWon=0){
   const good=title!=='Derrota'&&title!=='Fim da linha'&&title!=='Fim da partida';sfx(good?'win':'lose');buzz(good?'win':'lose');
-  const total=rows.reduce((a,r)=>a+r[1],0);save.coins+=total;save.gems=(save.gems||0)+gemsWon;store();
+  const total=rows.reduce((a,r)=>a+r[1],0);lastEndTotal=total;doubledEnd=false;save.coins+=total;save.gems=(save.gems||0)+gemsWon;store();
   $('eRw').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>+${money(r[1])}${COIN}</b></div>`).join('')+
     (gemsWon?`<div><span>Cristais Estelares</span><b style="color:#c7a4ff">+${money(gemsWon)}${GEM}</b></div>`:'')+
     `<div class="tot"><span>Total</span><b>+<span id="eTot">0</span>${COIN}</b></div>`;
   $('eRw').hidden=!rows.length&&!gemsWon;
   let k=0;const step=()=>{k=Math.min(total,k+Math.max(1,total/30));$('eTot')&&($('eTot').textContent=money(k));if(k<total)requestAnimationFrame(step)};step();
   $('eTitle').textContent=title;$('eStars').innerHTML=starsHtml;$('eText').textContent=txt;$('eKick').textContent=kick;
+  $('b2x').hidden=!(AdBridge.available()&&total>0);$('b2x').disabled=false;$('b2x').textContent=`Dobrar moedas (+${money(total)})`;
   $('eNext').hidden=true;$('eCont').hidden=true;show('vEnd');abilUI();achCheck()}
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
@@ -1134,7 +1153,7 @@ function clashStep(dt){clashes.length=0;if(fleets.length<2)return;const R2=(S*.0
       if(cur.ally&&a.o>1&&b.o>1&&a.o!==5&&b.o!==5)continue;
       const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y;if(dx*dx+dy*dy>R2)continue;
       const m=Math.min(a.n,b.n),k=Math.min(m,dt*(8+.8*m));a.cb=(a.cb||0)+k;b.cb=(b.cb||0)+k;a.fight=b.fight=1;
-      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
+      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;if(typeof trackMission==='function')trackMission('clash',k);if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
       clashes.push([P[i],P[j],a.o,b.o]);
       if(Math.random()<.4){const t=Math.random(),x=P[i].x+(P[j].x-P[i].x)*t,y=P[i].y+(P[j].y-P[i].y)*t,an=Math.random()*6.28,v=30+Math.random()*80;
         parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:0,life:.25+Math.random()*.3,c:Math.random()<.5?COL[a.o]:'#fff',s:1.2+Math.random()*1.4})}}}
@@ -1594,10 +1613,13 @@ C.addEventListener('wheel',e=>{if(!running)return;e.preventDefault();const q=spo
 $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 
 /* telas */
-const VIEWS=['vHome','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet'];
+const VIEWS=['vHome','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vLogin'];
 function show(id){for(const v of VIEWS)$(v).hidden=v!==id}
 function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
-  $('hTitle').textContent='Comandante · '+titleText();$('hDailyB').hidden=save.daily.best[dayKey()]!=null;hud();abilUI();show('vHome')}
+  $('hTitle').textContent='Comandante · '+titleText();$('hDailyB').hidden=save.daily.best[dayKey()]!=null;
+  const mc=readyMissionCount(dayKey());if($('hMissB')){$('hMissB').hidden=!mc;$('hMissB').textContent=mc}
+  if($('hLoginB'))$('hLoginB').hidden=save.login.last===dayKey();
+  hud();abilUI();show('vHome')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=home);
 
 function stars(n){return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'}
@@ -1660,7 +1682,7 @@ $('skGo').onclick=()=>{curIdx=-1;const e=save.e,n=12+e*2+Math.min(4,Math.floor(V
   start({n:'Escaramuça',mapK:[1,1.4,1.8][save.msz||0],e,ai:save.d,dv:[.05,.4,.7,1][save.d],belts:mods.includes('orbit')?[]:BELTS[['','A','B','C','D','E','F'][Math.random()*7|0]]||[],pl:n,neu:1,obj:'all',par:240,ty:{fab:2,forte:2,rele:2},
     mods,pers:['agg','exp','def'].sort(()=>Math.random()-.5),seed:Math.random()*1e9|0})};
 
-function research(){$('rPts').textContent=money(save.coins);
+function research(){$('rPts').textContent=money(save.coins);if($('gemHud'))$('gemHud').textContent=money(save.gems||0);
   $('rList').innerHTML=UPS.map(u=>{const l=up[u.k],c=COST[l];
     return `<div class="up"><div><h4>${u.n} <small style="color:var(--dim);font-weight:500">Nv.${l}/5</small></h4><p>${u.d}</p><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</div></div>
     <button data-k="${u.k}" ${l>=5||save.coins<c?'disabled':''}>${l>=5?'Máx.':`<svg class="coin"><use href="#coin"/></svg>${money(c)}`}</button></div>`}).join('');show('vRes')}
@@ -1672,6 +1694,9 @@ $('rReset').onclick=()=>{let spent=0;for(const u of UPS)spent+=paid(up[u.k]);if(
 $('hCamp').onclick=levels;$('hSk').onclick=()=>show('vSk');$('hRes').onclick=research;
 $('hDaily').onclick=dailyScreen;$('dGo').onclick=startDaily;$('hSurv').onclick=survScreen;$('sGo').onclick=startSurv;
 $('hCol').onclick=()=>collection('ship');$('hSet').onclick=settings;$('hTut').onclick=redoTutorial;$('setTut').onclick=redoTutorial;$('hAch').onclick=()=>collection('ach');$('hRec').onclick=records;
+$('hMiss').onclick=missionsScreen;$('hLogin').onclick=loginScreen;$('setReset').onclick=resetProgress;
+$('b2x').onclick=()=>{if(doubledEnd||!lastEndTotal||!AdBridge.available())return;$('b2x').disabled=true;
+  AdBridge.showRewarded('end_2x',()=>{doubledEnd=true;save.coins+=lastEndTotal;store();sfx('coin');$('eTot').textContent=money(lastEndTotal*2);$('b2x').textContent='Recompensa dobrada!';hud()},()=>{$('b2x').disabled=false})};
 
 $('eCont').onclick=()=>{cur.free=true;matchCoins=0;running=true;paused=false;show(null);hud()};
 $('eNext').onclick=()=>{save.sec=Math.floor((curIdx+1)/15);store();brief(curIdx+1)};
@@ -1794,40 +1819,22 @@ const nearN=(n=1)=>{const h=homeP();if(!h)return[];return planets.filter(p=>p.o=
 const enemyP=()=>planets.filter(p=>p.o>=2&&p.o<=4);
 const myN=()=>planets.filter(p=>p.o===1).length;
 const TUT=[
- [{t:'Bem-vindo, comandante!',x:'Você comanda os planetas azuis. Seu objetivo é dominar a galáxia, planeta por planeta. Vamos aprender o básico em poucos passos.',src:homeP},
-  {t:'Tropas',x:'O número em cada planeta é quantas tropas ele tem. Seus planetas produzem tropas sozinhos. Os cinzas são neutros e não produzem nada.',src:homeP},
-  {t:'Sua primeira conquista',x:'Arraste o dedo do seu planeta até o planeta cinza destacado e solte. Para conquistar, chegue com mais tropas do que ele tem.',do:1,drag:1,src:homeP,tgt:()=>nearN(1),
-    start:s=>{s.goal=nearN(1)[0]},tgtF:s=>s.goal?[s.goal]:[],done:s=>!s.goal||s.goal.o===1,wait:'Boa! Suas naves estão a caminho. Elas conquistam o planeta ao chegar.'},
-  {t:'Conquistado!',x:'Esse planeta agora é seu e também produz tropas. Planetas maiores produzem mais rápido. As naves girando em volta mostram se a guarnição é pequena, média ou grande.'},
-  {t:'Quanto enviar',x:'Aqui você escolhe mandar metade (50%) ou tudo (100%) a cada envio. Mandar metade deixa o planeta de origem protegido.',hi:'#segF'},
-  {t:'Expanda seu território',x:'Conquiste mais 2 planetas neutros. Você pode enviar de qualquer planeta seu.',do:1,tgt:()=>nearN(2),start:s=>{s.n0=myN();s.c0=tutF.caps||0},
-    done:s=>(tutF.caps||0)-s.c0>=2||myN()>=s.n0+2,prog:s=>`Conquistados neste passo: ${Math.min(2,(tutF.caps||0)-s.c0)} de 2`},
-  {t:'O inimigo',x:'O planeta vermelho é do inimigo. Ele também produz tropas e, a partir de agora, vai se mexer. Para vencer, elimine todos os planetas dele.',tgt:enemyP,ai:1},
-  {t:'Ataque!',x:'Junte tropas e ataque o vermelho. Dica: ao arrastar, passe o dedo por vários planetas seus antes de soltar. Todos atacam juntos.',do:1,tgt:enemyP,ai:1,done:()=>false}],
- [{t:'Treinamento: alcance',x:'Cada planeta só alcança alvos próximos. Toque no seu planeta para ver o anel de alcance.',do:1,src:homeP,done:()=>tutF.sel},
-  {t:'Perdas na viagem',x:'Dentro do anel interno (amarelo) a viagem é segura. Entre ele e o anel externo, a frota perde tropas no caminho, até 30%. Fora do anel externo não dá para enviar.'},
-  {t:'Asteroides',x:'Cinturões de asteroides bloqueiam envios. Ao arrastar, a linha fica vermelha quando o caminho cruza um cinturão. Contorne pelas passagens.',zone:'belt'},
-  {t:'Fábrica',x:'O anel tracejado girando marca uma fábrica: ela produz quase o dobro de tropas. Vale conquistar cedo.',tgt:()=>planets.filter(p=>p.k==='fab').slice(0,1)},
-  {t:'Fortaleza',x:'O hexágono marca uma fortaleza: ela recebe só 60% do dano. Ótima para defender, difícil de tomar.',tgt:()=>planets.filter(p=>p.k==='forte').slice(0,1)},
-  {t:'Relé',x:'O anel inclinado marca um relé: naves que saem dele voam 70% mais rápido, alcançam mais longe e não perdem tropas na viagem.',tgt:()=>planets.filter(p=>p.k==='rele').slice(0,1)},
-  {t:'Evoluir planetas',x:'Toque no seu planeta para selecionar e toque nele de novo para evoluir. Evoluir gasta tropas e aumenta a produção (+40%) e a capacidade (+35%) por nível. Pequenos evoluem 1 vez, médios 2 e grandes 3. Os losangos mostram o nível, e o triângulo dourado aparece quando já dá para evoluir. Se o planeta for tomado, perde um nível.',do:1,src:homeP,
+ [{t:'Sua primeira conquista',x:'Você comanda os planetas azuis. Arraste do seu planeta até o planeta cinza destacado para conquistar.',do:1,drag:1,src:homeP,tgt:()=>nearN(1),
+    start:s=>{s.goal=nearN(1)[0]},tgtF:s=>s.goal?[s.goal]:[],done:s=>!s.goal||s.goal.o===1,wait:'Boa! Suas naves estão a caminho.'},
+  {t:'Expanda rápido',x:'Planetas maiores produzem mais tropas. Conquiste mais 2 planetas neutros.',do:1,tgt:()=>nearN(2),start:s=>{s.n0=myN();s.c0=tutF.caps||0},
+    done:s=>(tutF.caps||0)-s.c0>=2||myN()>=s.n0+2,prog:s=>`Conquistados: ${Math.min(2,(tutF.caps||0)-s.c0)} de 2`},
+  {t:'Ataque em grupo',x:'Use 50% ou 100% abaixo. Dica: passe o dedo por vários planetas seus antes de soltar no inimigo.',hi:'#segF'},
+  {t:'Elimine o inimigo',x:'O vermelho acordou! Tome todos os planetas dele para vencer.',do:1,tgt:enemyP,ai:1,done:()=>false}],
+ [{t:'Alcance e perdas',x:'Toque no seu planeta para ver o alcance: no anel amarelo a viagem é segura; além dele perde até 30%.',do:1,src:homeP,done:()=>tutF.sel},
+  {t:'Asteroides e planetas especiais',x:'Asteroides bloqueiam envios. Fábricas (tracejado) produzem quase 2×, Fortalezas (hexágono) tomam 60% do dano e Relés (anel) disparam 70% mais rápido sem perdas.',zone:'belt'},
+  {t:'Evoluir planetas',x:'Toque 2× no mesmo planeta seu para evoluir (+40% produção e +35% capacidade por nível).',do:1,src:homeP,
     start:()=>{const h=homeP();if(h&&h.t<upCost(h)+3)h.t=upCost(h)+3},done:()=>tutF.up},
-  {t:'Modo contínuo',x:'No modo Contínuo, cada arraste cria uma rota que fica mandando tropas sozinha. Toque em "Contínuo" e depois arraste do seu planeta até o planeta destacado.',do:1,hi:'[data-m="1"]',src:homeP,tgt:()=>nearN(1),done:()=>routes.size>0},
-  {t:'Dividir uma rota',x:'Arraste do mesmo planeta até um segundo alvo. As tropas passam a ser divididas igualmente entre os dois.',do:1,src:homeP,tgt:()=>{const r=routes.get(homeP());return nearN(3).filter(p=>!r||!r.ds.includes(p)).slice(0,1)},done:()=>[...routes.values()].some(r=>r.ds.length>=2)},
-  {t:'Controlar as rotas',x:'Arrastar de novo até o mesmo alvo tira ele da rota. Tocar no planeta de origem cancela as rotas dele, e "Parar rotas" cancela todas. Volte para "Uma vez" quando quiser envios avulsos.',hi:'#bClear'},
-  {t:'Objetivo',x:'Para vencer, controle 7 planetas ao mesmo tempo. O inimigo começa a agir agora.',ai:1,do:1,done:()=>false}],
- [{t:'Painel de comando',x:'No topo ficam o objetivo da missão, o tempo e suas moedas. O tempo se adapta à velocidade de jogo escolhida.',hi:'.mission'},
-  {t:'Domínio',x:'Esta barra mostra quanto da galáxia cada império controla, somando as tropas. O número à direita é a sua parte.',hi:'.dom'},
-  {t:'Inimigos que pensam',x:'Cada inimigo tem uma postura: agressivo, expansionista, defensivo, oportunista ou equilibrado. Eles leem a partida e podem mudar de estratégia; um aviso aparece no topo quando isso acontece.',hi:'#ais'},
-  {t:'Nebulosa',x:'Frotas que atravessam a nebulosa voam com menos da metade da velocidade. Ao arrastar por ela, aparece o aviso "passa pela nebulosa". Planeje o tempo dos ataques.',zone:'neb'},
-  {t:'Ganhe território',x:'Antes de atacar, conquiste pelo menos 2 planetas neutros.',do:1,tgt:()=>nearN(2),start:s=>{s.c0=tutF.caps||0},done:s=>myN()>=3||(tutF.caps||0)-s.c0>=2,prog:s=>`Planetas seus: ${myN()} de 3`},
-  {t:'Habilidades',x:'Escudo protege um planeta seu, Choque tira tropas de um alvo e Congelar trava um planeta inimigo. Elas custam moedas e têm recarga. Neste treinamento, o primeiro uso de cada uma é grátis.',hi:'#abil'},
-  {t:'Use o Choque',x:'Toque em "Choque" e depois no planeta vermelho.',do:1,hi:'#ab-shock',tgt:enemyP,done:()=>tutF.shock},
-  {t:'Ataque combinado',x:'Arraste passando por pelo menos 2 planetas seus antes de soltar num alvo: todos atacam juntos.',do:1,done:()=>tutF.multi},
-  {t:'Combate no caminho',x:'Quando frotas inimigas se cruzam no espaço, elas param e trocam tiros até uma ser destruída. A maior vence e segue com o que sobrou. Use isso para interceptar ataques antes que cheguem aos seus planetas.'},
-  {t:'Câmera',x:'Faça pinça com dois dedos para aproximar ou afastar e arraste um dedo no espaço vazio para mover o mapa. Toque duas vezes no vazio, ou no botão ⤢, para alternar entre ver tudo e aproximar. As missões avançadas têm mapas maiores, com mais planetas.'},
-  {t:'Pausa e velocidade',x:'O botão de pausa abre o menu com a velocidade do jogo (Lenta, Média ou Rápida) e a opção de reiniciar. Som, música e vibração ficam em Ajustes, no menu principal.',hi:'#bPause'},
-  {t:'Pronto, comandante!',x:'Você já sabe o essencial. Elimine o inimigo para concluir o treinamento. Depois disso, a campanha é toda sua.',ai:1}]];
+  {t:'Rotas contínuas',x:'Ative "Contínuo" e arraste do seu planeta até o alvo para enviar tropas automaticamente.',do:1,hi:'[data-m="1"]',src:homeP,tgt:()=>nearN(1),done:()=>routes.size>0},
+  {t:'Objetivo',x:'Controle 7 planetas ao mesmo tempo para vencer. O inimigo começa agora!',ai:1,do:1,done:()=>false}],
+ [{t:'Energia Tática e Habilidades',x:'A barra de Energia carrega na partida (sem gastar moedas da loja!). Toque em "Choque" e depois no planeta vermelho.',do:1,hi:'#ab-shock',tgt:enemyP,done:()=>tutF.shock},
+  {t:'Ataque combinado',x:'Arraste passando por 2 ou mais planetas seus antes de soltar num alvo: todos atacam juntos.',do:1,done:()=>tutF.multi},
+  {t:'Combate e câmera',x:'Frotas inimigas que se cruzam lutam no espaço. Em mapas grandes, faça pinça para zoom e arraste no vazio. Elimine o inimigo!',ai:1}]
+];
 function tutStart(i){tut={i,steps:TUT[i],k:-1};tutF={};cur.aiOff=true;hint=false;tutNext()}
 function tutNext(){tut.k++;const s=tut.steps[tut.k];if(!s)return tutEnd(true);
   if(s.start)s.start(s);if(s.ai)cur.aiOff=false;paused=!s.do;sfx('tut');tutRender()}
@@ -1887,7 +1894,7 @@ document.querySelectorAll('[id^=ab-]').forEach(b=>b.onclick=()=>{if(!running||pa
 function useAbil(k,p){const A=ABIL[k];
   const ok=p&&(A.tgt==='own'?p.o===1:A.tgt==='foe'?p.o!==1:(p.o>=2&&p.o<=4));
   if(!ok){say(A.tgt==='own'?'Escolha um planeta seu':A.tgt==='foe'?'Escolha um planeta que não seja seu':'Escolha um planeta de um império inimigo');return}
-  const free=cur.tutFree&&!cur.freeUsed[k];if(free)cur.freeUsed[k]=1;else energy=Math.max(0,energy-A.c);store();abilCd[k]=A.cd;if(k==='shock')tutF.shock=1;sfx(k);buzz(k==='shock'?'shock':'send');targeting=null;save.stats.abil[k]=(save.stats.abil[k]||0)+1;
+  const free=cur.tutFree&&!cur.freeUsed[k];if(free)cur.freeUsed[k]=1;else energy=Math.max(0,energy-A.c);store();abilCd[k]=A.cd;if(k==='shock')tutF.shock=1;sfx(k);buzz(k==='shock'?'shock':'send');targeting=null;save.stats.abil[k]=(save.stats.abil[k]||0)+1;if(typeof trackMission==='function')trackMission('abil',1);
   const x=px(p),y=py(p),r=rad(p);
   if(k==='shield'){p.shieldT=12;burst(x,y,'#7fe3ff',34);fx.push({k:'ring',x,y,r,c:'#7fe3ff',t:0,life:.9});fx.push({k:'txt',x,y:y-r-18,c:'#7fe3ff',t:0,life:1.4,txt:'Escudo!'})}
   if(k==='shock'){const l=Math.max(8,Math.round(p.t*.35));p.t=Math.max(0,p.t-l);p.flash=1;
@@ -2000,10 +2007,131 @@ function dailyScreen(){const k=dayKey(),L=dailyCfg(k),pb=save.daily.best[k];
   let h=`<div><b>${L.e} inimigos · ${dLabel(L.dv)} · eliminar todos</b></div>`;
   for(const m of L.mods)h+=`<div><span class="dot" style="background:#ffc940"></span>${MODS[m]}</div>`;
   if(L.belts.length)h+=`<div><span class="dot" style="background:#8b7d6d"></span>Cinturões de asteroides no mapa.</div>`;
-  h+=`<div><span class="dot" style="background:#3ec6ff"></span>${pb!=null?`Seu melhor tempo hoje: ${fmt(pb)}. Jogue de novo para tentar bater.`:'Primeira vitória de hoje: +120 moedas e bônus de sequência.'}</div>`;
-  h+=`<div><span class="dot" style="background:#9be15d"></span>Sequência atual: ${save.daily.streak} dia(s)${save.daily.last&&save.daily.last!==k&&save.daily.last!==dayKey(new Date(Date.now()-864e5))?' (vença hoje para recomeçar)':''}.</div>`;
+  h+=`<div><span class="dot" style="background:#3ec6ff"></span>${pb!=null?`Seu melhor tempo hoje: ${fmt(pb)}. Jogue de novo para tentar bater.`:'Primeira vitória de hoje: +60 moedas, +8 cristais e bônus de sequência.'}</div>`;
+  h+=`<div><span class="dot" style="background:#9be15d"></span>Sequência atual: ${save.daily.streak} dia(s) · Protetores de sequência: ${save.shields||0}.</div>`;
   $('dInfo').innerHTML=h;show('vDaily')}
 function startDaily(){curIdx=-2;start(dailyCfg(dayKey()))}
+
+/* ===== retenção: missões diárias, login 7 dias, protetor e AdBridge ===== */
+const DAILY_POOL=[
+  {k:'caps',n:'Conquistar 12 planetas',goal:12,r:55},
+  {k:'clash',n:'Destruir 30 naves em combate',goal:30,r:60},
+  {k:'abil',n:'Usar 3 habilidades táticas',goal:3,r:50},
+  {k:'ups',n:'Evoluir 4 planetas',goal:4,r:55},
+  {k:'wins',n:'Vencer 1 partida',goal:1,r:65}
+];
+function offsetDay(iso,deltaDays){
+  const[y,m,d]=iso.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+deltaDays));
+  return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');
+}
+function dailyMissionsFor(key){
+  let a=hashStr('dm:'+key);
+  const rn=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pool=[...DAILY_POOL],out=[];
+  while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(rn()*pool.length),1)[0]);
+  return out;
+}
+function ensureDailyMissions(key=dayKey()){
+  if(!save.missions||save.missions.day!==key)save.missions={day:key,prog:{},claimed:[],chest:0};
+  if(!save.missions.prog)save.missions.prog={};
+  if(!Array.isArray(save.missions.claimed))save.missions.claimed=[];
+  return save.missions;
+}
+function trackMission(k,n=1,key=dayKey()){
+  const dm=ensureDailyMissions(key);
+  dm.prog[k]=(dm.prog[k]||0)+n;
+  store();
+}
+function claimDailyMission(idx,key=dayKey()){
+  const ms=dailyMissionsFor(key),m=ms[idx];if(!m)return false;
+  const dm=ensureDailyMissions(key);
+  if(dm.claimed.includes(idx))return false;
+  if((dm.prog[m.k]||0)<m.goal)return false;
+  dm.claimed.push(idx);save.coins+=m.r;store();sfx('coin');hud();achCheck();return true;
+}
+function claimDailyChest(key=dayKey()){
+  const dm=ensureDailyMissions(key);
+  if(dm.chest||dm.claimed.length<3)return false;
+  dm.chest=1;save.coins+=120;save.gems=(save.gems||0)+10;store();sfx('win');buzz('capture');hud();achCheck();return true;
+}
+function readyMissionCount(key=dayKey()){
+  const ms=dailyMissionsFor(key),dm=ensureDailyMissions(key);
+  let c=0;ms.forEach((m,i)=>{if(!dm.claimed.includes(i)&&(dm.prog[m.k]||0)>=m.goal)c++});
+  if(!dm.chest&&dm.claimed.length>=3)c++;
+  return c;
+}
+const LOGIN_REWARDS=[
+  {c:60,g:0},{c:90,g:5},{c:120,g:5},{c:150,g:8},{c:180,g:10},{c:220,g:15},{c:250,g:30,sh:1}
+];
+function loginStatus(key=dayKey()){
+  const lg=save.login||{day:0,last:''};
+  const claimedToday=lg.last===key;
+  const nextDay=claimedToday?lg.day:(lg.day>=7?1:lg.day+1);
+  return{day:lg.day||0,nextDay,claimedToday,rewards:LOGIN_REWARDS};
+}
+function claimLoginDay(key=dayKey()){
+  if(!save.login)save.login={day:0,last:''};
+  if(save.login.last===key)return false;
+  const nd=save.login.day>=7?1:save.login.day+1;
+  const rw=LOGIN_REWARDS[nd-1];
+  save.login.day=nd;save.login.last=key;
+  save.coins+=rw.c;save.gems=(save.gems||0)+rw.g;if(rw.sh)save.shields=(save.shields||0)+rw.sh;
+  store();sfx('win');buzz('capture');hud();achCheck();return true;
+}
+function applyDailyStreak(todayKey){
+  const prev1=offsetDay(todayKey,-1),prev2=offsetDay(todayKey,-2);
+  let shielded=false;
+  if(save.daily.last===prev1){save.daily.streak=(save.daily.streak||0)+1}
+  else if(save.daily.last===prev2&&(save.shields||0)>0){save.shields--;save.daily.streak=(save.daily.streak||0)+1;shielded=true}
+  else{save.daily.streak=1}
+  save.daily.last=todayKey;
+  return{streak:save.daily.streak,shielded};
+}
+const AdBridge={
+  available:()=>!!(typeof window!=='undefined'&&((window.OrbitaAds&&typeof window.OrbitaAds.showRewarded==='function')||(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob))),
+  showRewarded(placement,onReward,onFail){
+    try{
+      if(typeof window!=='undefined'&&window.OrbitaAds&&typeof window.OrbitaAds.showRewarded==='function'){
+        window.OrbitaAds.showRewarded(placement,onReward,onFail);return true}
+      if(typeof window!=='undefined'&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob){
+        window.Capacitor.Plugins.AdMob.showRewardVideoAd().then(()=>onReward&&onReward()).catch(()=>onFail&&onFail());return true}
+    }catch(e){}
+    if(onFail)onFail();return false;
+  }
+};
+/* ===== fim retenção ===== */
+function missionsScreen(){
+  const key=dayKey(),ms=dailyMissionsFor(key),dm=ensureDailyMissions(key);
+  $('mDate').textContent='Hoje, '+key.split('-').reverse().join('/');
+  $('mList').innerHTML=ms.map((m,i)=>{
+    const curV=Math.floor(dm.prog[m.k]||0),done=curV>=m.goal,cl=dm.claimed.includes(i);
+    return `<div class="up item1 ${cl?'done':''}"><div><h4>${m.n}</h4><div class="prog"><i style="width:${Math.min(100,curV/m.goal*100)}%"></i></div><p>${Math.min(curV,m.goal)} / ${m.goal}</p></div>
+      <button data-mi="${i}" class="${done&&!cl?'go':''}" ${cl||!done?'disabled':''}>${cl?'Resgatada':COIN+m.r}</button></div>`;
+  }).join('');
+  const chBtn=$('mChest');chBtn.disabled=!!dm.chest||dm.claimed.length<3;
+  chBtn.textContent=dm.chest?'Baú Orbital já aberto hoje':dm.claimed.length<3?`Complete as 3 missões (${dm.claimed.length}/3)`:'Abrir Baú Orbital (+120 moedas · +10💎)';
+  show('vMissions');
+}
+$('mList').onclick=e=>{const b=e.target.closest('button[data-mi]');if(b&&!b.disabled&&claimDailyMission(+b.dataset.mi))missionsScreen()};
+$('mChest').onclick=()=>{if(claimDailyChest())missionsScreen()};
+function loginScreen(){
+  const st=loginStatus(dayKey());
+  $('lList').innerHTML=st.rewards.map((rw,i)=>{
+    const d=i+1,past=d<=st.day&&!(st.day===7&&!st.claimedToday),curr=!st.claimedToday&&d===st.nextDay;
+    return `<div class="up item1 ${past?'done':''}" style="${curr?'--edge:#ffc940':''}"><div><h4>Dia ${d}${d===7?' · Prêmio Especial':''}</h4>
+      <p>+${rw.c} moedas${rw.g?` · +${rw.g} cristais`:''}${rw.sh?' · +1 Protetor de Sequência':''}</p></div>
+      <span class="bal" style="font-size:13px">${past?'OK':curr?'HOJE':'—'}</span></div>`;
+  }).join('');
+  const btn=$('lClaim');btn.disabled=st.claimedToday;btn.textContent=st.claimedToday?'Recompensa de hoje resgatada':`Resgatar Dia ${st.nextDay}`;
+  show('vLogin');
+}
+$('lClaim').onclick=()=>{if(claimLoginDay())loginScreen()};
+function resetProgress(){
+  if(!confirm('Tem certeza que deseja zerar moedas, pesquisas, fases e conquistas para começar do zero?'))return;
+  if(!confirm('Última confirmação: o progresso salvo neste aparelho será apagado. Continuar?'))return;
+  restoring=true;try{localStorage.removeItem('orbita2')}catch(e){}location.reload();
+}
 
 /* ===== sobrevivência ===== */
 function survScreen(){$('sInfo').innerHTML=`<div><b>Recorde: ${save.surv.wave?`onda ${save.surv.wave} em ${fmt(save.surv.time)}`:'nenhum ainda'}</b></div>

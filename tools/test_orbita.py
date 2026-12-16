@@ -253,7 +253,7 @@ def test_pwa(html: str, js: str) -> None:
     # Verify mission 1 tutorial has <= 4 steps
     m_tut = re.search(r'const TUT=\[([\s\S]*?)\n\];', js)
     assert m_tut, 'Missing TUT block'
-    out = run_jsc(f"const TUT=[{m_tut.group(1)}]; if (TUT[0].length > 4) throw new Error('TUT[0] too long: '+TUT[0].length); print('TUT_OK len=' + TUT[0].length);")
+    out = run_jsc(f"const homeP=()=>{{}},enemyP=()=>{{}}; const TUT=[{m_tut.group(1)}]; if (TUT[0].length > 4) throw new Error('TUT[0] too long: '+TUT[0].length); print('TUT_OK len=' + TUT[0].length);")
     assert 'TUT_OK' in out
 
 

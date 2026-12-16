@@ -127,7 +127,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .tile .t-ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(62,198,255,.12);border:1px solid rgba(62,198,255,.28);color:var(--tc,#3ec6ff)}
 .tile .t-txt{display:grid;line-height:1.15;min-width:0}
 .tile .t-txt b{font-size:14.5px;color:#edf5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .t-txt small{font-size:11px;color:var(--dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .t-txt small{font-size:11px;color:var(--dim);font-weight:500;line-height:1.15}
 .tile .badge{position:absolute;top:6px;right:8px;font-size:10.5px;padding:1px 6px}
 .tile[data-ac="gold"]{--tc:#ffc940}.tile[data-ac="gold"] .t-ico{background:rgba(255,201,64,.13);border-color:rgba(255,201,64,.35)}
 .tile[data-ac="gem"]{--tc:#c7a4ff}.tile[data-ac="gem"] .t-ico{background:rgba(176,124,255,.14);border-color:rgba(176,124,255,.35)}
@@ -207,7 +207,46 @@ canvas.prev{width:72px;height:48px;display:block}
 .set button{min-width:104px}
 .set-opt{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .set-opt button{min-width:64px;min-height:36px;padding:0 10px;font-size:13.5px}
-@media(prefers-reduced-motion:reduce){.tutptr,.tut-hi{animation:none}}
+/* animação do Baú Estelar / Galáctico */
+.chest-stage{position:relative;width:240px;height:210px;margin:4px auto 8px;display:grid;place-items:center}
+.chest-neb{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(155,109,255,.32),rgba(62,198,255,.16) 44%,transparent 70%);animation:spinGal 16s linear infinite;pointer-events:none;transition:transform .5s,opacity .5s}
+.chest-neb::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(199,164,255,.35);transform:rotateX(62deg)}
+.chest-neb::after{content:"";position:absolute;inset:28px;border-radius:50%;border:1px solid rgba(62,198,255,.28);transform:rotateX(62deg) rotateZ(40deg)}
+@keyframes spinGal{to{transform:rotate(360deg)}}
+.chest-svg{position:relative;z-index:2;width:230px;height:200px;overflow:visible;filter:drop-shadow(0 12px 24px rgba(10,6,34,.85))}
+.chest-whole{transform-origin:120px 142px}
+.chest-stage.shaking .chest-whole{animation:chestShake .65s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes chestShake{
+  10%{transform:translate(-2px,1px) rotate(-2deg) scale(1.01)}
+  25%{transform:translate(3px,-1px) rotate(2.5deg) scale(1.03)}
+  40%{transform:translate(-4px,1px) rotate(-3.5deg) scale(1.05)}
+  58%{transform:translate(5px,-2px) rotate(4deg) scale(1.07)}
+  76%{transform:translate(-5px,-1px) rotate(-4.5deg) scale(1.09)}
+  92%{transform:translate(3px,2px) rotate(2deg) scale(1.11,0.92)}
+  100%{transform:translate(0,0) rotate(0) scale(1)}
+}
+.chest-lid{transform-origin:120px 112px;transition:transform .62s cubic-bezier(.2,1.25,.35,1)}
+.chest-stage.open .chest-lid{transform:translateY(-28px) rotate(-34deg) scale(.96,.82)}
+.chest-seam{opacity:.35;transition:opacity .35s}
+.chest-stage.shaking .chest-seam{opacity:1;filter:drop-shadow(0 0 8px #7fe3ff)}
+.chest-stage.open .chest-seam{opacity:0}
+.chest-core{opacity:0;transition:opacity .45s ease-out}
+.chest-stage.open .chest-core{opacity:1}
+.chest-beam{opacity:0;transform-origin:120px 118px;transform:scale(.2,.1);transition:opacity .5s ease-out,transform .65s cubic-bezier(.15,.9,.25,1)}
+.chest-stage.open .chest-beam{opacity:1;transform:scale(1,1)}
+.chest-stage.open .chest-neb{background:radial-gradient(circle,rgba(255,216,102,.42),rgba(155,109,255,.38) 38%,rgba(62,198,255,.22) 60%,transparent 76%);transform:scale(1.18)}
+.chest-sparks{position:absolute;inset:0;pointer-events:none;z-index:3}
+.chest-sparks i{position:absolute;left:50%;top:54%;width:var(--sz,6px);height:var(--sz,6px);border-radius:50%;background:var(--sc,#fff);box-shadow:0 0 10px var(--sc,#fff);opacity:0;animation:sparkFly var(--dur,.95s) cubic-bezier(.1,.8,.2,1) var(--dl,0s) forwards}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}
+  65%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15)}
+}
+.chest-loot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;opacity:0;transform:translateY(12px) scale(.92);transition:opacity .45s ease-out,transform .45s cubic-bezier(.2,1.2,.3,1)}
+.chest-loot.in{opacity:1;transform:none}
+.loot-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;background:rgba(10,18,44,.92);border:1px solid rgba(255,201,64,.52);font-size:17px;font-weight:700;color:var(--gold);box-shadow:0 0 18px rgba(255,201,64,.2)}
+.loot-pill.gem{border-color:rgba(199,164,255,.55);color:#d8bfff;box-shadow:0 0 18px rgba(155,109,255,.28)}
+@media(prefers-reduced-motion:reduce){.tutptr,.tut-hi,.chest-neb,.chest-stage.shaking .chest-whole,.chest-sparks i{animation:none}}
 </style>
 </head>
 <body>
@@ -226,6 +265,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <symbol id="i-col" viewBox="0 0 24 24"><path d="M12 3l3.2 8.5L21 15l-5.5 1.2L12 21l-3.5-4.8L3 15l5.8-3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-rec" viewBox="0 0 24 24"><path d="M5 19V11M10 19V5M15 19V9M20 19V13M3 19h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chest" viewBox="0 0 24 24"><path d="M4 10l2-5h12l2 5v9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 10h16M12 10v4" fill="none" stroke="currentColor" stroke-width="1.8"/><polygon points="12,8 14,10.5 12,13 10,10.5" fill="currentColor"/></symbol>
 </defs></svg>
 <div class="app">
   <header>
@@ -307,7 +347,7 @@ canvas.prev{width:72px;height:48px;display:block}
     </button>
     <button class="tile" id="hRes">
       <span class="t-ico"><svg width="19" height="19"><use href="#i-res"/></svg></span>
-      <span class="t-txt"><b>Pesquisa</b><small>Melhorias Nv.10</small></span>
+      <span class="t-txt"><b>Pesquisa</b><small>Melhore seus combatentes</small></span>
     </button>
     <button class="tile" id="hCol" data-ac="mint">
       <span class="t-ico"><svg width="19" height="19"><use href="#i-col"/></svg></span>
@@ -412,7 +452,57 @@ canvas.prev{width:72px;height:48px;display:block}
   </div>
   <p id="mSub">Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).</p>
   <div class="stack" id="mList"></div>
-  <div class="stack" style="margin-top:12px"><button class="big go" id="mChest" disabled>Abrir Baú Orbital</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack" style="margin-top:12px"><button class="big go" id="mChest" disabled><svg width="18" height="18"><use href="#i-chest"/></svg><span id="mChestTxt">Abrir Baú Orbital</span></button><button class="big" data-back>Voltar</button></div>
+</div></div>
+
+<div class="ov" id="vChest" hidden><div class="card">
+  <div class="kick">Recompensa Galáctica</div>
+  <h2 id="chestTitle">Baú Orbital</h2>
+  <div class="chest-stage" id="chestStage">
+    <div class="chest-neb"></div>
+    <div class="chest-sparks" id="chestSparks"></div>
+    <svg class="chest-svg" viewBox="0 0 240 210" aria-hidden="true">
+      <defs>
+        <linearGradient id="cbHull" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19245c"/><stop offset=".5" stop-color="#12143a"/><stop offset="1" stop-color="#2a1454"/></linearGradient>
+        <linearGradient id="cbLid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e3f8f"/><stop offset=".45" stop-color="#1f1c5e"/><stop offset="1" stop-color="#4e1f7a"/></linearGradient>
+        <linearGradient id="cbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc940"/><stop offset="1" stop-color="#b87614"/></linearGradient>
+        <linearGradient id="cbBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".28" stop-color="#7fe3ff" stop-opacity=".75"/><stop offset=".65" stop-color="#b07cff" stop-opacity=".42"/><stop offset="1" stop-color="#ffc940" stop-opacity="0"/></linearGradient>
+        <radialGradient id="cbCore" cx=".5" cy=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#8ce8ff"/><stop offset=".75" stop-color="#a86bff"/><stop offset="1" stop-color="#2a1454" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="120" cy="182" rx="74" ry="12" fill="rgba(5,8,24,.75)"/>
+      <g class="chest-whole">
+        <g class="chest-beam">
+          <polygon points="62,118 178,118 220,6 20,6" fill="url(#cbBeam)"/>
+          <polygon points="88,118 152,118 176,10 64,10" fill="url(#cbBeam)" opacity=".75"/>
+        </g>
+        <g class="chest-base">
+          <polygon points="48,114 192,114 184,174 56,174" fill="url(#cbHull)" stroke="url(#cbGold)" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="55,118 185,118 179,168 61,168" fill="none" stroke="rgba(127,227,255,.32)" stroke-width="1.2"/>
+          <g fill="#d9eeff" opacity=".75"><circle cx="72" cy="140" r="1.4"/><circle cx="88" cy="154" r="1.8"/><circle cx="154" cy="136" r="1.5"/><circle cx="168" cy="156" r="1.3"/><circle cx="142" cy="160" r="1.2"/></g>
+          <path d="M72 140L88 154M154 136L168 156L142 160" stroke="rgba(127,227,255,.4)" stroke-width="1"/>
+          <path d="M68,114 L64,174 M172,114 L176,174" stroke="url(#cbGold)" stroke-width="4.5"/>
+          <ellipse class="chest-core" cx="120" cy="116" rx="64" ry="16" fill="url(#cbCore)"/>
+          <line class="chest-seam" x1="50" y1="114" x2="190" y2="114" stroke="#8ce8ff" stroke-width="3.2"/>
+          <polygon points="120,116 135,134 120,152 105,134" fill="#23124d" stroke="url(#cbGold)" stroke-width="2.2"/>
+          <polygon points="120,122 129,134 120,146 111,134" fill="#9b6dff"/>
+          <polygon points="120,122 129,134 120,134" fill="#e2ccff"/>
+        </g>
+        <g class="chest-lid">
+          <path d="M44,114 L54,76 Q120,56 186,76 L196,114 Z" fill="url(#cbLid)" stroke="url(#cbGold)" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M68,112 L74,73 M172,112 L166,73" stroke="url(#cbGold)" stroke-width="4.5"/>
+          <path d="M58,92 Q120,78 182,92" fill="none" stroke="rgba(127,227,255,.55)" stroke-width="1.6"/>
+          <g fill="#fff6d0"><circle cx="96" cy="86" r="1.6"/><circle cx="144" cy="86" r="1.6"/><circle cx="120" cy="70" r="2.2"/></g>
+          <polygon points="120,76 125,88 138,89 128,96 131,108 120,101 109,108 112,96 102,89 115,88" fill="url(#cbGold)"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="chest-loot" id="chestLoot">
+    <span class="loot-pill"><svg class="coin"><use href="#coin"/></svg>+120</span>
+    <span class="loot-pill gem"><svg class="coin"><use href="#gem"/></svg>+10 Cristais</span>
+  </div>
+  <p id="chestMsg" style="margin:0 0 12px">Energia estelar liberada!</p>
+  <button class="big go" id="chestClose" disabled>Abrindo…</button>
 </div></div>
 
 <div class="ov" id="vLogin" hidden><div class="card">
@@ -1906,7 +1996,7 @@ C.addEventListener('wheel',e=>{if(!running)return;e.preventDefault();const q=spo
 $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 
 /* telas */
-const VIEWS=['vHome','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vLogin'];
+const VIEWS=['vHome','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vChest','vLogin'];
 function show(id){for(const v of VIEWS)$(v).hidden=v!==id}
 function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
   $('hTitle').textContent='Comandante · '+titleText();
@@ -2071,6 +2161,7 @@ const SFX={
   enemyCap:()=>tone({f:200,f2:140,t:.2,v:.03,w:'sawtooth',lp:600}),
   hit:()=>{tone({f:140,f2:60,t:.14,v:.08});noise({f:400,t:.08,v:.035,ft:'lowpass'})},
   shock:()=>{noise({f:6000,f2:300,t:.45,v:.16,q:.6});tone({f:900,f2:60,t:.4,v:.07,w:'sawtooth',lp:3000})},
+  chest:()=>{[440,554,659,880,1108,1318].forEach((f,i)=>tone({f,t:.42,v:.065,w:'triangle',d:i*.055,rev:1}));noise({f:3200,f2:900,t:.45,v:.05,q:1.2,d:.05})},
   shield:()=>[880,1320,1760].forEach((f,i)=>tone({f,t:.6,v:.045,d:i*.05,rev:1})),
   freeze:()=>[2093,2637,3136,2637].forEach((f,i)=>tone({f,t:.25,v:.035,w:'triangle',d:i*.05,rev:1})),
   storm:()=>{noise({f:180,t:2.2,v:.2,ft:'lowpass',a:.4});tone({f:55,f2:40,t:2,v:.07,a:.3})},
@@ -2445,14 +2536,38 @@ function missionsScreen(tab){
       return `<div class="up item1 ${cl?'done':''}"><div><h4>${m.n}</h4><div class="prog"><i style="width:${Math.min(100,curV/m.goal*100)}%"></i></div><p>${Math.min(curV,m.goal)} / ${m.goal}</p></div>
         <button data-mi="${i}" class="${done&&!cl?'go':''}" ${cl||!done?'disabled':''}>${cl?'Resgatada':COIN+m.r}</button></div>`;
     }).join('');
-    const chBtn=$('mChest');chBtn.hidden=false;chBtn.disabled=!!dm.chest||dm.claimed.length<3;
-    chBtn.textContent=dm.chest?'Baú Orbital já aberto hoje':dm.claimed.length<3?`Complete as 3 missões (${dm.claimed.length}/3)`:'Abrir Baú Orbital (+120 moedas · +10💎)';
+    const chBtn=$('mChest'),chTxt=$('mChestTxt');chBtn.hidden=false;chBtn.disabled=!!dm.chest||dm.claimed.length<3;
+    const lbl=dm.chest?'Baú Orbital já aberto hoje':dm.claimed.length<3?`Complete as 3 missões (${dm.claimed.length}/3)`:'Abrir Baú Orbital (+120 moedas · +10💎)';
+    if(chTxt)chTxt.textContent=lbl;else chBtn.textContent=lbl;
   }
   show('vMissions');
 }
+let chestT1=0,chestT2=0;
+function openChestAnim(coins=120,gems=10){
+  clearTimeout(chestT1);clearTimeout(chestT2);
+  const st=$('chestStage'),sp=$('chestSparks'),lt=$('chestLoot'),bt=$('chestClose'),ms=$('chestMsg');
+  st.classList.remove('shaking','open');lt.classList.remove('in');sp.innerHTML='';
+  lt.innerHTML=`<span class="loot-pill"><svg class="coin"><use href="#coin"/></svg>+${money(coins)}</span><span class="loot-pill gem"><svg class="coin"><use href="#gem"/></svg>+${money(gems)} Cristais</span>`;
+  ms.textContent='Destravando o selo estelar…';bt.disabled=true;bt.textContent='Abrindo…';
+  show('vChest');void st.offsetWidth;st.classList.add('shaking');sfx('upgrade');buzz('tap');
+  chestT1=setTimeout(()=>{
+    st.classList.remove('shaking');st.classList.add('open');sfx('chest');buzz('win');
+    const cols=['#fff6d0','#7fe3ff','#c7a4ff','#ffc940','#ffffff'];
+    let h='';
+    for(let i=0;i<28;i++){
+      const ang=(-Math.PI*.92)+Math.random()*Math.PI*.84,dist=58+Math.random()*95;
+      const dx=Math.round(Math.cos(ang)*dist)+'px',dy=Math.round(Math.sin(ang)*dist-18)+'px';
+      const sz=(3+Math.random()*5.5).toFixed(1)+'px',dur=(.75+Math.random()*.55).toFixed(2)+'s',dl=(Math.random()*.18).toFixed(2)+'s';
+      h+=`<i style="--dx:${dx};--dy:${dy};--sz:${sz};--dur:${dur};--dl:${dl};--sc:${cols[i%cols.length]}"></i>`;
+    }
+    sp.innerHTML=h;ms.textContent='Tesouro galáctico desbloqueado!';
+  },660);
+  chestT2=setTimeout(()=>{lt.classList.add('in');bt.disabled=false;bt.textContent='Coletar!'},960);
+}
+$('chestClose').onclick=()=>{clearTimeout(chestT1);clearTimeout(chestT2);missionsScreen('daily')};
 $('mTabs').onclick=e=>{const b=e.target.closest('button[data-mt]');if(b)missionsScreen(b.dataset.mt)};
 $('mList').onclick=e=>{const b=e.target.closest('button[data-mi]');if(b&&!b.disabled&&claimDailyMission(+b.dataset.mi))missionsScreen('daily')};
-$('mChest').onclick=()=>{if(claimDailyChest())missionsScreen('daily')};
+$('mChest').onclick=()=>{if(claimDailyChest())openChestAnim(120,10)};
 function loginScreen(){
   const st=loginStatus(dayKey());
   $('lList').innerHTML=st.rewards.map((rw,i)=>{

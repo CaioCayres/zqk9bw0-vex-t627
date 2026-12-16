@@ -278,7 +278,11 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v13'" in sw or 'V="orbita-v13"' in sw, "sw.js must be orbita-v13"
+    assert "V='orbita-v14'" in sw or 'V="orbita-v14"' in sw, "sw.js must be orbita-v14"
+    assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
+    assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
+        'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
+    )
     # Verify redesigned menu structure: Jogar -> Modos de Jogo, Conquistas w/ trophy inside Missões, Configurações consolidated
     m_home = re.search(r'<div class="ov" id="vHome">([\s\S]*?)</div></div>\s*<div class="ov" id="vPlay"', html)
     assert m_home, 'vHome must be followed by vPlay (Modos de Jogo)'

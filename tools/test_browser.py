@@ -1,0 +1,116 @@
+"""Run with Python, Playwright and either system Chromium or Playwright Chromium."""
+from pathlib import Path
+import shutil
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+URL = "https://orbita.test/"
+SOURCE = (ROOT / 'index.html').read_text(encoding="utf-8")
+# The in-memory fixture has access to the game scope. No debug commands in production.
+TEST = r"""
+window.regress = () => {
+  const ok=(v,m)=>{if(!v)throw Error(m)};
+  const tick=n=>{for(let i=0;i<n*20&&running&&!paused;i++)update(.05)};
+  const board=()=>JSON.stringify(planets.map(p=>[p.x,p.y,p.k,p.o,p.t]));
+  let maps=0;
+  const paint=renderBelts;renderBelts=()=>{};
+  for(const plus of [false,true]){
+    advanced=plus;
+    for(let i=0;i<LV.length;i++){
+      const level=campaignLevel(i);
+      for(const wide of [false,true])for(const homeSeed of [1,5,7,8]){
+        const l={...level,wide,homeSeed};
+        cur=l;gen(l);maps++;
+        ok(connected(),'disconnected '+i);
+        ok(l.obj!=='hold'||(l.goal<planets.length&&l.txt.includes(String(l.goal))),'goal '+i);
+        ok(l.obj!=='core'||planets.some(p=>p.k==='core'),'core '+i);
+        if(i<3&&!plus)ok(nearN(1).length,'missing tutorial target '+i);
+      }
+    }
+  }
+  renderBelts=paint;advanced=false;
+  for(const [i,goal] of [[34,11],[46,15],[70,27],[72,19],[76,23],[78,23],[82,23],[91,22],[94,17]]){
+    brief(i-1);
+    ok($('bInfo').textContent.includes(goal+' planetas'),'brief '+i);
+    $('bStart').click();
+    ok(cur.goal===goal&&objText().includes('/'+goal),'actual '+i);
+  }
+  brief(0);$('bStart').click();
+  const a=homeP(),b=nearN(3).find(p=>inReach(p,a));
+  b.o=2;b.t=20;send(a,b,20);send(b,a,5);tick(28);
+  ok(!fleets.length,'duel survivor stuck');
+  home();brief(15);$('bStart').click();cur.aiOff=true;
+  const src=homeP(),dst=planets.find(p=>p.orb);
+  dst.x=src.x;dst.y=src.y+.1;dst.orb=null;mode=1;act(src,dst);
+  dst.x=1-src.x;dst.y=1-src.y;tick(4);
+  ok(!fleets.length&&routes.get(src)?.waiting,'route launched out of range');
+  dst.x=src.x;dst.y=src.y+.1;tick(3);ok(fleets.length||dst.o===1,'route failed to resume');
+  for(let i=0;i<20;i++){
+    brief(104);$('bStart').click();tick(20);ok(world.emp.phase===1,'premature royal guard');
+  }
+  for(let i=0;i<10;i++){
+    brief(3);$('bStart').click();tick(125);
+    ok(!running&&$('eTitle').textContent==='Derrota','idle victory');
+  }
+  home();save.up.prod=9;save.ts=.7;
+  startLeague(false);const initial=board();
+  ok(TS()===.5625&&up.prod===0,'unfair bonus');
+  retry();ok(initial===board(),'different arena');
+  tick(2);end(true);const record=weekTable().best;
+  ok(record>0&&up.prod===9,'lost upgrade or time');
+  leagueScreen();$('scoreCode').value='ORB-L1|'+monday()+'|12000|Vega';$('addTime').click();
+  ok(weekTable().peers.length===1,'score import');
+  $('scoreCode').value='ORB-L1|'+monday()+'|0|Oops';$('addTime').click();
+  ok(weekTable().peers.length===1,'invalid time accepted');
+  ok(isWeekend(new Date(2026,0,3))&&!isWeekend(new Date(2026,0,5)),'weekend');
+  start(leagueCfg(monday(),true));tick(1);end(true);ok(weekTable().weekend,'weekend');
+  startDaily();tick(1);end(true);ok(save.daily.best[dayKey()],'daily');
+  startSurv();tick(50);ok(world.wave>0,'no wave');
+  home();$('skGo').click();const sk=board();retry();ok(board()===sk,'skirmish replay');
+  home();brief(104);$('bStart').click();tick(1);end(true);
+  ok(save.unl===105&&save.owned.planet.includes('boss6'),'end campaign');
+  levels();$('switchCampaign').click();ok(advanced,'locked plus');
+  brief(0);$('bStart').click();tick(1);end(true);
+  ok(save.plus.unl===1&&save.unl===105&&save.stars[104],'separate progress');
+  const backup=cleanSave(JSON.parse(decodeURIComponent(escape(atob(bkCode().slice(5))))));
+  ok(backup.plus.unl===1&&backup.league.best===record&&backup.up.prod===9,'backup');
+  return maps;
+};
+"""
+
+def check():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        errors = []
+        def new_page(source):
+            page = browser.new_page(has_touch=True)
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.route("**/*",lambda r: r.fulfill(content_type="text/html",body=source)
+                       if r.request.url==URL else r.abort())
+            page.goto(URL)
+            return page
+
+        page=new_page(SOURCE)
+        for w,h in [(320,568),(360,640),(390,844),(844,390),(1366,768),(1920,1080)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.locator("#hPlay").click()
+            page.wait_for_timeout(180)
+            board=page.locator("#c").bounding_box()
+            help_box=page.locator("#tutBox").bounding_box()
+            assert board and help_box and board["height"]>=165
+            assert (board["x"]+board["width"] <= help_box["x"]+1 or
+                    board["y"]+board["height"] <= help_box["y"]+1), (w, h)
+            page.locator("#minTut").click()
+            page.locator("#bPause").click()
+            page.locator("#pMenu").click()
+        page.close()
+        marker='home();requestAnimationFrame(loop);'
+        page=new_page(SOURCE.replace(marker,'home();'+TEST))
+        count=page.evaluate("regress()")
+        assert count==1680
+        assert not errors,errors
+        print(f'[PASS] {count} maps, 6 viewports, combat, routes, objectives, bosses, modes and saves')
+        browser.close()
+
+if __name__ == '__main__':
+    check()

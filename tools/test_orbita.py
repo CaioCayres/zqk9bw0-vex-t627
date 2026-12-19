@@ -4,6 +4,7 @@ import argparse
 import re
 import subprocess
 import sys
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -18,12 +19,15 @@ def extract_main_script(html: str) -> str:
 
 
 def run_jsc(code: str) -> str:
-    assert JSC.exists(), f'JavaScriptCore missing at {JSC}'
+    engine = str(JSC) if JSC.exists() else shutil.which("node")
+    assert engine, "Install Node.js or JavaScriptCore to run the tests"
+    if not JSC.exists():
+        code = "const print = console.log, read = p => require('fs').readFileSync(p,'utf8');\n" + code
     with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as tf:
         tf.write(code)
         p = Path(tf.name)
     try:
-        res = subprocess.run([str(JSC), str(p)], capture_output=True, text=True)
+        res = subprocess.run([engine, str(p)], capture_output=True, text=True)
         if res.returncode != 0:
             raise AssertionError(f'JSC failed (rc={res.returncode}):\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}')
         return res.stdout
@@ -71,12 +75,12 @@ if (paid(10) !== 8550) throw new Error('paid(10) expected 8550, got ' + paid(10)
 const totalRes = paid(10) * 6;
 const totalShipCoins = SHIPS.reduce((a,s)=>a+(s.gem?0:s.p), 0);
 const totalPlanetCoins = PSKINS.reduce((a,s)=>a+(s.gem?0:s.p), 0);
-if (totalRes + totalShipCoins + totalPlanetCoins !== 62750) {{
-  throw new Error('Expected 62750 total Credit sink, got ' + (totalRes + totalShipCoins + totalPlanetCoins));
+if (totalRes !== 51300 || totalShipCoins || totalPlanetCoins) {{
+  throw new Error('Expected 51300 research only, got ' + (totalRes + totalShipCoins + totalPlanetCoins));
 }}
 
 // 2. 4 prestige alien ships priced in gems
-const gemShips = SHIPS.filter(s => s.gem);
+const gemShips = SHIPS.filter(s => s.gem && s.d.startsWith("Prestígio"));
 if (gemShips.length !== 4) throw new Error('Expected 4 gem prestige ships, got ' + gemShips.length);
 if (gemShips.map(s=>s.k).join(',') !== 'kharzul,zelari,xylar,corsario') {{
   throw new Error('Unexpected gem ships: ' + gemShips.map(s=>s.k));
@@ -278,7 +282,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v14'" in sw or 'V="orbita-v14"' in sw, "sw.js must be orbita-v14"
+    assert "V='orbita-v15'" in sw or 'V="orbita-v15"' in sw, "sw.js must be orbita-v15"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
@@ -483,11 +487,15 @@ var planets = [
   {{ x: 0.7, y: 0.3, r: 0.04, o: 2, t: 25, shMax: 24, sh: 10, shieldT: 0 }},
   {{ x: 0.6, y: 0.25, r: 0.04, o: 2, t: 25, shMax: 24, sh: 10, shieldT: 0 }},
 ];
-var world = {{ emp: {{ phase: 1, decreeT: 26, warn: null, startT: 85, peakP: 3 }} }};
+var world = {{ emp: {{ phase: 1, decreeT: 26, warn: null, damage: 0, losses: 0, nextPhase: 15 }} }};
 {m_emp.group(0)}
 
-// Drop capital below 45 -> must trigger Phase 2 + refill shields + surge troops
+// Ordinary launches must not trip either phase.
 planets[1].t = 40;
+el=16;
+emperorStep(0.5);
+if(world.emp.phase !== 1) throw new Error('AI expansion triggered a phase');
+world.emp.damage=45;
 emperorStep(0.5);
 if (world.emp.phase !== 2) throw new Error('Expected Phase 2, got ' + world.emp.phase);
 if (planets[1].sh !== 60 || planets[1].t < 55) throw new Error('Phase 2 surge/shield refill failed');
@@ -509,8 +517,12 @@ const tBeforeHit = planets[0].t;
 emperorStep(3.6);
 if (planets[0].t >= tBeforeHit) throw new Error('Unshielded Decreto Orbital dealt no damage');
 
-// Drop capital below 24 -> must trigger Phase 3 Royal Guard + emergency shield
+// Phase 3 follows two more territorial losses and a minimum interval.
 planets[1].t = 20;
+world.emp.losses = 2;
+emperorStep(0.2);
+if(world.emp.phase !== 2) throw new Error('Phase 3 triggered too early');
+el=36;
 emperorStep(0.2);
 if (world.emp.phase !== 3) throw new Error('Expected Phase 3, got ' + world.emp.phase);
 if (planets[1].shieldT < 4 || planets[1].t < 50) throw new Error('Phase 3 Royal Guard failed');

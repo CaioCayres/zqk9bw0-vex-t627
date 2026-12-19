@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Órbita</title>
 <meta name="theme-color" content="#050816">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -247,6 +247,88 @@ canvas.prev{width:72px;height:48px;display:block}
 .loot-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;background:rgba(10,18,44,.92);border:1px solid rgba(255,201,64,.52);font-size:17px;font-weight:700;color:var(--gold);box-shadow:0 0 18px rgba(255,201,64,.2)}
 .loot-pill.gem{border-color:rgba(199,164,255,.55);color:#d8bfff;box-shadow:0 0 18px rgba(155,109,255,.28)}
 @media(prefers-reduced-motion:reduce){.tutptr,.tut-hi,.chest-neb,.chest-stage.shaking .chest-whole,.chest-sparks i{animation:none}}
+/* Keep the game board separate from instructions, even on short screens. */
+.stage{min-height:0}
+.app>.tutbox{position:relative;inset:auto;margin:4px 7px;padding:8px 11px;gap:2px;flex:none;max-height:32dvh;overflow:auto}
+.tutbox h4{font-size:15px;padding-right:36px}
+.tutbox p{font-size:13px;line-height:1.3}
+.tutbox .tb{gap:4px;margin:0}
+.tutbox .tb button{font-size:13px;min-height:34px;padding:3px 8px}
+#minTut{position:absolute;right:6px;top:5px;min-width:36px;min-height:36px;font-size:19px}
+.tutbox.mini{min-height:47px}.tutbox.mini :is(p,.tb){display:none}
+#otherModes{margin-top:8px;font-size:14px;min-height:42px}
+#primaryText{font-size:clamp(15px,4.6vw,20px);letter-spacing:.02em}
+#vHome .badge{font-size:10px}
+#hLoginB,#hMissB{top:3px;right:3px;font-size:0;width:9px;height:9px;padding:0;border-radius:50%}
+#obj{font-size:13px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+#ais{margin:3px 6px 0;gap:4px}.tag{padding:2px 6px}
+@media(max-width:480px){
+ footer{padding:4px 6px 8px;gap:4px;flex-wrap:nowrap}
+ .seg{padding:3px;gap:2px}.seg button{font-size:13px;gap:4px;padding:0 7px}
+ .tile{gap:6px;padding:7px}.tile .t-ico{width:28px;height:29px}
+ .up.item{grid-template-columns:54px 1fr auto;padding:8px;gap:5px}.up.item .prev{width:54px}
+ .up.item button{min-width:64px;padding:4px}
+ .chip,.mission{padding:5px 6px}.chip b{font-size:13px}
+ #tutDo{display:none}
+ .tutbox .tb{justify-content:start}
+}
+@media(max-width:360px){
+ .seg button svg,.tile .t-ico{display:none}
+ .seg button{font-size:12px;padding:0 6px}
+ .tile .t-txt b{font-size:13px}.tile{min-height:48px}
+ #vHome .card{padding:12px}
+ header{padding:4px 5px 0;gap:3px}
+ .abil{padding:2px 4px}.abil button{font-size:12px}
+}
+@media(max-height:680px){
+ .hero{height:68px}.hero-wrap{margin:0 0 4px}.logo-title{font-size:28px!important}
+ .dom{margin:3px 10px 0}.app>.tutbox{max-height:27dvh}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .app{display:grid;grid-template-columns:1fr min(35vw,280px);grid-template-rows:auto auto auto 1fr auto auto auto;column-gap:6px}
+ .stage{grid-area:1/1/8/2;margin:5px}
+ .app>:not(.stage){grid-column:2}
+ header{padding:4px 3px 0;grid-template-columns:auto 1fr auto;gap:3px}
+ header .gold{display:none}.mission,.chip{padding:3px 5px}.dom{margin:2px 6px}
+ #ais{flex-wrap:nowrap;overflow:auto;justify-content:start}.tag{font-size:11px;flex:none}
+ .app>.tutbox{grid-row:4;align-self:start;max-height:100%;margin:2px;padding:5px}
+ .tutbox h4{font-size:13px}.tutbox p{font-size:12px}.tutbox .tb{justify-content:start}
+ #tutDo,.seg button svg,.abil button svg{display:none}
+ .eng-row{grid-row:5}.abil{grid-row:6;padding:3px 0;gap:2px}.abil button{font-size:11px;padding:2px}
+ footer{grid-row:7;flex-wrap:wrap;justify-content:center;gap:1px;padding:2px}
+ .seg{padding:2px;gap:2px}.seg button{font-size:11px;padding:0 4px;min-height:33px}
+}
+#galaxy{position:relative;aspect-ratio:320/126;overflow:hidden;background:
+ radial-gradient(ellipse at 50% 55%,#b889ff44,transparent 55%),
+ radial-gradient(ellipse at 15% 80%,#00beff30,transparent 52%),
+ radial-gradient(circle at 30% 23%,#d6edff88 .8px,transparent 1.2px) 0 0/37px 31px,
+ radial-gradient(circle at 80% 70%,#d6edff66 .5px,transparent 1px) 0 0/23px 29px,#060c20;
+ border:1px solid #223e60;margin:10px 0 14px;border-radius:14px}
+#galaxy svg{width:100%;height:100%}
+#lvTabs button{position:absolute;transform:translate(-50%,-50%);clip-path:none;border-radius:50%;min-width:38px;min-height:38px;width:12%;aspect-ratio:1;padding:0;color:white;font-size:15px;
+ background:radial-gradient(circle at 28% 22%,#ffffff88,transparent 44%),radial-gradient(circle at 43% 37%,var(--star),#041126 80%);border:1px solid var(--star);text-shadow:0 1px 4px #000}
+#lvTabs button::before{display:none}
+#lvTabs button.on{outline:2px solid #ffc940;outline-offset:4px;box-shadow:0 0 17px var(--star)}
+#lvTabs button:disabled{opacity:.68;filter:grayscale(.8)}
+#sectorStory{font-size:13px;color:#b7d3ed;line-height:1.45}
+#lvGrid .lv{min-height:68px;padding:6px 3px;gap:4px;align-content:center}
+#lvGrid .lv:disabled{opacity:.62}
+#lvGrid .lv small{white-space:normal;line-height:1.1;font-size:11.5px}
+#lvGrid .st{font-size:11px;letter-spacing:1px}
+#lvGrid b{font-size:18px}
+#vBrief .stack{position:sticky;bottom:0;background:#09142a;padding:6px 0}
+#vBrief .stack button{min-height:42px}
+#vBrief .info div{line-height:1.4}
+#bText{color:#c7d8ef}
+#eStats{font-size:13px;color:#bfe3f7}
+#vLeague input{padding:10px;font:inherit;background:#070f22;border:1px solid #37678a;color:white;user-select:text}
+#vLeague h3{margin:18px 0 8px}#scoreMsg{color:#ffc940}
+#vHome .tile .badge{font-size:0;overflow:hidden}
+@media(max-width:360px){
+ .app>.tutbox{padding:5px 9px}.tutbox .tb button{min-height:28px}
+ .tutbox p{font-size:12px}.tutbox h4{font-size:13px}
+ .tutbox small{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -274,9 +356,9 @@ canvas.prev{width:72px;height:48px;display:block}
     <div class="chip cut"><small>Tempo</small><b id="clock">0:00</b></div>
     <div class="chip cut gold"><small>Moedas</small><b><svg class="coin"><use href="#coin"/></svg><span id="coinHud">0</span></b></div>
   </header>
-  <div class="dom"><small>Domínio</small><div class="bar" id="bar" aria-label="Domínio de tropas"></div><span id="domPct">—</span></div>
+  <div class="dom"><small id="domLabel">Tropas</small><div class="bar" id="bar" aria-label="Domínio de tropas"></div><span id="domPct">—</span></div>
   <div id="ais" aria-label="Postura dos inimigos"></div>
-  <div class="stage"><canvas id="c"></canvas><button id="bFit" class="cut fitb" hidden aria-label="Ver mapa todo">⤢</button><div class="cut tutbox" id="tutBox" hidden></div></div>
+  <div class="stage"><canvas id="c"></canvas><button id="bFit" class="cut fitb" hidden aria-label="Ver mapa todo">⤢</button></div><div class="cut tutbox" id="tutBox" aria-live="polite" hidden></div>
   <div class="eng-row" aria-label="Energia tática"><small>Energia</small><div class="eng-bar"><i id="engBar"></i></div><span id="engVal">25/100</span></div>
   <div class="abil" id="abil" aria-label="Habilidades">
     <button id="ab-shield"><span><svg width="15" height="15" viewBox="0 0 16 16"><path d="M8 1l6 2.5V8c0 3.4-2.6 6-6 7-3.4-1-6-3.6-6-7V3.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Escudo</span><em>⚡<i>45</i></em></button>
@@ -330,10 +412,11 @@ canvas.prev{width:72px;height:48px;display:block}
   <button class="play-btn" id="hPlay">
     <span class="p-left">
       <span class="p-ico"><svg width="22" height="22"><use href="#i-play"/></svg></span>
-      <span><b>JOGAR</b><small id="hPlaySub">Escolha o modo de batalha</small></span>
+      <span><b id="primaryText">JOGAR</b><small id="hPlaySub">Escolha o modo de batalha</small></span>
     </span>
     <span style="display:flex;align-items:center;gap:8px"><span class="badge" id="hPlayB" hidden>novo</span><span class="p-arr">›</span></span>
   </button>
+  <button class="big" id="otherModes">Outros modos</button>
   <div class="tile-grid">
     <button class="tile" id="hMiss" data-ac="gold">
       <span class="t-ico"><svg width="19" height="19"><use href="#i-miss"/></svg></span>
@@ -359,7 +442,7 @@ canvas.prev{width:72px;height:48px;display:block}
     </button>
     <button class="tile" id="hSet" data-ac="slate">
       <span class="t-ico"><svg width="19" height="19"><use href="#i-set"/></svg></span>
-      <span class="t-txt"><b>Configurações</b><small>Som, jogo e dados</small></span>
+      <span class="t-txt"><b>Ajustes</b><small>Som, jogo e dados</small></span>
     </button>
   </div>
 </div></div>
@@ -379,6 +462,11 @@ canvas.prev{width:72px;height:48px;display:block}
         <span class="m-txt"><b>Desafio Diário <span class="badge" id="hDailyB" hidden>novo</span></b><small id="mDailySub">Um mapa novo por dia · bônus de sequência</small></span></span>
       <span class="m-arr">›</span>
     </button>
+    <button class="mode-card mc-daily" id="hLeague">
+      <span class="m-left"><span class="m-ico"><svg width="24" height="24"><use href="#i-trophy"/></svg></span>
+      <span class="m-txt"><b>Liga semanal</b><small id="leagueNote">Ranking entre amigos</small></span></span>
+      <span class="m-arr">›</span>
+    </button>
     <button class="mode-card mc-surv" id="hSurv">
       <span class="m-left"><span class="m-ico"><svg width="24" height="24"><use href="#i-surv"/></svg></span>
         <span class="m-txt"><b>Sobrevivência</b><small id="mSurvSub">Ondas infinitas de piratas</small></span></span>
@@ -394,11 +482,17 @@ canvas.prev{width:72px;height:48px;display:block}
 </div></div>
 
 <div class="ov" id="vLevels" hidden><div class="card">
-  <div class="kick">Setores</div>
+  <div class="kick">Rota estelar</div>
   <h2>Campanha</h2>
   <p><span id="lvStars">0</span> de <span id="lvMax">315</span> estrelas</p>
-  <div class="row" id="lvTabs"></div>
-  <div class="kick" id="lvSect"></div>
+  <button id="switchCampaign" hidden></button>
+  <div id="galaxy">
+    <svg viewBox="0 0 320 126" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M26 85 L69 42 117 80 160 28 203 70 251 38 294 84" fill="none" stroke="#7bdfff" stroke-width="1.4" stroke-dasharray="4 5"/>
+    </svg>
+    <div id="lvTabs"></div>
+  </div>
+  <div class="kick" id="lvSect"></div><p id="sectorStory"></p>
   <div class="grid" id="lvGrid"></div>
   <button class="big" data-back="play">Voltar</button>
 </div></div>
@@ -429,7 +523,7 @@ canvas.prev{width:72px;height:48px;display:block}
 <div class="ov" id="vRes" hidden><div class="card">
   <div class="kick">Laboratório</div>
   <h2>Pesquisa</h2>
-  <p>Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="rPts">0</span></span> · <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="gemHud">0</span></span><br>As melhorias valem para todas as partidas.</p>
+  <p>Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="rPts">0</span></span> · <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="gemHud">0</span></span><br>Pesquisas valem na campanha, na sobrevivência e na escaramuça.</p>
   <div class="stack" id="rList"></div>
   <div class="stack" style="margin-top:12px"><button class="big" id="rReset">Reembolsar tudo (80%)</button><button class="big" data-back>Voltar</button></div>
 </div></div>
@@ -440,6 +534,9 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="stars" id="eStars"></div>
   <div class="info rw" id="eRw"></div>
   <p id="eText"></p>
+  <div class="info rw" id="eStats"></div>
+  <button class="big" id="eResearch" hidden>Abrir laboratório</button>
+  <button class="big" id="eLeague" hidden>Ver classificação</button><button class="big" id="eNewMap" hidden>Novo mapa</button>
   <div class="stack"><button class="big go" id="b2x" hidden>Dobrar moedas (2× vídeo)</button><button class="big go" id="eCont" hidden>Continuar até dominar tudo</button><button class="big go" id="eNext">Próxima missão</button><button class="big" id="eRetry">Jogar de novo</button><button class="big" id="eMenu">Menu</button></div>
 </div></div>
 
@@ -516,11 +613,32 @@ canvas.prev{width:72px;height:48px;display:block}
 <div class="ov" id="vDaily" hidden><div class="card">
   <div class="kick" id="dDate"></div>
   <h2>Desafio diário</h2>
-  <p>Um desafio novo por dia, gerado a partir da data: todo mundo recebe as mesmas regras e inimigos (o desenho do mapa pode variar um pouco com o tamanho da tela). A primeira vitória do dia vale moedas extras, e vencer em dias seguidos aumenta a sequência.</p>
+  <p>Mesma arena para todos, velocidade média e sem pesquisas. A primeira vitória do dia vale moedas extras, e vencer em dias seguidos aumenta a sequência.</p>
   <div class="info" id="dInfo"></div>
   <div class="stack"><button class="big go" id="dGo">Jogar o desafio</button><button class="big" data-back="play">Voltar</button></div>
 </div></div>
 
+<div class="ov" id="vLeague" hidden><div class="card">
+  <div class="kick" id="weekDate"></div>
+  <h2>Liga semanal</h2>
+  <p>Elimine os impérios no menor tempo. Mesma arena para todos, velocidade média e sem pesquisas.</p>
+  <div class="info" id="leagueRules"></div>
+  <div class="stack">
+    <button class="big go" id="leagueGo">Disputar a liga</button>
+    <button class="big" id="weekendGo">Operação de fim de semana</button>
+  </div>
+  <h3>Ranking entre amigos</h3>
+  <div class="info rw" id="leagueRows"></div>
+  <p>Classificação local, sem verificação online. Troque códigos com amigos da mesma semana.</p>
+  <div class="stack">
+    <input id="callSign" aria-label="Seu apelido" placeholder="Seu apelido" maxlength="16">
+    <button id="shareTime">Copiar meu tempo</button>
+    <input id="scoreCode" maxlength="90" aria-label="Código de resultado" placeholder="Cole um código da liga">
+    <button id="addTime">Adicionar tempo de amigo</button>
+    <small role="status" id="scoreMsg"></small>
+    <button class="big" data-back="play">Voltar</button>
+  </div>
+</div></div>
 <div class="ov" id="vSurv" hidden><div class="card">
   <div class="kick">Modo infinito</div>
   <h2>Sobrevivência</h2>
@@ -534,7 +652,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <h2 id="cTitle">Coleção</h2>
   <p style="display:flex;justify-content:center;gap:16px;align-items:center">Saldo <span class="bal"><svg class="coin"><use href="#coin"/></svg><span id="cPts">0</span></span> <span class="bal" style="color:#c7a4ff"><svg class="coin"><use href="#gem"/></svg><span id="cGems">0</span></span></p>
   <div class="row" id="colTabs"><button data-t="ship">Naves</button><button data-t="planet">Planetas</button><button data-t="title">Títulos</button></div>
-  <div class="stack" id="colList"></div>
+  <p>Visuais sem bônus de combate. Use cristais ou vença chefes para liberar pinturas.</p><div class="stack" id="colList"></div>
   <div class="stack" style="margin-top:12px"><button class="big" data-back>Voltar</button></div>
 </div></div>
 
@@ -552,6 +670,7 @@ canvas.prev{width:72px;height:48px;display:block}
   </div>
   <div class="lbl">Jogabilidade e Controles</div>
   <div class="info set">
+    <div><span>Reduzir efeitos</span><button data-set="lowFx"></button></div>
     <div><span>Velocidade</span><span class="set-opt optT"><button data-v=".3">Lenta</button><button data-v=".45">Média</button><button data-v=".7">Rápida</button></span></div>
     <div><span>Envio padrão</span><span class="set-opt" id="optDefF"><button data-v=".5">50%</button><button data-v="1">100%</button></span></div>
     <div><span>Modo padrão</span><span class="set-opt" id="optDefM"><button data-v="0">1× vez</button><button data-v="1">Contínuo</button></span></div>
@@ -592,6 +711,7 @@ canvas.prev{width:72px;height:48px;display:block}
 const $=id=>document.getElementById(id);
 const C=$('c'),X=C.getContext('2d');
 const COL=['#7d8699','#3ec6ff','#ff5470','#b07cff','#9be15d','#ff9f43'];
+const FACTION=['','◆','▲','●','■','✦'];
 const NAME=['','Você','Vermelho','Violeta','Verde','Piratas'];
 const ENEMY_SHIPS={2:['red_1','red_2','red_3'],3:['violet_1','violet_2','violet_3'],4:['green_1','green_2','green_3'],5:['pirata_1','pirata_2']};
 const enemyShip={2:'red_1',3:'violet_1',4:'green_1',5:'pirata_1'};
@@ -609,7 +729,7 @@ const SPEED=.075,BOT=56,ROUTE_T=1.4;
 /* campanha: obj all|kill|hold|survive ; lim = tempo limite */
 const LV=[
  {n:'Primeiro contato',fix:1,e:1,ai:0,pl:7,tutNeu:.55,obj:'all',par:200,tut:0,pers:['bal'],txt:'Missão introdutória: aprenda a enviar tropas, conquistar planetas e vencer seu primeiro inimigo.'},
- {n:'Treinamento: rotas',fix:1,e:1,ai:0,pl:11,tutNeu:.7,obj:'hold',goal:7,par:200,tut:1,ty:{fab:1,forte:1,rele:1},pers:['exp'],txt:'Treinamento: alcance, perdas na viagem, asteroides, tipos de planeta e rotas contínuas.'},
+ {n:'Treinamento: rotas',fix:1,e:1,ai:0,pl:11,tutNeu:.7,obj:'hold',goal:7,par:200,tut:1,ty:{fab:1,forte:1,rele:1},pers:['exp'],txt:'Controle 7 planetas. Aprenda a contornar asteroides e a abastecer a frente com rotas contínuas.'},
  {n:'Treinamento: táticas',e:1,ai:1,pl:12,tutNeu:.8,obj:'all',par:240,tut:2,ty:{fab:2},mods:['nebula'],pers:['exp'],txt:'Treinamento: painel de comando, inimigos que pensam, nebulosas, habilidades e ataques combinados.'},
  {n:'Linha de defesa',e:2,ai:1,pl:12,neu:1,obj:'survive',goal:65,ty:{forte:3},pers:['agg','agg'],txt:'Dois inimigos agressivos. Aguente até o cronômetro zerar. Fortalezas recebem só 60% do dano.'},
  {n:'Caçada',e:2,ai:1,pl:14,neu:1,obj:'kill',goal:2,par:170,ty:{fab:2},pers:['agg','def'],txt:'Elimine o Vermelho. O Violeta pode ficar pra depois.'},
@@ -719,6 +839,18 @@ LV.forEach((L,i)=>{L.dv=i===0?.12:i===1?.18:i===2?.24:+(.28+(i-3)*.72/(LV.length
   if(i%15===14){const sp=BOSS_LV[i];if(sp){Object.assign(L,sp);L.belts=sp.mods&&sp.mods.includes('orbit')?[]:(BELTS[sp.bk]||[])}
     L.boss=BOSS[L.sec];L.obj='kill';L.goal=2;L.lim=0;
     L.txt=`${i===LV.length-1?'Chefe Final':'Chefe do setor'}: ${L.boss.n}. ${L.boss.d}`+(sp&&sp.tip?' Dica: '+sp.tip:'')}});
+function scaledMap(L){
+  const k=L.mapK||1;
+  if(k<=1||L._sc)return L;
+  const area=k*k*.8;
+  const ty=Object.fromEntries(Object.entries(L.ty||{}).map(([id,n])=>[id,Math.round(n*k)]));
+  const cfg={...L,_sc:1,pl:Math.round(L.pl*area),ty};
+  if(L.obj==='hold'){
+    cfg.goal=Math.round(L.goal*area);
+    cfg.txt='Controle '+cfg.goal+' planetas ao mesmo tempo.';
+  }
+  return cfg;
+}
 const hasMod=m=>!!(cur&&cur.mods&&cur.mods.includes(m));
 const UPS=[
  {k:'prod',n:'Produção',d:'+5% tropas por segundo'},
@@ -737,7 +869,7 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const id=v=>typeof v==='string'&&/^[a-z0-9_]{1,16}$/i.test(v)?v:undefined;
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;
   const o={};
-  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
+  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['lowFx',0,1],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
   if(Array.isArray(d.ach))o.ach=[...new Set(d.ach.map(id).filter(Boolean))].slice(0,64);
   if(d.up&&typeof d.up==='object'){o.up={};for(const k of['prod','spd','def','start','cap','nav'])o.up[k]=num(d.up[k],0,10)??0}
@@ -758,6 +890,20 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
     S0.bosses=Array.isArray(st.bosses)?[...new Set(st.bosses.map(v=>num(v,0,6)).filter(v=>v!==undefined))]:[];
     S0.abil={};if(st.abil&&typeof st.abil==='object')for(const k of['shield','shock','freeze']){const v=num(st.abil[k],0,1e7);if(v)S0.abil[k]=v}
     o.stats=S0}
+  if(d.league&&day(d.league.key)){
+    const l=d.league,peers=[];
+    for(const a of Array.isArray(l.peers)?l.peers.slice(0,20):[]){
+      if(a&&typeof a.name==='string'&&num(a.time,1,8640000)===a.time&&a.time)
+        peers.push({name:a.name.slice(0,16),time:Math.floor(a.time)});
+    }
+    o.league={key:l.key,peers,best:num(l.best,1,8640000)||0,weekend:!!l.weekend};
+  }
+  if(d.plus&&typeof d.plus==='object'){
+    const a=d.plus,best={};
+    for(const [k,v] of Object.entries(a.best||{}))if(/^\d{1,3}$/.test(k)&&num(v,0,1e6)!=null)best[k]=v;
+    o.plus={unl:Math.floor(num(a.unl,0,105)||0),sec:Math.floor(num(a.sec,0,6)||0),best,
+      stars:Array.isArray(a.stars)?a.stars.slice(0,105).map(v=>Math.floor(num(v,0,3)||0)):[]};
+  }
   return o}
 function migrateEconomy(s){
   if((s.ecoV||0)>=3)return false;
@@ -779,11 +925,16 @@ save.daily=Object.assign({best:{},streak:0,last:''},save.daily||{});
 save.missions=Object.assign({day:'',prog:{},claimed:[],chest:0},save.missions||{});
 save.login=Object.assign({day:0,last:''},save.login||{});
 save.surv=Object.assign({wave:0,time:0},save.surv||{});
+save.plus=save.plus||{unl:0,sec:0,best:{},stars:[]};
+let advanced=false;
+const progress=()=>advanced?save.plus:save;
 save.tut=save.tut||{};for(const[k,v]of Object.entries({snd:1,mus:1,vib:1,vol:.8,mvol:.5,defF:.5,defM:0}))if(save[k]==null)save[k]=v;
 if(save.unl>=3&&!save.tutSeen){save.tut={0:1,1:1,2:1};save.tutSeen=1}
+if(save.lowFx==null)save.lowFx=matchMedia('(prefers-reduced-motion: reduce)').matches?1:0;
 if(save.tsv!==2){save.ts=.45;save.tsv=2}
 let restoring=false;const store=()=>{if(restoring)return;try{localStorage.setItem('orbita2',JSON.stringify(save))}catch(e){}};
-const up=save.up;
+const blankUp={prod:0,spd:0,def:0,start:0,cap:0,nav:0};
+let up=save.up;
 const starSum=()=>save.stars.reduce((a,b)=>a+(b||0),0);
 /* economia calibrada para 7 setores: 10 níveis de pesquisa + Cristais Estelares */
 const COST=[80,140,220,340,500,720,1000,1350,1800,2400];
@@ -794,6 +945,7 @@ if(typeof save.coins!=='number'){
   save.coins=Math.max(0,old)*40;save.ecoV=3;store()}
 else if(hadStored&&migrateEconomy(save)){store()}
 const money=n=>Math.round(n).toLocaleString('pt-BR');
+let report;
 let matchCoins=0,matchCapCoins=0,matchGems=0,elR=0,gT=0;
 
 let W=0,H=0,S=1,bg=null,planets=[],fleets=[],aiT=[],routes=new Map();
@@ -801,13 +953,18 @@ let W=0,H=0,S=1,bg=null,planets=[],fleets=[],aiT=[],routes=new Map();
 let VW=0,VH=0,mapK=1,cam={z:1,ox:0,oy:0};
 let running=false,paused=false,frac=.5,mode=0,cur=null,curIdx=-1,el=0,dashT=0,hint=false,mind=[],toasts=[];
 
-let R=Math.random;
+let R=Math.random,decision=Math.random;
+function initDecisions(L){
+  if(!L.fixed){decision=Math.random;return}
+  let state=L.seed>>>0;
+  decision=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+}
 function seedR(s){let a=s>>>0;R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 let DPR=1,tw=[];
 function resize(){
-  const dpr=DPR=Math.min(devicePixelRatio||1,2);VW=C.clientWidth;VH=C.clientHeight;if(!VW||!VH)return;W=VW*mapK;H=VH*mapK;
-  C.width=VW*dpr;C.height=VH*dpr;X.setTransform(dpr,0,0,dpr,0,0);S=Math.min(VW,VH);if(typeof clampCam==='function'&&planets.length)clampCam();
+  const dpr=DPR=Math.min(devicePixelRatio||1,2);VW=C.clientWidth;VH=C.clientHeight;if(!VW||!VH)return;if(!W){W=430;H=650;S=430}
+  C.width=VW*dpr;C.height=VH*dpr;X.setTransform(dpr,0,0,dpr,0,0);if(planets.length)camFit();
   for(const p of planets)p.sk=null;
   bg=document.createElement('canvas');bg.width=VW*dpr;bg.height=VH*dpr;
   const g=bg.getContext('2d');g.scale(dpr,dpr);const rn=Math.random;
@@ -843,9 +1000,13 @@ const px=p=>p.x*W,py=p=>p.y*H,rad=p=>p.r*S;
 const dist=(a,b)=>Math.hypot(px(a)-px(b),py(a)-py(b));
 const dvOf=()=>cur?(cur.dv??[.2,.45,.72,1][cur.ai??1]):.45;
 const D=()=>{const v=dvOf();return{int:2.8-2.05*v,frac:.64+.26*v,aggr:1.2+3.8*v,mul:.9+.55*v,think:25-15*v,noise:1.25*(1-v)}};
+function enemyTraits(v){
+  const pct=n=>(n>0?'+':'')+Math.round(n)+'%';
+  return 'IA · produção '+pct(55*v-10)+' · velocidade '+pct(18*v)+' · alcance '+pct(10*v)+' · dano recebido '+pct(-10*v)+' · capacidade '+pct(22*v);
+}
 const dLabel=v=>v<.28?'Fácil':v<.56?'Normal':v<.84?'Difícil':'Insano';
 const BASE=1.25;/* tempo base do jogo: +25% em todas as velocidades */
-const TS=()=>(save.ts||.45)*BASE;
+const TS=()=>(running&&cur?.fixed ? .45 : (save.ts||.45))*BASE;
 const mul=o=>o===1?1+.05*up.prod:D().mul;
 const rateAs=(p,o)=>(1+.4*(p.lv||0))*(1+(p.r/.06)*.8)*(p.k==='fab'?1.8:p.k==='core'?1.5:1)*mul(o)*(hasMod('scarce')?.7:hasMod('rich')?1.4:1)*(cur&&cur.boss&&o===2?(cur.boss.r==='colosso'&&p===planets[1]?2:cur.boss.r==='emperor'?(world.emp&&world.emp.phase>=3?1.8:1.65):1):1);
 const rate=p=>rateAs(p,p.o);
@@ -908,7 +1069,7 @@ const segNeb=(ax,ay,bx,by)=>!!(world.nebs&&world.nebs.some(n=>psd(n.x*W,n.y*H,ax
 const stormOn=()=>!!(world.storm&&world.storm.on>0);
 const bossIs=r=>!!(cur&&cur.boss&&cur.boss.r===r);
 function banner(txt,c){world.banner={txt,c:c||'#ffc940',t:0,life:3.2}}
-function burst(x,y,c,n){for(let i=0;i<n;i++){const b=Math.random()*6.283,v=40+Math.random()*140;
+function burst(x,y,c,n){if(save.lowFx)return;for(let i=0;i<n;i++){const b=Math.random()*6.283,v=40+Math.random()*140;
   parts.push({x,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.4+Math.random()*.6,c,s:1.4+Math.random()*2})}
   if(parts.length>800)parts.splice(0,parts.length-800)}
 function placeWorld(L,lowY,hi){
@@ -916,7 +1077,7 @@ function placeWorld(L,lowY,hi){
     cometT:hasMod('comets')?14+R()*10:0,
     storm:hasMod('storm')?{next:35+R()*20,warn:0,on:0}:null,
     revT:hasMod('revolt')?40+R()*25:0,pirT:hasMod('pirates')?30+R()*20:0,
-    wave:0,waveT:L.obj==='surv'?22:0};
+    edge:Math.floor(R()*4),wave:0,waveT:L.obj==='surv'?22:0};
   const homes=planets.slice(0,(L.e||0)+1);
   const okSpot=(x,y,rr)=>x*W>rr*.6&&x*W<W-rr*.6&&y*H>rr*.6&&y*H<H-BOT-rr*.6
     &&planets.every(p=>Math.hypot(x*W-px(p),y*H-py(p))>rr*.8+rad(p)+10)
@@ -938,27 +1099,27 @@ function placeWorld(L,lowY,hi){
       p.orb={Rn,a,w:.03*dir};planets.push(p)}}
 }
 function spawnComet(){let x0,y0,x1,y1;
-  if(Math.random()<.5){x0=-30;y0=H*(.1+Math.random()*.7);x1=W+30;y1=H*(.1+Math.random()*.7)}
-  else{x0=W*(.1+Math.random()*.8);y0=-30;x1=W*(.1+Math.random()*.8);y1=H+30}
-  if(Math.random()<.5)[x0,y0,x1,y1]=[x1,y1,x0,y0];
+  if(decision()<.5){x0=-30;y0=H*(.1+decision()*.7);x1=W+30;y1=H*(.1+decision()*.7)}
+  else{x0=W*(.1+decision()*.8);y0=-30;x1=W*(.1+decision()*.8);y1=H+30}
+  if(decision()<.5)[x0,y0,x1,y1]=[x1,y1,x0,y0];
   const L=Math.hypot(x1-x0,y1-y0);
   world.comets.push({x0,y0,x1,y1,x:x0,y:y0,u:0,sp:S*1.1/L,warn:4,hit:new Set()});banner('Cometa à vista!','#bfe8ff');sfx('comet')}
 function revolt(){
   const cands=planets.filter(p=>p.o>=1&&p.o<=4&&p.k!=='core'&&!p.orb&&planets.filter(q=>q.o===p.o).length>1&&!(cur.boss&&p===planets[1]));
-  if(!cands.length)return;const p=cands[Math.random()*cands.length|0],prev=p.o;
-  if(prev===1)cur.lost=true;
+  if(!cands.length)return;const p=cands[decision()*cands.length|0],prev=p.o;
+  if(prev===1){cur.lost=true;report.lost++}
   p.o=0;p.t=Math.max(3,p.t*.6);p.shieldT=0;p.frozenT=0;p.shMax=0;p.sh=0;routes.delete(p);captureFx(p,0,prev);
   sfx('revolt');banner(prev===1?'Um dos seus planetas se revoltou!':`Revolta num planeta do ${NAME[prev]}!`,'#cfd6e6')}
 function pirateRaid(m,n,onlyPlayer){
   for(let j=0;j<m;j++){
     const cands=planets.filter(p=>onlyPlayer?p.o===1:(p.o>=1&&p.o<=4));if(!cands.length)return;
-    cands.sort((a,b)=>a.t-b.t);const tgt=cands[Math.min(cands.length-1,Math.random()*Math.min(3,cands.length)|0)];
-    const e=Math.random()*4|0,src={x:e===0?-.05:e===1?1.05:.1+Math.random()*.8,y:e===2?-.05:e===3?(H-BOT*.3)/H:.1+Math.random()*.7,r:0,o:5,k:'n'};
-    fleets.push({o:5,a:src,b:tgt,n,n0:n,loss:0,thr:1,p:0,v:SPEED*S*1.15,sd:Math.random()*6.28})}
+    cands.sort((a,b)=>a.t-b.t);const tgt=cands[Math.min(cands.length-1,decision()*Math.min(3,cands.length)|0)];
+    const e=onlyPlayer?world.edge:decision()*4|0,src={x:e===0?-.05:e===1?1.05:.1+decision()*.8,y:e===2?-.05:e===3?(H-BOT*.3)/H:.1+decision()*.7,r:0,o:5,k:'n'};
+    fleets.push({o:5,a:src,b:tgt,n,n0:n,loss:0,thr:1,p:0,v:SPEED*S*1.15,sd:decision()*6.28})}
   banner(onlyPlayer?`Onda ${world.wave}: piratas chegando!`:'Piratas atacando!','#ff9f43');sfx('pirate');buzz('alarm')}
 function worldStep(dt,rdt){
   for(const p of planets)if(p.orb){p.orb.a+=p.orb.w*dt;p.x=(W/2+Math.cos(p.orb.a)*p.orb.Rn*S)/W;p.y=(world.cy*H+Math.sin(p.orb.a)*p.orb.Rn*S)/H}
-  if(world.cometT){world.cometT-=dt;if(world.cometT<=0){world.cometT=22+Math.random()*16;spawnComet()}}
+  if(world.cometT){world.cometT-=dt;if(world.cometT<=0){world.cometT=22+decision()*16;spawnComet()}}
   for(let i=world.comets.length-1;i>=0;i--){const c=world.comets[i];
     if(c.warn>0){c.warn-=dt;continue}
     c.u+=dt*c.sp;c.x=c.x0+(c.x1-c.x0)*c.u;c.y=c.y0+(c.y1-c.y0)*c.u;
@@ -969,14 +1130,14 @@ function worldStep(dt,rdt){
     for(const p of planets){if(c.hit.has(p))continue;
       if(Math.hypot(px(p)-c.x,py(p)-c.y)<rad(p)+hr*.6){c.hit.add(p);p.t*=.85;p.flash=Math.max(p.flash||0,.6);burst(px(p),py(p),'#bfe8ff',22)}}}
   const st=world.storm;
-  if(st){if(st.on>0){st.on-=dt;if(st.on<=0){st.next=50+Math.random()*25;banner('A tempestade passou','#9be15d')}}
+  if(st){if(st.on>0){st.on-=dt;if(st.on<=0){st.next=50+decision()*25;banner('A tempestade passou','#9be15d')}}
     else if(st.warn>0){st.warn-=dt;if(st.warn<=0){st.on=10;banner('Tempestade solar! Envios bloqueados','#ff9f43');sfx('storm');buzz('alarm')}}
     else if((st.next-=dt)<=0){st.warn=5;banner('Tempestade solar se aproximando…','#ffc940');sfx('alarm')}}
-  if(world.revT&&(world.revT-=dt)<=0){world.revT=55+Math.random()*30;revolt()}
-  if(world.pirT&&(world.pirT-=dt)<=0){world.pirT=45+Math.random()*25;pirateRaid(1,Math.round(8+22*dvOf()+el/25))}
+  if(world.revT&&(world.revT-=dt)<=0){world.revT=55+decision()*30;revolt()}
+  if(world.pirT&&(world.pirT-=dt)<=0){world.pirT=45+decision()*25;pirateRaid(1,Math.round(8+22*dvOf()+el/25))}
   if(cur.obj==='surv'){world.waveT-=dt;if(world.waveT<=0){world.wave++;const k=world.wave;world.waveT=Math.max(14,28-k*.8);
     if(k>1){const g=Math.round(3+1.5*(k-1)),gm=(k-1)%5===0?2:0;matchCoins+=g;matchGems+=gm;say(`Onda ${k-1} resistida! +${g} moedas${gm?` +${gm}💎`:''}`)}
-    pirateRaid(1+Math.floor(k/3),Math.round(7+5.8*k+.4*k*k),true)}}
+    pirateRaid(1+Math.floor(k/3),Math.round(7+5.8*k+.4*k*k),true);world.edge=Math.floor(decision()*4)}}
   for(const p of planets){if(p.shieldT>0)p.shieldT-=dt;if(p.frozenT>0)p.frozenT-=dt;if(p.shBreak>0)p.shBreak=Math.max(0,p.shBreak-dt);
     if(p.shMax){if(p.o===2){if(!(p.shBreak>0))p.sh=Math.min(p.shMax,(p.sh||0)+(bossIs('emperor')?3.5:2.8)*dt)}else{p.shMax=0;p.sh=0;p.shBreak=0}}}
   if(bossIs('vampire')){const dr=(world.bossSt&&world.bossSt.eclipse>0?.8:.4)*dt;
@@ -1016,7 +1177,7 @@ function bossStep(dt){
     if((st.t-=dt)<=0){st.t=26;
       const src=mine.filter(p=>p.t>=12&&!(p.frozenT>0)).sort((a,b)=>pressure(2,a)-pressure(2,b))[0];
       const dst=mine.filter(p=>p!==src).sort((a,b)=>pressure(2,b)-pressure(2,a))[0]||c0;
-      if(src&&dst&&src!==dst){const mv=Math.max(5,Math.floor(src.t*.4));src.t-=mv;dst.t+=mv;dst.flash=1;
+      if(src&&dst&&dst.o===2&&src!==dst){const mv=Math.max(5,Math.floor(src.t*.4));src.t-=mv;dst.t+=mv;dst.flash=1;
         burst(px(src),py(src),'#b57cff',18);burst(px(dst),py(dst),'#b57cff',24);fx.push({k:'ring',x:px(dst),y:py(dst),r:rad(dst),c:'#b57cff',t:0,life:.9});
         banner('O Fantasma deslocou suas tropas nas sombras!','#b57cff');sfx('boss')}}
   }else if(r==='vampire'){
@@ -1028,7 +1189,7 @@ function bossStep(dt){
     if(cAlive&&!(c0.frozenT>0)&&c0.t<capAs(c0,2)*.5)c0.t+=1.5*dt;
     if(cAlive&&!(c0.frozenT>0)&&mine.length<=2){
       if((st.t-=dt)<=0){st.t=25;
-        const tgts=planets.filter(p=>p.o!==2&&inReach(c0,p)&&!blocked(c0,p)).sort((a,b)=>(a.o===0?0:10)+a.t-((b.o===0?0:10)+b.t)).slice(0,2);
+        const tgts=planets.filter(p=>(p.o===0||p.o===1)&&inReach(c0,p)&&!blocked(c0,p)).sort((a,b)=>(a.o===0?0:10)+a.t-((b.o===0?0:10)+b.t)).slice(0,2);
         if(tgts.length){for(const d of tgts)bossFleet(c0,d,14);c0.flash=1;fx.push({k:'ring',x:px(c0),y:py(c0),r:rad(c0),c:'#ff5470',t:0,life:1});
           banner('Duas cabeças brotam da Hidra!','#ff5470');sfx('boss')}}}
   }
@@ -1037,17 +1198,19 @@ function emperorStep(dt){
   if(!bossIs('emperor')||!world.emp)return;
   const emp=world.emp,empP=planets.filter(p=>p.o===2);if(!empP.length){emp.warn=null;return}
   const cap0=planets[1],capAlive=cap0&&cap0.o===2;
-  emp.peakP=Math.max(emp.peakP||0,empP.length);
-  if(emp.phase===1&&(!capAlive||cap0.t<45||(emp.peakP>=4&&empP.length<=emp.peakP-2)||(el>45&&empP.length<=2))){
+  // Only damage dealt by the player and lost territory count. Launching ships is safe.
+  if(emp.phase===1&&el>=emp.nextPhase&&(emp.damage>=45||emp.losses>=2||!capAlive)){
+    emp.nextPhase=el+20;
+    emp.damage=0;emp.losses=0;
     emp.phase=2;emp.decreeT=14;
     for(const p of empP){if(p.shMax)p.sh=p.shMax;p.t+=p===cap0?16:6;p.flash=1;fx.push({k:'ring',x:px(p),y:py(p),r:rad(p),c:'#ff5470',t:0,life:.9})}
-    banner('FASE 2 · O Imperador ativa Sobrecarga Imperial!','#ff5470');sfx('boss');buzz('alarm');
-  }else if(emp.phase===2&&(!capAlive||cap0.t<24||empP.length<=2)){
+    banner('Fase 2 · Sobrecarga imperial','#ff5470');sfx('boss');buzz('alarm');
+  }else if(emp.phase===2&&el>=emp.nextPhase&&(emp.damage>=65||emp.losses>=2||!capAlive)){
     emp.phase=3;emp.decreeT=Math.min(emp.decreeT,8);
     const coreP=capAlive?cap0:empP.slice().sort((a,b)=>b.t-a.t)[0];
     if(coreP){coreP.shieldT=Math.max(coreP.shieldT||0,5);coreP.t+=32;if(coreP.shMax)coreP.sh=coreP.shMax;coreP.flash=1;
       fx.push({k:'ring',x:px(coreP),y:py(coreP),r:rad(coreP),c:'#ffc940',t:0,life:1.1});burst(px(coreP),py(coreP),'#ffc940',36)}
-    banner('FASE 3 · Guarda Real! O Imperador luta até o fim!','#ffc940');sfx('boss');buzz('alarm');
+    banner('Fase 3 · Guarda Real','#ffc940');sfx('boss');buzz('alarm');
   }
   if(emp.phase>=2&&capAlive){
     for(const q of planets){if(q.o!==1||q.t<=1||q.shieldT>0)continue;
@@ -1112,7 +1275,7 @@ function drawComets(t){
     X.lineWidth=S*.01;X.beginPath();X.moveTo(c.x,c.y);X.lineTo(c.x-Math.cos(ang)*L*.6,c.y-Math.sin(ang)*L*.6);X.stroke();
     const hg=X.createRadialGradient(c.x,c.y,0,c.x,c.y,S*.04);hg.addColorStop(0,'#fff');hg.addColorStop(.4,'rgba(180,230,255,.8)');hg.addColorStop(1,'rgba(180,230,255,0)');
     X.fillStyle=hg;X.beginPath();X.arc(c.x,c.y,S*.04,0,7);X.fill();X.globalCompositeOperation='source-over';
-    if(running&&!paused&&Math.random()<.7)parts.push({x:c.x,y:c.y,vx:(Math.random()-.5)*30-Math.cos(ang)*50,vy:(Math.random()-.5)*30-Math.sin(ang)*50,t:0,life:.6,c:'#bfe8ff',s:1.5})}
+    if(!save.lowFx&&running&&!paused&&Math.random()<.7)parts.push({x:c.x,y:c.y,vx:(Math.random()-.5)*30-Math.cos(ang)*50,vy:(Math.random()-.5)*30-Math.sin(ang)*50,t:0,life:.6,c:'#bfe8ff',s:1.5})}
 }
 function drawOverlay(t){
   const st=world.storm;
@@ -1125,21 +1288,40 @@ function drawOverlay(t){
     X.font='700 17px "Chakra Petch",sans-serif';X.textAlign='center';X.textBaseline='middle';
     const w=Math.min(VW-20,X.measureText(b.txt).width+40),y=VH*.17;
     X.fillStyle='rgba(5,8,18,.9)';X.beginPath();X.roundRect?X.roundRect(VW/2-w/2,y-18,w,36,10):X.rect(VW/2-w/2,y-18,w,36);X.fill();
-    X.strokeStyle=b.c;X.lineWidth=1.5;X.stroke();X.shadowColor=b.c;X.shadowBlur=12;X.fillStyle=b.c;X.fillText(b.txt,VW/2,y+1);X.shadowBlur=0;X.globalAlpha=1}
+    X.strokeStyle=b.c;X.lineWidth=1.5;X.stroke();X.shadowColor=b.c;X.shadowBlur=12;X.fillStyle=b.c;X.fillText(b.txt,VW/2,y+1,VW-36);X.shadowBlur=0;X.globalAlpha=1}
 }
 
 let homeOrder=[0,1,2,3];
 function connected(){const seen=new Set([planets[0]]),q=[planets[0]];
   while(q.length){const a=q.pop();for(const b of planets)if(!seen.has(b)&&dist(a,b)<=reachBase(a)&&!blocked(a,b)){seen.add(b);q.push(b)}}
   return seen.size===planets.length}
+function repairMap(){
+  // Deterministic fallback. A grid with gaps smaller than the shortest planet range
+  // connects both bases even if every random attempt failed.
+  belts=[];
+  const nx=Math.ceil(W/(S*.36)),ny=Math.ceil(H/(S*.36));
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+    const q={x:(i+.5)/nx,y:(j+.5)/ny,r:.03,k:'rele',t:7,o:0};
+    if(!planets.some(p=>dist(p,q)<rad(p)+rad(q)+12))planets.push(dress(q));
+  }
+  if(!connected())throw new Error('Mapa sem ligação entre as bases');
+}
 function gen(L){
-  mapK=L.mapK||1;cam={z:1,ox:0,oy:0};resize();
+  initDecisions(L);mapK=L.mapK||1;
+  const wide=L.wide??(VW>VH*1.3&&!L.fixed);
+  L.wide=wide;W=(wide?860:430)*mapK;H=(wide?520:650)*mapK;S=wide?520:430;
+  cam={z:1,ox:0,oy:0};
   /* sorteio dos cantos: 1 inimigo fica sempre na diagonal oposta; com mais, todos os cantos são embaralhados */
-  let rr=Math.random;if(L.homeSeed){seedR(L.homeSeed);rr=R}
+  let rr=Math.random;if(L.homeSeed!=null){seedR(L.homeSeed);rr=R}
   if(L.e===1){const d=rr()<.5?[0,1]:[2,3];homeOrder=rr()<.5?d:[d[1],d[0]]}
   else{homeOrder=[0,1,2,3];for(let i=3;i>0;i--){const j=rr()*(i+1)|0;[homeOrder[i],homeOrder[j]]=[homeOrder[j],homeOrder[i]]}}
   seedR((L.seed??42)^0x5a17c3);rollEnemyShips();
-  for(let at=0;at<20;at++){seedR(L.seed+at*101);build(L);if(connected())break}
+  // A valid opening cannot depend on research or a particular phone.
+  for(let at=0;at<36;at++){
+    seedR(L.seed+at*101);build(L);
+    if(connected()&&planets.length>=L.pl+1)break;
+  }
+  if(!connected()||(L.obj==='hold'&&planets.length<=L.goal))repairMap();
   renderBelts();
   /* territórios iniciais extras dos inimigos */
   if(L.ex)for(let o=2;o<=L.e+1;o++){const h=planets[o-1];
@@ -1149,11 +1331,11 @@ function gen(L){
   if(L.boss&&L.boss.r==='shield')for(const p of planets)if(p.o===2){p.shMax=p===planets[1]?45:20;p.sh=p.shMax}
   if(L.boss&&L.boss.r==='emperor'){
     for(const p of planets)if(p.o===2){p.shMax=p===planets[1]?60:24;p.sh=p.shMax}
-    world.emp={phase:1,decreeT:26,warn:null,startT:planets[1]?planets[1].t:85,peakP:planets.filter(p=>p.o===2).length};
+    world.emp={phase:1,decreeT:26,warn:null,damage:0,losses:0,nextPhase:15};
   }
   aiQ=[];aiSh=[0,0,0,0,0];
-  aiT=[0,0,0,0,0].map(()=>L.tut===0?2:.85+Math.random()*.75);
-  fx=[];parts=[];mind=[0,1,2,3,4].map(o=>({p:(L.pers||[])[o-2]||'bal',t:D().think*(.5+Math.random()*.5),hist:[],why:''}));toasts=[];
+  aiT=[0,0,0,0,0].map(()=>L.tut===0?2:.85+decision()*.75);
+  fx=[];parts=[];mind=[0,1,2,3,4].map(o=>({p:(L.pers||[])[o-2]||'bal',t:D().think*(.5+decision()*.5),hist:[],why:''}));toasts=[];
   sel=[];tapSel=null;
 }
 function build(L){
@@ -1175,7 +1357,9 @@ function build(L){
     if(world.ring&&Math.abs(Math.hypot(x*W-W/2,y*H-world.cy*H)-world.ring.Rn*S)<(r+.05)*S+16)continue;
     p.t=Math.round((4+R()*18*(r/.045))*L.neu);planets.push(p);neu.push(p);
   }
-  neu.sort((a,b)=>b.r-a.r+(R()-.5)*.03);let j=0;
+  // Assign jitter once so sorting stays transitive on different engines.
+  const rank=new Map(neu.map(p=>[p,p.r+(R()-.5)*.015]));
+  neu.sort((a,b)=>rank.get(b)-rank.get(a));let j=0;
   for(const[k,n]of Object.entries(L.ty||{}))for(let i=0;i<n&&j<neu.length;i++,j++){
     const p=neu[j];p.k=k;if(k==='forte')p.t=Math.round(p.t*1.3);if(k==='fab')p.t=Math.round(p.t*1.2)}
 }
@@ -1184,18 +1368,22 @@ function send(s,d,n){if(stormOn()||s.frozenT>0)return;n=Math.floor(Math.min(n,s.
   const empSpd=bossIs('emperor')&&s.o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1;
   const fzSpd=bossIs('fast')&&s.o===2&&world.bossSt&&world.bossSt.frenzy>0?1.25:1;
   const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.04*up.spd:s.o>1&&s.o<5?1+.18*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1)*empSpd*fzSpd,dd=Math.max(1,dist(s,d));
-  fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28});if(s.o===1)hint=false}
+  fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28});if(s.o===1){hint=false;report.sent+=n}}
 
 function arrive(f){const d=f.b;
   if(d.o===f.o){d.t+=f.n;return}
   if(d.shieldT>0){burst(px(d),py(d),'#7fe3ff',16);d.flash=Math.max(d.flash||0,.4);return}
   const k=armor(d),prev=d.o,prevT=d.t;let eff=f.n*k;
+  if(world.emp&&prev===2&&f.o===1){
+    if(d===planets[1])world.emp.damage+=Math.min(eff,d.t+(d.sh||0));
+    if(eff>d.t+(d.sh||0))world.emp.losses++;
+  }
   if(d.sh>0){const ab=Math.min(d.sh,eff);d.sh-=ab;eff-=ab;burst(px(d),py(d),'#ff5470',8);
     if(d.sh<=0&&bossIs('shield')){d.shBreak=6;fx.push({k:'txt',x:px(d),y:py(d)-rad(d)-16,c:'#7fe3ff',t:0,life:1.3,txt:'Escudo quebrado!'})}}
   if(eff<=d.t){d.t-=eff;hitFx(f,d);
     if(bossIs('vampire')&&f.o===2&&f.a&&f.a.o===2&&eff>=4){const heal=Math.round(eff*.25);if(heal>0){f.a.t+=heal;burst(px(f.a),py(f.a),'#ff3b6b',8)}}
     return}
-  if(prev===1)cur.lost=true;
+  if(prev===1){cur.lost=true;report.lost++}
   d.lv=Math.max(0,(d.lv||0)-1);
   d.t=(eff-d.t)/k;d.frozenT=0;d.shieldT=0;d.shBreak=0;
   if(f.o===5){d.o=0;routes.delete(d);captureFx(d,5,prev)}
@@ -1213,12 +1401,12 @@ function hitFx(f,d){
   if(d.o===1||f.o===1){sfx('hit',.09);if(d.o===1)buzz('hit')}
   const a=Math.atan2(py(d)-py(f.a),px(d)-px(f.a)),r=rad(d),x=px(d)-Math.cos(a)*r,y=py(d)-Math.sin(a)*r;
   d.flash=Math.max(d.flash||0,.3);
-  for(let i=0;i<Math.min(14,4+f.n/2);i++){const b=a+Math.PI+(Math.random()-.5)*2.2,v=40+Math.random()*90;
+  if(!save.lowFx)for(let i=0;i<Math.min(14,4+f.n/2);i++){const b=a+Math.PI+(Math.random()-.5)*2.2,v=40+Math.random()*90;
     parts.push({x,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.35+Math.random()*.35,c:COL[f.o],s:1.5+Math.random()*1.5})}
 }
 function captureFx(d,o,prev){
   if(o===1){sfx('capture');sfx('coin',.1);buzz('capture');tutF.caps=(tutF.caps||0)+1}else if(prev===1){sfx('lost');buzz('alarm')}else sfx('enemyCap',.25);
-  if(o===1){energy=Math.min(ENERGY_MAX,energy+(prev===0?6:10));
+  if(o===1){report.caps++;report.peak=Math.max(report.peak,mineN());energy=Math.min(ENERGY_MAX,energy+(prev===0?6:10));
     const raw=prev===0?1:2,g=Math.min(raw,Math.max(0,CAP_COIN_MAX-matchCapCoins));
     if(g>0){matchCapCoins+=g;matchCoins+=g;fx.push({k:'coin',x:px(d),y:py(d)+rad(d)+18,t:0,life:1.5,txt:'+'+g})}
     SS().caps++;if(typeof trackMission==='function')trackMission('caps',1);achCheck()}
@@ -1228,9 +1416,9 @@ function captureFx(d,o,prev){
   fx.push({k:'ring',x,y,r,c,t:0,life:1});fx.push({k:'ring',x,y,r,c,t:-.18,life:1});fx.push({k:'ring',x,y,r,c,t:-.36,life:1.1});
   fx.push({k:'rays',x,y,r,c,t:0,life:1.1,rot:Math.random()*6});
   if(o===1)fx.push({k:'txt',x,y:y-r-18,c,t:0,life:1.6,txt:'Conquistado!'});
-  for(let i=0;i<46;i++){const b=Math.random()*6.283,v=50+Math.random()*170;
+  if(!save.lowFx)for(let i=0;i<46;i++){const b=Math.random()*6.283,v=50+Math.random()*170;
     parts.push({x:x+Math.cos(b)*r*.8,y:y+Math.sin(b)*r*.8,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.6+Math.random()*.8,c:i%4?c:'#ffffff',s:1.6+Math.random()*2.4})}
-  for(let i=0;i<14;i++){const b=Math.random()*6.283,rr=r*(1.1+Math.random()*1.4);
+  if(!save.lowFx)for(let i=0;i<14;i++){const b=Math.random()*6.283,rr=r*(1.1+Math.random()*1.4);
     parts.push({x:x+Math.cos(b)*rr,y:y+Math.sin(b)*rr,vx:0,vy:-8-Math.random()*14,t:-Math.random()*.4,life:.9+Math.random()*.6,c,s:2.5+Math.random()*2,tw:1})}
   if(parts.length>700)parts.splice(0,parts.length-700);
 }
@@ -1242,7 +1430,7 @@ function fxStep(dt){
 }
 function fxDraw(t){
   X.globalCompositeOperation='lighter';
-  for(const e of fx){if(e.t<0)continue;const u=e.t/e.life,al=1-u;
+  for(const e of fx){if(save.lowFx&&!['txt','coin'].includes(e.k))continue;if(e.t<0)continue;const u=e.t/e.life,al=1-u;
     if(e.k==='flash'){const R=e.r*(1.2+u*2.2),g=X.createRadialGradient(e.x,e.y,0,e.x,e.y,R);
       g.addColorStop(0,`rgba(255,255,255,${.9*al})`);g.addColorStop(.35,hexA(e.c,.6*al));g.addColorStop(1,hexA(e.c,0));
       X.fillStyle=g;X.beginPath();X.arc(e.x,e.y,R,0,7);X.fill()}
@@ -1357,7 +1545,7 @@ function bestPlan(o,W,v,maxSrc){
     if(!cand.length)continue;
     const use=[];let sum=0,T=0,need=1e9;
     for(const c of cand.slice(0,maxSrc)){use.push(c);sum+=c.sp*c.keep;T=c.tt;const st=simulate(d,null,T);
-      need=st.o===o?0:(st.t/armorAs(d,st.o)+(st.o===2&&d.sh?d.sh:0)+2)*(v<.25?.95+Math.random()*.25:1.05+W.res*.08);if(sum>=need)break}
+      need=st.o===o?0:(st.t/armorAs(d,st.o)+(st.o===2&&d.sh?d.sh:0)+2)*(v<.25?.95+decision()*.25:1.05+W.res*.08);if(sum>=need)break}
     if(need<=0||sum<need)continue;
     let val=rateAs(d,o)*48+(d.k==='fab'?26:d.k==='rele'?14:0)+(d.k==='core'?(cur.obj==='core'?95:28):0);
     val+=d.o===1?22*W.p*(1+v):d.o===0?14*W.n:15*W.o;
@@ -1399,13 +1587,13 @@ function ai(o){
   /* cerco: se ficou alguns turnos sem achar ataque, junta todas as forças num golpe só */
   if(v>=.24&&(m.idle||0)>=3){maxSrc=99;W.res*=.45}
   let done=0;
-  if(Math.random()<(v<.25?.55:v<.5?.85:1))for(const p of mine){if(done>=acts)break;const f=simulate(p);if(f.o!==o&&defend(o,p,f.fall??0,W))done++}
-  let att=0;while(done<acts){const pl=bestPlan(o,W,v,maxSrc);if(!pl||(pl.score<26&&Math.random()<(PU[m.p]??.4)&&aiUpgrade(o,W))){if(pl)done++;break}execPlan(o,pl,v);done++;att++}
-  if(!att&&done<acts&&Math.random()<(PU[m.p]??.4))aiUpgrade(o,W);
+  if(decision()<(v<.25?.55:v<.5?.85:1))for(const p of mine){if(done>=acts)break;const f=simulate(p);if(f.o!==o&&defend(o,p,f.fall??0,W))done++}
+  let att=0;while(done<acts){const pl=bestPlan(o,W,v,maxSrc);if(!pl||(pl.score<26&&decision()<(PU[m.p]??.4)&&aiUpgrade(o,W))){if(pl)done++;break}execPlan(o,pl,v);done++;att++}
+  if(!att&&done<acts&&decision()<(PU[m.p]??.4))aiUpgrade(o,W);
   m.idle=att?0:(m.idle||0)+1;
   if(v>=.32)logistics(o,W)}
 function aiQueueStep(){for(let i=aiQ.length-1;i>=0;i--){const q=aiQ[i];if(el<q.at)continue;aiQ.splice(i,1);
-  if(q.s.o===q.o&&q.s.t>2&&q.d.o!==q.o)send(q.s,q.d,Math.min(q.n,Math.floor(q.s.t-1)))}}
+  if(q.s.o===q.o&&q.s.t>2&&q.d.o!==q.o&&inReach(q.s,q.d)&&!blocked(q.s,q.d))send(q.s,q.d,Math.min(q.n,Math.floor(q.s.t-1)))}}
 
 /* cérebro estratégico: lê a partida e escolhe a postura */
 function think(o){
@@ -1427,7 +1615,7 @@ function think(o){
     agg:(leader===o?2.5:0)+(pShare>.45?2.5:0)+(nf<.2?2:0)+(share>pShare*1.3?1.5:0),
     opo:Math.min(4,weak*.6)+(nf<.3?1:0)
   };
-  for(const k in sc)sc[k]+=(Math.random()-.5)*2*Dd.noise;
+  for(const k in sc)sc[k]+=(decision()-.5)*2*Dd.noise;
   let best=m.p;for(const k in sc)if(sc[k]>sc[best])best=k;
   const why={exp:'ainda há muitos neutros',def:lost?'perdeu planetas':'está sob ataque',
     agg:pShare>.45?'você está dominando':leader===o?'está na liderança':'o mapa fechou',opo:'há planetas enfraquecidos',bal:'cenário equilibrado'}[best];
@@ -1457,7 +1645,11 @@ function starsFor(){
 }
 function campWinRewards(L,st,old){
   const rows=[['Vitória',15+Math.round(35*L.dv)],[`Estrelas (${st})`,8*st]];
-  if(!old)rows.push(['Primeira vez',25]);
+  if(!old){
+    rows.push(['Primeira vez',25]);
+    if(L.sec)rows.push(['Bônus do setor',35*L.sec]);
+    if(L.advanced)rows.push(['Campanha avançada',45]);
+  }
   let gems=0;
   if(L.boss&&!old){rows.push([`Chefe: ${L.boss.n}`,60+25*L.sec]);gems+=15+5*L.sec;
     if(L.boss.r==='emperor'){rows.push(['Coroa do Imperador',150]);gems+=25}}
@@ -1467,7 +1659,12 @@ function campWinRewards(L,st,old){
 function end(win,why){
   if(tut)tutEnd(win);
   if(clashMis>=1&&typeof trackMission==='function'){trackMission('clash',Math.floor(clashMis));clashMis=0}
-  running=false;targeting=null;let st=0,txt='',gemsWon=matchGems;const rows=[];
+  $('eStats').innerHTML=[['Planetas conquistados',report.caps],['Perdidos em combate',report.lost],['Maior território',report.peak+' / '+planets.length],['Naves enviadas',report.sent],['Abates em trânsito',Math.floor(report.clash)],['Habilidades',report.abilities]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  $('eResearch').hidden=!(win&&cur.kind==='camp'&&curIdx===0&&!cur.free);
+  $('eLeague').hidden=!['league','weekend'].includes(cur.kind);
+  $('eNewMap').hidden=cur.kind!=='sk';
+  $('eRetry').textContent=cur.kind==='sk'?'Repetir mapa':'Jogar de novo';
+  running=false;up=save.up;targeting=null;let st=0,txt='',gemsWon=matchGems;const rows=[];
   if(cur.free)return endFree(win);
   const kind=cur.kind;
   if(kind==='surv'){const w=world.wave||0,pb=save.surv.wave||0;
@@ -1479,11 +1676,26 @@ function end(win,why){
     if(!cur.lost)SS().perfect++;
     if(cur.obj==='core')SS().coreWins++;
     if(hasMod('fog'))SS().fogWins++;
-    if(kind==='camp'){const old=save.stars[curIdx]||0,pb=save.best[curIdx];save.stars[curIdx]=Math.max(old,st);save.unl=Math.max(save.unl,curIdx+1);
-      if(!pb||elR<pb)save.best[curIdx]=Math.round(elR);
+    if(kind==='camp'){
+      const run=progress(),old=run.stars[curIdx]||0,pb=run.best[curIdx];
+      run.stars[curIdx]=Math.max(old,st);run.unl=Math.max(run.unl,curIdx+1);
+      run.sec=Math.min(6,Math.floor(run.unl/15));
+      if(!pb||elR<pb)run.best[curIdx]=Math.round(elR);
       const cw=campWinRewards(cur,st,old);rows.push(...cw.rows);gemsWon+=cw.gems;
       if(cur.boss&&!SS().bosses.includes(cur.sec))SS().bosses.push(cur.sec);
+      if(cur.boss)awardPaint(cur.sec);
       txt=`Tempo ${fmt(elR)}.`+(pb&&elR<pb?' Novo recorde!':pb?` Recorde: ${fmt(pb)}.`:'')}
+    else if(kind==='league'||kind==='weekend'){
+      const league=weekTable(),time=Math.max(1,Math.round(elR*100));
+      txt='Tempo '+raceTime(time)+'.';
+      if(league.key!==cur.key)txt+=' Semana encerrada.';
+      else if(kind==='weekend'){
+        if(!league.weekend){league.weekend=true;rows.push(['Operação concluída',150]);gemsWon+=15}
+      }else{
+        if(!league.best){rows.push(['Estreia na liga',120]);gemsWon+=10}
+        if(!league.best||time<league.best){league.best=time;txt+=' Novo recorde da semana!'}
+      }
+    }
     else if(kind==='daily'){const k=cur.key,pb=save.daily.best[k];
       if(pb==null||elR<pb)save.daily.best[k]=Math.round(elR);
       if(pb==null){const sr=applyDailyStreak(k);SS().dailyWins++;
@@ -1494,6 +1706,10 @@ function end(win,why){
     if(!cur.lost&&kind!=='camp')rows.push(['Sem perder planetas',10]);
     if(typeof trackMission==='function')trackMission('wins',1)}
   else txt=why+' Dica: tome os neutros pequenos e as fábricas primeiro.';
+  if(win&&kind==='camp'&&cur.boss){
+    txt+=' · Pintura '+sectors[cur.sec][4]+' disponível no Hangar.';
+    if(curIdx===104)txt+=advanced?' A galáxia está livre!':' Campanha avançada liberada!';
+  }
   if(matchCoins)rows.push(['Capturas na partida',matchCoins]);
   finishEnd(rows,win?'Vitória!':'Derrota',win?'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>':'',txt,kind==='daily'?'Desafio diário':kind==='sk'?'Escaramuça':'Relatório de missão',gemsWon);
   $('eNext').hidden=!(win&&kind==='camp'&&curIdx<LV.length-1);
@@ -1516,16 +1732,16 @@ const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%6
 
 /* combate no caminho: frotas inimigas que se cruzam param e trocam tiros até uma ser destruída */
 const clashes=[];let clashSfx=0;
-function clashStep(dt){clashes.length=0;if(fleets.length<2)return;const R2=(S*.045)**2,P=fleets.map(fpos);
-  for(const f of fleets)f.fight=0;
+function clashStep(dt){clashes.length=0;for(const f of fleets)f.fight=0;
+  if(fleets.length<2)return;const R2=(S*.045)**2,P=fleets.map(fpos);
   for(let i=0;i<fleets.length;i++){const a=fleets[i];if(a.n<=0)continue;
     for(let j=i+1;j<fleets.length;j++){const b=fleets[j];if(a.o===b.o||b.n<=0)continue;
       if(cur.ally&&a.o>1&&b.o>1&&a.o!==5&&b.o!==5)continue;
       const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y;if(dx*dx+dy*dy>R2)continue;
       const m=Math.min(a.n,b.n),k=Math.min(m,dt*(8+.8*m));a.cb=(a.cb||0)+k;b.cb=(b.cb||0)+k;a.fight=b.fight=1;
-      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;clashMis+=k;if(clashMis>=5&&typeof trackMission==='function'){const mGain=Math.floor(clashMis);clashMis-=mGain;trackMission('clash',mGain)}if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
+      if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;clashMis+=k;report.clash+=k;if(clashMis>=5&&typeof trackMission==='function'){const mGain=Math.floor(clashMis);clashMis-=mGain;trackMission('clash',mGain)}if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
       clashes.push([P[i],P[j],a.o,b.o]);
-      if(Math.random()<.4){const t=Math.random(),x=P[i].x+(P[j].x-P[i].x)*t,y=P[i].y+(P[j].y-P[i].y)*t,an=Math.random()*6.28,v=30+Math.random()*80;
+      if(!save.lowFx&&Math.random()<.4){const t=Math.random(),x=P[i].x+(P[j].x-P[i].x)*t,y=P[i].y+(P[j].y-P[i].y)*t,an=Math.random()*6.28,v=30+Math.random()*80;
         parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:0,life:.25+Math.random()*.3,c:Math.random()<.5?COL[a.o]:'#fff',s:1.2+Math.random()*1.4})}}}
   if(clashes.length&&elR>clashSfx){clashSfx=elR+.22;sfx('clash',.12)}}
 function drawClashes(t){if(!clashes.length)return;X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
@@ -1543,14 +1759,28 @@ function update(rdt){
   energy=Math.min(ENERGY_MAX,energy+1.6*dt);
   if(cur.obj==='core'){const c=planets.find(p=>p.k==='core');cur.coreT=c&&c.o===1?(cur.coreT||0)+dt:0}
   worldStep(dt,rdt);aiQueueStep();
+  if(cur.obj==='survive'&&!cur.free&&!world.siege&&el>=cur.goal*.55){
+    world.siege=true;
+    const d=planets.filter(p=>p.o===1).sort((a,b)=>b.t-a.t)[0];
+    const enemy=planets.find(p=>p.o>=2&&p.o<=4);
+    if(d&&enemy){
+      const a={x:d.x<.5?-.04:1.04,y:d.y,r:0,k:'n',o:enemy.o};
+      const n=100+Math.round(dvOf()*32);
+      fleets.push({o:enemy.o,a,b:d,n,n0:n,loss:0,thr:1,p:0,v:dist(a,d)/10,sd:0});
+      banner('Cerco! Proteja o alvo com Escudo','#ffc940');sfx('alarm');
+    }
+  }
   for(const p of planets){if(!p.o){if(hasMod('rebels')&&p.t<cap(p)*.6)p.t+=rate(p)*.3*dt;continue}if(p.frozenT>0)continue;const c=cap(p);
     if(p.t<c)p.t=Math.min(c,p.t+rate(p)*dt);else p.t=Math.max(c,p.t-dt*2)}
   for(const[s,r]of routes){if(s.o!==1||!r.ds.length){routes.delete(s);continue}
     r.t+=dt;if(r.t<ROUTE_T)continue;r.t=0;
-    const n=Math.floor(s.t)-2,m=r.ds.length;if(n<1)continue;
+    const active=r.ds.filter(d=>inReach(s,d)&&!blocked(s,d));
+    if(active.length<r.ds.length&&!r.waiting)say('Rota em espera até o alvo voltar ao alcance');
+    r.waiting=active.length<r.ds.length;
+    const n=Math.floor(s.t)-2,m=active.length;if(!m)continue;if(n<1)continue;
     const per=Math.floor(n/m);
-    if(per>=1)for(const d of r.ds)send(s,d,per);
-    else for(let j=0;j<n;j++){send(s,r.ds[r.i%m],1);r.i++}}
+    if(per>=1)for(const d of active)send(s,d,per);
+    else for(let j=0;j<n;j++){send(s,active[r.i%m],1);r.i++}}
   clashStep(dt);
   for(let i=fleets.length-1;i>=0;i--){const f=fleets[i];let q=fpos(f);
     if(!f.fight)f.p+=f.v*(inNeb(q.x,q.y)?(bossIs('fast')&&f.o===2?.75:.45):1)*dt/Math.max(1,dist(f.a,f.b));q=fpos(f);
@@ -1561,8 +1791,8 @@ function update(rdt){
     if(f.n<=0){const byHole=(f.drain||0)>=(f.cb||0);burst(q.x,q.y,byHole?'#c08bff':COL[f.o],byHole?20:16);
       if(f.o===1&&byHole)say('Uma frota foi engolida pelo buraco negro!');fleets.splice(i,1);continue}
     if(f.p>=1){arrive(f);fleets.splice(i,1)}}
-  if(!cur.aiOff)for(let o=2;o<=cur.e+1;o++){aiT[o]-=dt;if(aiT[o]<=0){const empPace=bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?.55:.68):1;aiT[o]=D().int*(.7+Math.random()*.6)*(bossIs('fast')&&o===2?.5:1)*empPace;ai(o)}
-    if(!cur.fix&&planets.some(p=>p.o===o)&&(mind[o].t-=dt)<=0){mind[o].t=D().think*(.8+Math.random()*.4);think(o)}}
+  if(!cur.aiOff)for(let o=2;o<=cur.e+1;o++){aiT[o]-=dt;if(aiT[o]<=0){const empPace=bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?.55:.68):1;aiT[o]=D().int*(.7+decision()*.6)*(bossIs('fast')&&o===2?.5:1)*empPace;ai(o)}
+    if(!cur.fix&&planets.some(p=>p.o===o)&&(mind[o].t-=dt)<=0){mind[o].t=D().think*(.8+decision()*.4);think(o)}}
   for(let i=toasts.length-1;i>=0;i--)if((toasts[i].t-=rdt)<=0)toasts.splice(i,1);
   fxStep(rdt);check();
 }
@@ -1718,7 +1948,10 @@ function hull(g,st,s,c){
       g.fillStyle=hi;g.beginPath();g.ellipse(s*.32,0,s*.28,s*.11,0,0,7);g.fill()}
 }
 function planetSkin(g,k,x,y,r,t){g.save();
-  if(k==='ouro'){g.strokeStyle='rgba(255,201,64,.95)';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,r*1.6,r*.38,-.3,0,7);g.stroke();
+  if(/^boss[0-6]$/.test(k)){
+    const i=Number(k[4]);g.strokeStyle=sectors[i][0];g.lineWidth=Math.max(2,r*.15);g.shadowBlur=8;g.shadowColor=g.strokeStyle;
+    for(let j=0;j<i+3;j++){const a=t*.45+j*6.283/(i+3);g.beginPath();g.arc(x,y,r+5,a,a+4.4/(i+3));g.stroke()}
+  }else if(k==='ouro'){g.strokeStyle='rgba(255,201,64,.95)';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,r*1.6,r*.38,-.3,0,7);g.stroke();
     g.strokeStyle='rgba(255,240,180,.6)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,r*1.78,r*.45,-.3,0,7);g.stroke();
     g.fillStyle='#fff6d8';for(let i=0;i<5;i++){const a=t*.8+i*1.26,s=1.5+Math.sin(t*5+i)*1.1,ex=Math.cos(a)*r*1.6,ey=Math.sin(a)*r*.38;
       g.fillRect(x+ex*Math.cos(-.3)-ey*Math.sin(-.3)-s/2,y+ex*Math.sin(-.3)+ey*Math.cos(-.3)-s/2,s,s)}}
@@ -1760,8 +1993,8 @@ function planetDraw(p,hi,t){
   const hid=(fogVis&&!fogVis.has(p))||(bossIs('ghost')&&p.o===2);
   const x=px(p),y=py(p),r=rad(p),c=COL[p.o];
   if(p.k==='rele'){X.strokeStyle=c;X.globalAlpha=.5;X.lineWidth=2;X.beginPath();X.ellipse(x,y,r*1.75,r*.45,-.35,Math.PI,Math.PI*2);X.stroke();X.globalAlpha=1}
-  if(!hid)orbit(p,t,false);
-  const fl=p.flash||0;
+  if(!save.lowFx&&!hid)orbit(p,t,false);
+  const fl=save.lowFx?0:p.flash||0;
   X.save();X.shadowColor=c;X.shadowBlur=(hi?34:p.o?22:8)+fl*45;X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.restore();
   X.drawImage(skin(p),x-r-.5,y-r-.5,r*2+1,r*2+1);
   if(fl>0){X.globalCompositeOperation='lighter';X.fillStyle=hexA(c,fl*.7);X.beginPath();X.arc(x,y,r,0,7);X.fill();
@@ -1778,7 +2011,7 @@ function planetDraw(p,hi,t){
   if(p.k==='core'){const pu=.5+.5*Math.sin(t*2.5);X.strokeStyle=hexA('#ffc940',.45+.4*pu);X.lineWidth=3;X.beginPath();X.arc(x,y,r+6+pu*3,0,7);X.stroke();
     X.fillStyle='#ffc940';for(let i=0;i<8;i++){const a=t*.4+i*.785;X.fillRect(x+Math.cos(a)*(r+14)-1.5,y+Math.sin(a)*(r+14)-1.5,3,3)}}
   if(p.k==='fab'){X.strokeStyle=c;X.lineWidth=2.5;X.setLineDash([3,5]);X.lineDashOffset=-t*10;X.beginPath();X.arc(x,y,r+4,0,7);X.stroke();X.setLineDash([])}
-  if(!hid)orbit(p,t,true);
+  if(!save.lowFx&&!hid)orbit(p,t,true);
   if(p.sh>0&&p.shMax){const a=p.sh/p.shMax;X.strokeStyle=hexA('#ff5470',.25+.55*a);X.lineWidth=2;X.beginPath();
     for(let i=0;i<=6;i++){const an=i*1.047-t*.3,rr=r+13;X[i?'lineTo':'moveTo'](x+Math.cos(an)*rr,y+Math.sin(an)*rr)}X.stroke();X.fillStyle=hexA('#ff5470',.07*a);X.fill()}
   if(p.shieldT>0){const pu=.5+.5*Math.sin(t*6);X.strokeStyle=`rgba(127,227,255,${.55+.35*pu})`;X.lineWidth=2.5;X.beginPath();X.arc(x,y,r+12,0,7);X.stroke();
@@ -1798,10 +2031,11 @@ function planetDraw(p,hi,t){
   const lv=p.lv||0,lm=lvMax(p);
   if(lv>0&&!hid){X.strokeStyle=c;X.lineWidth=1.6;for(let i=0;i<lv;i++){const rr=r+4+i*3.5,a0=t*(.5+i*.2)*(i%2?-1:1);X.globalAlpha=.75-i*.15;
     for(let k=0;k<3;k++){X.beginPath();X.arc(x,y,rr,a0+k*2.094,a0+k*2.094+1.3);X.stroke()}}X.globalAlpha=1}
-  const fs=Math.max(12,r*.55)|0;X.font=`700 ${fs}px "Chakra Petch",sans-serif`;X.textAlign='center';X.textBaseline='middle';
+  const fs=Math.max(11/cam.z,r*.55)|0;X.font=`700 ${fs}px "Chakra Petch",sans-serif`;X.textAlign='center';X.textBaseline='middle';
   const txt=hid?'?':Math.floor(p.t),w=X.measureText(txt).width+10;
   X.fillStyle='rgba(4,7,16,.55)';X.beginPath();X.roundRect?X.roundRect(x-w/2,y-fs*.65,w,fs*1.3,fs*.65):X.rect(x-w/2,y-fs*.65,w,fs*1.3);X.fill();
   X.fillStyle='#fff';X.fillText(txt,x,y+1);
+  if(p.o){X.fillStyle=c;X.fillText(FACTION[p.o],x-Math.max(r*.8,fs),y-Math.max(r*.8,fs*.85))}
   if(lm&&!hid&&(lv>0||p.o===1)){const sz=3.2,gap=9,y0=y+fs*.65+6,x0=x-(lm-1)*gap/2;
     for(let i=0;i<lm;i++){const cx=x0+i*gap;X.beginPath();X.moveTo(cx,y0-sz);X.lineTo(cx+sz,y0);X.lineTo(cx,y0+sz);X.lineTo(cx-sz,y0);X.closePath();
       if(i<lv){X.fillStyle='#ffc940';X.fill()}else{X.strokeStyle='rgba(255,255,255,.5)';X.lineWidth=1;X.stroke()}}}
@@ -1849,7 +2083,7 @@ function draw(t){
   if(beltC)X.drawImage(beltC,0,0,W,H);
   drawWorldBack(t);
   X.lineWidth=3;X.setLineDash([10,9]);X.lineDashOffset=-t*30;X.strokeStyle='rgba(62,198,255,.55)';X.fillStyle='rgba(62,198,255,.8)';
-  for(const[s,r]of routes)for(const d of r.ds){X.beginPath();X.moveTo(px(s),py(s));X.lineTo(px(d),py(d));X.stroke()}
+  for(const[s,r]of routes)for(const d of r.ds){X.strokeStyle=inReach(s,d)&&!blocked(s,d)?'rgba(62,198,255,.55)':'rgba(255,171,75,.55)';X.beginPath();X.moveTo(px(s),py(s));X.lineTo(px(d),py(d));X.stroke()}
   X.setLineDash([]);for(const[s,r]of routes)for(const d of r.ds)arrowTo(px(s),py(s),px(d),py(d),rad(d)+8);
   const tgt=ptr&&sel.length?at(ptr.x,ptr.y):null;
   const srcs=sel.length?sel:tapSel?[tapSel]:[];
@@ -1887,7 +2121,7 @@ function draw(t){
   toasts.slice(-3).forEach((m,i)=>{const w=Math.min(VW-20,X.measureText(m.txt).width+24),y=20+i*30;
     X.globalAlpha=Math.min(1,m.t);X.fillStyle='rgba(5,8,18,.85)';X.beginPath();
     X.roundRect?X.roundRect(VW/2-w/2,y-12,w,24,12):X.rect(VW/2-w/2,y-12,w,24);X.fill();
-    X.fillStyle=COL[m.o];X.fillText(m.txt,VW/2,y+1);X.globalAlpha=1});
+    X.fillStyle=COL[m.o];X.fillText(m.txt,VW/2,y+1,VW-32);X.globalAlpha=1});
 }
 function hud(){fitUI();
   const tot=[0,0,0,0,0,0];for(const p of planets)if(p.o)tot[p.o]+=p.t;for(const f of fleets)tot[f.o]+=f.n;
@@ -1895,12 +2129,15 @@ function hud(){fitUI();
   $('bar').innerHTML=tot.map((v,o)=>o&&v?`<i style="width:${v/sum*100}%;background:${COL[o]}"></i>`:'').join('');
   $('coinHud').textContent=money(save.coins+(running?matchCoins:0));
   if(!cur){$('domPct').textContent='—';return}
-  $('domPct').textContent=Math.round(tot[1]/sum*100)+'%';
+  const survival=cur.obj==='surv';
+  $('domLabel').textContent=survival?'Planetas':'Tropas';
+  if(survival)$('bar').innerHTML='<i style="background:#3ec6ff;width:'+mineN()/planets.length*100+'%"></i>';
+  $('domPct').textContent=survival?mineN()+'/'+planets.length:Math.round(tot[1]/sum*100)+'%';
   $('obj').textContent=objText();
   let ch='';if(cur.boss&&alive(2))ch+=`<span class="tag" style="color:#ffc940"><i></i>Chefe: ${cur.boss.n}</span>`;
   if(stormOn())ch+=`<span class="tag" style="color:#ff9f43"><i></i>Tempestade</span>`;
   if(cur.obj==='surv')ch+=`<span class="tag" style="color:#ff9f43"><i></i>Recorde: onda ${save.surv.wave||0}</span>`;
-  for(let o=2;o<=cur.e+1;o++)if(alive(o))ch+=`<span class="tag" style="color:${COL[o]}"><i></i>${PN[mind[o].p]}</span>`;
+  for(let o=2;o<=cur.e+1;o++)if(alive(o))ch+=`<span class="tag" style="color:${COL[o]}">${FACTION[o]} ${PN[mind[o].p]}</span>`;
   if($('ais').innerHTML!==ch)$('ais').innerHTML=ch;
   abilUI();
   $('clock').textContent=cur.obj==='surv'?fmt(elR):cur.free?fmt(elR):cur.obj==='survive'?fmt((cur.goal-el)/TS()):cur.lim?fmt((cur.lim-el)/TS()):fmt(elR);
@@ -1918,17 +2155,23 @@ function endFree(win){
   $('eCont').hidden=true;$('b2x').hidden=true;lastEndTotal=0;doubledEnd=false;$('eNext').hidden=!(curIdx>=0&&curIdx<LV.length-1);show('vEnd');achCheck()}
 function objText(){const L=cur;
   if(L.free)return 'Dominar o restante';
-  if(L.obj==='surv')return world.wave?`Onda ${world.wave} · próxima ${fmt(world.waveT/TS())}`:`1ª onda em ${fmt(world.waveT/TS())}`;
+  if(L.obj==='surv')return 'Onda '+(world.wave+1)+' '+['←','→','↑','↓'][world.edge]+' '+fmt(world.waveT/TS());
   return L.obj==='all'?'Eliminar todos':L.obj==='kill'?`Eliminar ${NAME[L.goal]}`:
-    L.obj==='hold'?`Controlar planetas · ${mineN()}/${L.goal}`:L.obj==='core'?`Segurar o Núcleo · ${Math.round(Math.min(1,(L.coreT||0)/L.goal)*100)}%`:'Sobreviver até zerar'}
+    L.obj==='hold'?`${mineN()}/${L.goal} planetas`:L.obj==='core'?`Núcleo ${Math.round(Math.min(1,(L.coreT||0)/L.goal)*100)}%`:'Sobreviver até zerar'}
 
-let last=performance.now(),hudT=0;
+let last=performance.now(),hudT=0,matchStep=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(running&&!paused)update(dt);if(!paused)gT+=dt*TS();draw(t/1000);tutTick();musicTick();
+  if(running&&!paused){
+    if(cur.fixed){
+      matchStep+=dt;
+      while(matchStep>=1/60&&running){update(1/60);matchStep-=1/60}
+    }else update(dt);
+  }
+  if(!paused)gT+=dt*TS();draw(t/1000);tutTick();musicTick();
   if((hudT-=dt)<=0){hudT=.25;hud()}requestAnimationFrame(loop)}
 
 /* câmera: pinça para zoom, um dedo no vazio para mover o mapa */
-const ZMAX=2.2,zMin=()=>Math.min(1,VW/W,VH/H);
+const ZMAX=2.2,zMin=()=>Math.min(1.8,VW/W,VH/H);
 function clampCam(){const z=cam.z,ww=W*z,hh=H*z,m=40;
   cam.ox=ww<=VW?(VW-ww)/2:Math.min(m,Math.max(VW-ww-m,cam.ox));
   cam.oy=hh<=VH?(VH-hh)/2:Math.min(m,Math.max(VH-hh-m,cam.oy))}
@@ -1936,9 +2179,9 @@ function zoomAt(z,sx,sy){const wx=(sx-cam.ox)/cam.z,wy=(sy-cam.oy)/cam.z;cam.z=M
 function camFit(){cam.z=zMin();clampCam();fitUI()}
 function camHome(z){const h=planets.find(p=>p.o===1)||planets[0];cam.z=Math.max(zMin(),Math.min(ZMAX,z));
   cam.ox=VW/2-(h?px(h):W/2)*cam.z;cam.oy=VH/2-(h?py(h):H/2)*cam.z;clampCam();fitUI()}
-function toggleFit(){if(cam.z>zMin()+.02)camFit();else camHome(1)}
-function camInit(){if(mapK>1)camHome(Math.max(zMin(),.85));else camFit()}
-function fitUI(){const b=$('bFit');if(b)b.hidden=!(running&&(mapK>1||cam.z>1.02))}
+function toggleFit(){if(cam.z>zMin()+.02)camFit();else camHome(Math.min(ZMAX,zMin()*mapK))}
+function camInit(){if(mapK>1)camHome(Math.min(ZMAX,zMin()*mapK*.9));else camFit()}
+function fitUI(){const b=$('bFit');if(b)b.hidden=!(running&&(mapK>1||cam.z>zMin()+.02))}
 const toScr=(x,y)=>({x:x*cam.z+cam.ox,y:y*cam.z+cam.oy});
 
 /* entrada */
@@ -1983,32 +2226,42 @@ C.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);
   if(swallow){swallow=false;return}if(!running||paused)return;
   if(pan){const pm=pan.moved;pan=null;if(pm)return}
   const q=pos(e),p=at(q.x,q.y);
+  if(tapSel&&tapSel.o!==1)tapSel=null;
   if(!moved){
     if(!p&&!tapSel){const n=performance.now();if(n-lastTap<320){toggleFit();lastTap=0}else lastTap=n}
     if(tapSel&&p&&p!==tapSel){act(tapSel,p);tapSel=null}
     else if(p&&p.o===1&&p===tapSel){if((p.lv||0)<lvMax(p)){if(upgrade(p))tapSel=null}else tapSel=null}
     else if(p&&p.o===1&&routes.has(p)&&!tapSel)routes.delete(p);
     else if(p&&p.o===1)tapSel=p;else tapSel=null;
-  }else if(p){if(sel.filter(s=>s!==p).length>=2)tutF.multi=1;for(const s of sel)act(s,p);tapSel=null}
+  }else if(p){if(sel.filter(s=>s!==p).length>=2)tutF.multi=1;for(const s of sel)if(s.o===1)act(s,p);tapSel=null}
   sel=[];ptr=null});
 C.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)gest=null;if(!ptrs.size)gestLock=false;pan=null;sel=[];ptr=null});
 C.addEventListener('wheel',e=>{if(!running)return;e.preventDefault();const q=spos(e);zoomAt(cam.z*Math.exp(-e.deltaY*.0015),q.x,q.y)},{passive:false});
 $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 
 /* telas */
-const VIEWS=['vHome','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vChest','vLogin'];
-function show(id){for(const v of VIEWS)$(v).hidden=v!==id}
-function home(){if(tut)tutEnd(false);running=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
+const VIEWS=['vHome','vLeague','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vDaily','vSurv','vCol','vRec','vSet','vMissions','vChest','vLogin'];
+function show(id){
+  for(const v of VIEWS)$(v).hidden=v!==id;
+  if(id)$(id).scrollTop=0;
+  if(tut)$('tutBox').hidden=!!id;
+  if(id)$('tutPtr').hidden=true;
+}
+function home(){advanced=false;up=save.up;if(tut)tutEnd(false);running=false;paused=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
   $('hTitle').textContent='Comandante · '+titleText();
-  const dailyNew=save.daily.best[dayKey()]==null;
+  const intro=!save.unl&&!save.tut[0];
+  $('otherModes').hidden=!intro;
+  $('primaryText').textContent=intro?'Começar treinamento':'JOGAR';
+  const dailyNew=!intro&&save.daily.best[dayKey()]==null;
   if($('hDailyB'))$('hDailyB').hidden=!dailyNew;
   if($('hPlayB'))$('hPlayB').hidden=!dailyNew;
   const nextM=Math.min(save.unl+1,LV.length),secN=Math.min(SECT.length,Math.floor(Math.min(save.unl,LV.length-1)/15)+1);
-  if($('hPlaySub'))$('hPlaySub').textContent=`Setor ${secN} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
+  if($('hPlaySub'))$('hPlaySub').textContent=intro?'Primeiro contato · missão 1':`Setor ${secN} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
   const mc=readyMissionCount(dayKey());if($('hMissB')){$('hMissB').hidden=!mc;$('hMissB').textContent=mc}
   if($('hLoginB'))$('hLoginB').hidden=save.login.last===dayKey();
   hud();abilUI();show('vHome')}
-function playScreen(){
+function playScreen(){advanced=false;
+  $('leagueNote').textContent=isWeekend()?'Operação de fim de semana ativa':'Compare tempos com amigos';
   const nextM=Math.min(save.unl+1,LV.length),secIdx=Math.min(SECT.length-1,Math.floor(Math.min(save.unl,LV.length-1)/15));
   if($('mCampSub'))$('mCampSub').textContent=`${SECT[secIdx]} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
   const k=dayKey(),pb=save.daily.best[k];
@@ -2020,15 +2273,33 @@ function playScreen(){
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='play'?playScreen():home());
 
 function stars(n){return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'}
+const sectors=[
+  ['#258bcf','Os estaleiros de Íris silenciaram. Reabra o corredor de suprimentos antes que o Colosso termine sua salva.','A primeira salva foi só um aviso.','A forja pulsa antes de disparar. Guarde energia para congelar a capital.','Brasa'],
+  ['#12b89a','Um comboio desapareceu na fronteira. Cada sinal que escapa do bloqueio alimenta a rede de Aegis.','Uma muralha cai. A rede permanece.','Derrube os escudos com Choque e faça suas frotas chegarem juntas.','Égide'],
+  ['#dc4161','Sinais vermelhos se multiplicam dentro das nuvens. Tome os relés antes que o Enxame feche a passagem.','Enquanto você mira uma nave, dez já partiram.','As nuvens atrasam sua frota. Defenda a frente com fortalezas e Escudo.','Enxame'],
+  ['#499de4','Os vigias do gelo detectaram rastros sem naves. Siga os clarões para localizar os postos do Fantasma.','Você viu a partida. Não verá a chegada.','Deixe reservas nas fronteiras. O Fantasma teleporta reforços.','Miragem'],
+  ['#ad47c9','O último farol do Abismo está perdendo energia. Ataque à distância para manter a frota fora do dreno.','Cada nave sua vai alimentar a minha estrela.','Use relés para atacar de longe. Proteja os vizinhos do Vampiro com Escudo.','Eclipse'],
+  ['#40a354','As bases da Coroa crescem de novo após cada queda. Encontre a capital da Hidra antes de atacar seus postos.','Arranque uma cabeça e a Coroa me devolverá duas.','Congele a capital antes das conquistas para bloquear a regeneração.','Regente'],
+  ['#dc9226','O caminho até o trono está aberto. Atravesse as muralhas dos generais e force o Imperador a revelar a Guarda Real.','Meu último decreto já leva o nome do seu planeta.','Quebre a defesa da capital em etapas. Reserve um Escudo para o Decreto Orbital.','Coroa']
+];
+const sectorXY=[[26,85],[69,42],[117,80],[160,28],[203,70],[251,38],[294,84]];
 function levels(){
-  $('lvStars').textContent=starSum();$('lvMax').textContent=LV.length*3;
-  const sec=Math.min(save.sec??Math.floor(save.unl/15),Math.floor(save.unl/15));
-  $('lvTabs').innerHTML=SECT.map((n,k)=>`<button data-s="${k}" class="${k===sec?'on':''}" ${k*15>save.unl?'disabled':''} aria-label="${n}">${k+1}</button>`).join('');
-  $('lvSect').textContent=SECT[sec];
-  $('lvGrid').innerHTML=LV.map((L,i)=>i<sec*15||i>=sec*15+15?'':`<button class="lv${L.boss?' boss':''}" data-i="${i}" ${i>save.unl?'disabled':''}><b>${i+1}</b><small>${L.boss?'Chefe · ':''}${L.n}</small><span class="st">${i>save.unl?'bloqueada':stars(save.stars[i]||0)}</span></button>`).join('');
-  show('vLevels')}
+  const run=progress(),sec=Math.min(6,run.sec??Math.floor(run.unl/15),Math.floor(run.unl/15));
+  $('lvStars').textContent=run.stars.reduce((a,v)=>a+(v||0),0);$('lvMax').textContent=LV.length*3;
+  $('switchCampaign').hidden=save.unl<105;
+  $('switchCampaign').textContent=advanced?'Voltar à campanha original':'Jogar campanha avançada';
+  $('lvTabs').innerHTML=SECT.map((n,k)=>{
+    const [x,y]=sectorXY[k];
+    return `<button style="--star:${sectors[k][0]};left:${x/3.2}%;top:${y/1.26}%" data-s="${k}" class="${k===sec?'on':''}" ${k*15>run.unl?'disabled':''} aria-label="${n}" aria-pressed="${k===sec}">${k+1}</button>`;
+  }).join('');
+  $('lvSect').textContent=(advanced?'Avançada · ':'')+SECT[sec];
+  $('sectorStory').textContent=sectors[sec][1];
+  $('lvGrid').innerHTML=LV.map((L,i)=>L.sec!==sec?'':`<button class="lv${L.boss?' boss':''}" data-i="${i}" ${i>run.unl?'disabled':''}><b>${i+1}</b><small>${L.boss?'♛ '+L.boss.n:L.n}</small><span class="st">${i>run.unl?'bloqueada':stars(run.stars[i]||0)}</span></button>`).join('');
+  show('vLevels')
+}
+$('switchCampaign').onclick=()=>{if(save.unl===105){advanced=!advanced;levels()}};
 $('lvGrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)brief(+b.dataset.i)};
-$('lvTabs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){save.sec=+b.dataset.s;store();levels()}};
+$('lvTabs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){progress().sec=+b.dataset.s;store();levels()}};
 
 const ICON={
  fab:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="7" fill="#7d8699"/><g fill="#cfd6e6"><circle cx="15" cy="3.5" r="2.3"/><circle cx="25" cy="20.5" r="2.3"/><circle cx="5" cy="20.5" r="2.3"/></g></svg>',
@@ -2036,13 +2307,18 @@ const ICON={
  forte:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="7" fill="#7d8699"/><path d="M15 2l11.3 6.5v13L15 28 3.7 21.5v-13z" fill="none" stroke="#cfd6e6" stroke-width="2"/></svg>',
  rele:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="7" fill="#7d8699"/><ellipse cx="15" cy="15" rx="14" ry="4" fill="none" stroke="#cfd6e6" stroke-width="2" transform="rotate(-20 15 15)"/></svg>'};
 const TYD={core:'Núcleo — planeta gigante no centro, produz 50% a mais e é mais resistente',fab:'Fábrica — produz quase o dobro',forte:'Fortaleza — recebe só 60% do dano',rele:'Relé — naves saem 70% mais rápido'};
-function brief(i){curIdx=i;const L=LV[i];
+function brief(i){curIdx=i;const L=campaignLevel(i);
   $('bNum').textContent=`${SECT[L.sec]} · missão ${i+1} de ${LV.length} · ${dLabel(L.dv)} · força ${Math.round(L.dv*100)}%`;
-  $('bName').textContent=L.n;$('bText').textContent=L.txt;
-  const goal=L.obj==='core'?'Objetivo: tomar o Núcleo e segurar por '+fmt(L.goal/TS())+` · 3★ em até ${fmt(L.par/TS())}`:L.obj==='survive'?'Objetivo: sobreviver '+fmt(L.goal/TS()):'Objetivo: '+(L.obj==='all'?'eliminar todos':L.obj==='kill'?'eliminar o '+NAME[L.goal]:`controlar ${L.goal} planetas`)+(L.lim?' em até '+fmt(L.lim/TS()):'')+` · 3★ em até ${fmt(L.par/TS())}`;
+  const story=sectors[L.sec];
+  $('bName').textContent=L.n;
+  $('bText').textContent=L.boss?L.boss.n+' — “'+story[2]+'”':(i%15===13?story[3]+' ':'')+L.txt;
+  if(advanced)$('bNum').textContent='Avançada · '+$('bNum').textContent;
+  const goal=L.obj==='core'?'Objetivo: tomar o Núcleo e segurar por '+fmt(L.goal/TS())+` · 3★ em até ${fmt(L.par/TS())}`:L.obj==='survive'?'Sobreviva por '+fmt(L.goal/TS())+'. No fim, controle 20% dos planetas para 2★ ou 40% para 3★.':'Objetivo: '+(L.obj==='all'?'eliminar todos':L.obj==='kill'?'eliminar o '+NAME[L.goal]:`controlar ${L.goal} planetas`)+(L.lim?' em até '+fmt(L.lim/TS()):'')+` · 3★ em até ${fmt(L.par/TS())}`;
   let h=`<div><b>${goal}</b></div>`;
   if(L.boss)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 22V10l6 6 5-9 5 9 6-6v12z" fill="#ffc940"/></svg><span><b>Chefe: ${L.boss.n}</b> — ${L.boss.d}</span></div>`;
-  if(save.best[i])h+=`<div><span class="dot" style="background:#3ec6ff"></span>Seu recorde nesta missão: ${fmt(save.best[i])}</div>`;
+  if(L.boss)h+='<div>'+story[3]+' Pintura exclusiva · '+story[4]+'.</div>';
+  if(advanced)h+='<div>Nova rota, IA reforçada e planetas neutros mais resistentes.</div>';
+  if(progress().best[i])h+=`<div><span class="dot" style="background:#3ec6ff"></span>Seu recorde nesta missão: ${fmt(progress().best[i])}</div>`;
   if(i<3)h+=`<div><span class="dot" style="background:#3ec6ff"></span>Habilidades (embaixo do mapa) usam Energia Tática recarregada durante a partida: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.</div>`;
   for(let o=2;o<=L.e+1;o++)h+=`<div><span class="dot" style="background:${COL[o]}"></span>${NAME[o]} começa ${PERS[(L.pers||[])[o-2]||'bal']}</div>`;
   if(i<4)h+=`<div>Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.</div>`;
@@ -2054,20 +2330,33 @@ function brief(i){curIdx=i;const L=LV[i];
   if(L.ally)h+=`<div><span class="dot" style="background:#ff5470"></span>Aliança: os inimigos não se atacam — todos vêm atrás de você.</div>`;
   if((L.mapK||1)>1)h+=`<div><span class="dot" style="background:#3ec6ff"></span>Mapa grande (${Math.round((L.mapK)*100)}%): faça pinça para zoom e arraste no espaço vazio para mover a câmera.</div>`;
   if(L.ex)h+=`<div><span class="dot" style="background:#b07cff"></span>Cada inimigo já começa com ${L.ex} planetas extras.</div>`;
+  if(L.obj==='survive')h+='<div>Uma frota de cerco virá pela borda. Expanda ou use Escudo quando ela se aproximar.</div>';
+  h+='<div>'+enemyTraits(L.dv)+'</div>';
   if(L.dv>=.6)h+=`<div><span class="dot" style="background:#ff5470"></span>Inimigos de elite: coordenam ataques com vários planetas e podem usar um escudo de emergência de tempos em tempos.</div>`;
   if(L.belts&&L.belts.length)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><g fill="#8b7d6d"><path d="M5 12l4-3 4 2 1 4-4 3-4-2z"/><path d="M16 17l3-2 4 1 1 3-3 3-4-1z"/><path d="M19 6l3-1 2 2-1 3-3 0z"/></g></svg>Cinturão de asteroides — bloqueia envios que cruzem por ele. Contorne pelas passagens.</div>`;
   if(L.tut!=null){h=`<div><b>${goal}</b></div><div><span class="dot" style="background:#ffc940"></span>${save.tut[L.tut]?'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Configurações.':'Esta missão tem um tutorial guiado, passo a passo.'}</div>`}
   $('bStart').textContent=L.tut!=null&&!save.tut[L.tut]?'Começar treinamento':'Começar';
   $('bInfo').innerHTML=h;show('vBrief')}
 $('bBack').onclick=levels;
-function start(L){if(tut)tutEnd(false);
-  if((L.mapK||1)>1&&!L._sc){const k=L.mapK,a=k*k*.8;L._sc=1;L.pl=Math.round(L.pl*a);
-    if(L.ty){const t={};for(const[x,n]of Object.entries(L.ty))t[x]=Math.round(n*k);L.ty=t}
-    if(L.obj==='hold')L.goal=Math.round(L.goal*a)}L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;clashMis=0;abilCd={};targeting=null;gen(L);if(L.obj==='hold')L.goal=Math.min(L.goal,planets.length-1);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
+function start(L){if(tut)tutEnd(false);ptrs.clear();ptr=pan=gest=null;swallow=gestLock=false;
+  L=scaledMap(L);matchStep=0;
+  up=L.fixed?blankUp:save.up;
+  document.querySelectorAll('#vPause .optT button').forEach(b=>{
+    b.disabled=!!L.fixed;
+    b.classList.toggle('on',+b.dataset.v===(L.fixed ? .45 : save.ts));
+  });
+  L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;report={caps:0,lost:0,sent:0,abilities:0,clash:0,peak:1};matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;clashMis=0;abilCd={};targeting=null;gen(L);running=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
   applyControlDefaults(!!tut);
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
-$('bStart').onclick=()=>start(Object.assign({seed:1000+curIdx*7919},LV[curIdx]));
+function campaignLevel(i){
+  const L=LV[i];
+  if(!advanced)return scaledMap({...L,seed:1000+i*7919});
+  return scaledMap({...L,advanced:true,tut:null,fix:0,seed:500000+i*7919,
+    dv:Math.min(1,L.dv+.22),neu:L.neu*1.2,ex:Math.max(1,L.ex||0),par:Math.round((L.par||240)*.9)});
+
+}
+$('bStart').onclick=()=>start(campaignLevel(curIdx));
 
 function opts(id,key){const box=$(id);
   const paint=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===save[key]));
@@ -2087,7 +2376,7 @@ document.querySelectorAll('.optT').forEach(box=>{const paint=()=>document.queryS
   box.onclick=e=>{const b=e.target.closest('button');if(b){save.ts=+b.dataset.v;store();paint();if(cur){hud();$('pObj')&&running&&($('pObj').textContent=objText())}}};paint()});
 $('skGo').onclick=()=>{curIdx=-1;const e=save.e,n=12+e*2+Math.min(4,Math.floor(VW*VH/120000));
   const mods=[];if(save.skx){if(Math.random()<.7)mods.push(LIVE[Math.random()*4|0]);if(Math.random()<.6)mods.push(EVT[Math.random()*3|0])}
-  start({n:'Escaramuça',mapK:[1,1.4,1.8][save.msz||0],e,ai:save.d,dv:[.2,.45,.72,1][save.d],belts:mods.includes('orbit')?[]:BELTS[['','A','B','C','D','E','F'][Math.random()*7|0]]||[],pl:n,neu:1+.08*save.d,obj:'all',par:240,ty:{fab:2,forte:2,rele:2},
+  start({n:'Escaramuça',homeSeed:1+Math.floor(Math.random()*1e9),mapK:[1,1.4,1.8][save.msz||0],e,ai:save.d,dv:[.2,.45,.72,1][save.d],belts:mods.includes('orbit')?[]:BELTS[['','A','B','C','D','E','F'][Math.random()*7|0]]||[],pl:n,neu:1+.08*save.d,obj:'all',par:240,ty:{fab:2,forte:2,rele:2},
     mods,pers:['agg','exp','def'].sort(()=>Math.random()-.5),seed:Math.random()*1e9|0})};
 
 function research(){$('rPts').textContent=money(save.coins);if($('gemHud'))$('gemHud').textContent=money(save.gems||0);
@@ -2099,7 +2388,11 @@ $('rList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
 $('rReset').onclick=()=>{let spent=0;for(const u of UPS)spent+=paid(up[u.k]);if(!spent)return;
   const back=Math.round(spent*.8);if(!confirm(`Reembolsar pesquisas por ${money(back)} moedas (80% do valor gasto)?`))return;
   save.coins+=back;for(const u of UPS)up[u.k]=0;store();research()};
-$('hPlay').onclick=playScreen;
+$('otherModes').onclick=playScreen;
+$('hPlay').onclick=()=>{
+  if(!save.unl&&!save.tut[0]){advanced=false;brief(0);$('bStart').click()}
+  else playScreen();
+};
 $('hCamp').onclick=levels;$('hSk').onclick=()=>show('vSk');$('hRes').onclick=research;
 $('hDaily').onclick=dailyScreen;$('dGo').onclick=startDaily;$('hSurv').onclick=survScreen;$('sGo').onclick=startSurv;
 $('hCol').onclick=()=>collection('ship');$('hSet').onclick=settings;$('setTut').onclick=redoTutorial;$('hRec').onclick=records;
@@ -2108,13 +2401,15 @@ $('b2x').onclick=()=>{if(doubledEnd||!lastEndTotal||!AdBridge.available())return
   AdBridge.showRewarded('end_2x',()=>{doubledEnd=true;save.coins+=lastEndTotal;store();sfx('coin');$('eTot').textContent=money(lastEndTotal*2);$('b2x').textContent='Recompensa dobrada!';hud()},()=>{$('b2x').disabled=false})};
 
 $('eCont').onclick=()=>{cur.free=true;matchCoins=0;running=true;paused=false;show(null);hud()};
-$('eNext').onclick=()=>{save.sec=Math.floor((curIdx+1)/15);store();brief(curIdx+1)};
-const _oldNext=()=>brief(curIdx+1);
-function retry(){paused=false;const k=cur&&cur.kind;k==='camp'?brief(curIdx):k==='daily'?startDaily():k==='surv'?startSurv():$('skGo').onclick()}
+$('eNext').onclick=()=>{progress().sec=Math.floor((curIdx+1)/15);store();brief(curIdx+1)};
+function retry(){if(tut)tutEnd(false);running=false;paused=false;const k=cur&&cur.kind;k==='league'||k==='weekend'?startLeague(k==='weekend'):k==='camp'?brief(curIdx):k==='daily'?startDaily():k==='surv'?startSurv():start({...cur,clashSeen:false})}
+$('eResearch').onclick=research;
+$('eNewMap').onclick=()=>$('skGo').click();
 $('eRetry').onclick=retry;
 $('eMenu').onclick=home;
-$('bPause').onclick=()=>{if(!running)return;paused=true;targeting=null;abilUI();setUI();let t=objText();
+$('bPause').onclick=()=>{if(!running)return;paused=true;targeting=null;abilUI();setUI();let t=objText()+(cur.fixed?' · Velocidade média fixa':'');
   for(let o=2;o<=cur.e+1;o++)if(alive(o))t+=` · ${NAME[o]}: ${PN[mind[o].p]}${mind[o].why?' ('+mind[o].why+')':''}`;
+  if(cur.e)t+=' · '+enemyTraits(dvOf());
   $('pObj').textContent=t;show('vPause')};
 $('pGo').onclick=()=>{paused=!!(tut&&!tut.steps[tut.k].do);show(null);abilUI()};
 $('pRetry').onclick=retry;
@@ -2220,7 +2515,7 @@ $('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();
     if(d.ecoV==null)d.ecoV=0;migrateEconomy(d);
     restoring=true;localStorage.setItem('orbita2',JSON.stringify(d));$('bkMsg').textContent='Backup restaurado! Recarregando…';setTimeout(()=>location.reload(),700)}
   catch(e){$('bkMsg').textContent='Código inválido. Confira se copiou ele inteiro, começando com ORB1-.'}};
-function redoTutorial(){save.tut={};save.sec=0;store();curIdx=0;brief(0)}
+function redoTutorial(){advanced=false;save.tut={};save.sec=0;store();curIdx=0;brief(0)}
 
 /* ===== tutorial interativo (missões 1 a 3) ===== */
 let tut=null,tutF={};
@@ -2231,7 +2526,7 @@ const myN=()=>planets.filter(p=>p.o===1).length;
 const TUT=[
  [{t:'Sua primeira conquista',x:'Você comanda os planetas azuis. Arraste do seu planeta até o planeta cinza destacado para conquistar.',do:1,drag:1,src:homeP,tgt:()=>nearN(1),
     start:s=>{s.goal=nearN(1)[0]},tgtF:s=>s.goal?[s.goal]:[],done:s=>!s.goal||s.goal.o===1,wait:'Boa! Suas naves estão a caminho.'},
-  {t:'Expanda rápido',x:'Planetas maiores produzem mais tropas. Conquiste mais 2 planetas neutros.',do:1,tgt:()=>nearN(2),start:s=>{s.n0=myN();s.c0=tutF.caps||0},
+  {t:'Expanda rápido',x:'Planetas maiores produzem mais tropas. Conquiste mais 2 planetas neutros. Você pode partir de qualquer planeta azul.',do:1,tgt:()=>planets.filter(d=>!d.o&&planets.some(s=>s.o===1&&inReach(s,d)&&!blocked(s,d))).slice(0,2),start:s=>{s.n0=myN();s.c0=tutF.caps||0},
     done:s=>(tutF.caps||0)-s.c0>=2||myN()>=s.n0+2,prog:s=>`Conquistados: ${Math.min(2,(tutF.caps||0)-s.c0)} de 2`},
   {t:'Ataque em grupo',x:'Use 50% ou 100% abaixo. Dica: passe o dedo por vários planetas seus antes de soltar no inimigo.',hi:'#segF'},
   {t:'Elimine o inimigo',x:'O vermelho acordou! Tome todos os planetas dele para vencer.',do:1,tgt:enemyP,ai:1,done:()=>false}],
@@ -2242,6 +2537,7 @@ const TUT=[
   {t:'Rotas contínuas',x:'Ative "Contínuo" e arraste do seu planeta até o alvo para enviar tropas automaticamente.',do:1,hi:'[data-m="1"]',src:homeP,tgt:()=>nearN(1),done:()=>routes.size>0},
   {t:'Objetivo',x:'Controle 7 planetas ao mesmo tempo para vencer. O inimigo começa agora!',ai:1,do:1,done:()=>false}],
  [{t:'Energia Tática e Habilidades',x:'A barra de Energia carrega na partida (sem gastar moedas da loja!). Toque em "Choque" e depois no planeta vermelho.',do:1,hi:'#ab-shock',tgt:enemyP,done:()=>tutF.shock},
+  {t:'Conquiste um segundo planeta',x:'Arraste do azul para o planeta cinza marcado. Com duas bases, você pode combinar ataques.',do:1,drag:1,src:homeP,tgt:()=>nearN(1),done:()=>myN()>=2},
   {t:'Ataque combinado',x:'Arraste passando por 2 ou mais planetas seus antes de soltar num alvo: todos atacam juntos.',do:1,done:()=>tutF.multi},
   {t:'Combate e câmera',x:'Frotas inimigas que se cruzam lutam no espaço. Em mapas grandes, faça pinça para zoom e arraste no vazio. Elimine o inimigo!',ai:1}]
 ];
@@ -2253,23 +2549,28 @@ function tutEnd(done){if(!tut)return;$('tutBox').hidden=true;$('tutPtr').hidden=
   if(cur)cur.aiOff=false;if(done){save.tut[tut.i]=1;store()}tut=null;if(running&&$('vPause').hidden)paused=false}
 function tutRender(){const s=tut.steps[tut.k],b=$('tutBox');
   s.t0=performance.now();
-  b.innerHTML=`<small>Tutorial · passo ${tut.k+1} de ${tut.steps.length}</small><h4>${s.t}</h4><p id="tutTx">${s.x}</p>${s.prog?'<p id="tutPg" class="tpg"></p>':''}
+  b.innerHTML=`<button id="minTut" aria-expanded="true" aria-label="Recolher instruções">−</button><small>Tutorial · passo ${tut.k+1} de ${tut.steps.length}</small><h4>${s.t}</h4><p id="tutTx">${s.x}</p>${s.prog?'<p id="tutPg" class="tpg"></p>':''}
     <div class="tb">${s.do?'<span id="tutDo">Faça a ação para continuar</span><button id="tutAny" hidden>Avançar mesmo assim</button>':'<button class="go" id="tutOk">Continuar</button>'}<button id="tutSkip">Pular tutorial</button></div>`;
-  b.hidden=false;clearHi();if(s.hi)document.querySelectorAll(s.hi).forEach(e=>e.classList.add('tut-hi'));
+  b.hidden=false;b.classList.remove('mini');
+  $('minTut').onclick=()=>{
+    const small=b.classList.toggle('mini');
+    $('minTut').textContent=small?'+':'−';
+    $('minTut').setAttribute('aria-expanded',String(!small));
+    $('minTut').setAttribute('aria-label',small?'Ver instruções':'Recolher instruções');
+  };
+  clearHi();if(s.hi)document.querySelectorAll(s.hi).forEach(e=>e.classList.add('tut-hi'));
   if($('tutOk'))$('tutOk').onclick=()=>{paused=false;tutNext()};
   $('tutSkip').onclick=()=>{sfx('ok');tutEnd(true)};
   if($('tutAny'))$('tutAny').onclick=()=>{sfx('ok');tut.steps[tut.k].done&&tut.k===tut.steps.length-1?tutEnd(true):tutNext()};tutPlace()}
 const tutTg=s=>s.tgtF?s.tgtF(s):s.tgt?s.tgt():[];
-function tutPlace(){if(!tut)return;const s=tut.steps[tut.k],b=$('tutBox');
-  const pts=[...tutTg(s),...(s.src&&s.src()?[s.src()]:[])];
-  b.classList.toggle('bot',pts.some(p=>py(p)<H*.45)&&!pts.some(p=>py(p)>H*.6));
+function tutPlace(){if(!tut||$('tutBox').hidden)return;const s=tut.steps[tut.k],b=$('tutBox');
   const ptr=$('tutPtr'),el=s.hi&&document.querySelector(s.hi);
   if(el&&el.offsetParent!==null){const r=el.getBoundingClientRect(),up=r.top<90;ptr.hidden=false;ptr.classList.toggle('ptrup',up);
     ptr.style.left=(r.left+r.width/2-11)+'px';ptr.style.top=(up?r.bottom+6:r.top-22)+'px'}else ptr.hidden=true}
 function tutTick(){if(!tut||!cur)return;const s=tut.steps[tut.k];if(!s)return;
   if(s.do&&running&&!paused&&s.done&&s.done(s)){sfx('ok');buzz('tap');return tutNext()}
   if(s.prog){const pg=$('tutPg'),tx=s.prog(s);if(pg&&pg.textContent!==tx)pg.textContent=tx}
-  const any=$('tutAny');if(any&&any.hidden&&s.do&&tut.k<tut.steps.length-1&&performance.now()-s.t0>40000)any.hidden=false;
+  const any=$('tutAny');if(any&&any.hidden&&s.do&&tut.k<tut.steps.length-1&&performance.now()-s.t0>20000)any.hidden=false;
   if(s.wait&&s.goal&&fleets.some(f=>f.o===1&&f.b===s.goal)){const tx=$('tutTx');if(tx&&tx.textContent!==s.wait)tx.textContent=s.wait}
   tutPlace()}
 function tutDraw(t){if(!tut||!running)return;const s=tut.steps[tut.k];if(!s)return;const pu=.5+.5*Math.sin(t*5);
@@ -2304,10 +2605,10 @@ document.querySelectorAll('[id^=ab-]').forEach(b=>b.onclick=()=>{if(!running||pa
 function useAbil(k,p){const A=ABIL[k];
   const ok=p&&(A.tgt==='own'?p.o===1:A.tgt==='foe'?p.o!==1:(p.o>=2&&p.o<=4));
   if(!ok){say(A.tgt==='own'?'Escolha um planeta seu':A.tgt==='foe'?'Escolha um planeta que não seja seu':'Escolha um planeta de um império inimigo');return}
-  const free=cur.tutFree&&!cur.freeUsed[k];if(free)cur.freeUsed[k]=1;else energy=Math.max(0,energy-A.c);store();abilCd[k]=A.cd;if(k==='shock')tutF.shock=1;sfx(k);buzz(k==='shock'?'shock':'send');targeting=null;save.stats.abil[k]=(save.stats.abil[k]||0)+1;if(typeof trackMission==='function')trackMission('abil',1);
+  const free=cur.tutFree&&!cur.freeUsed[k];if(free)cur.freeUsed[k]=1;else energy=Math.max(0,energy-A.c);store();abilCd[k]=A.cd;if(k==='shock')tutF.shock=1;sfx(k);buzz(k==='shock'?'shock':'send');targeting=null;report.abilities++;save.stats.abil[k]=(save.stats.abil[k]||0)+1;if(typeof trackMission==='function')trackMission('abil',1);
   const x=px(p),y=py(p),r=rad(p);
   if(k==='shield'){p.shieldT=12;burst(x,y,'#7fe3ff',34);fx.push({k:'ring',x,y,r,c:'#7fe3ff',t:0,life:.9});fx.push({k:'txt',x,y:y-r-18,c:'#7fe3ff',t:0,life:1.4,txt:'Escudo!'})}
-  if(k==='shock'){const l=Math.max(8,Math.round(p.t*.35));p.t=Math.max(0,p.t-l);p.flash=1;
+  if(k==='shock'){const l=Math.min(Math.ceil(p.t),Math.max(8,Math.round(p.t*.35)));if(world.emp&&p===planets[1]&&p.o===2)world.emp.damage+=l;p.t=Math.max(0,p.t-l);p.flash=1;
     if(p.sh>0&&bossIs('shield')){p.sh=0;p.shBreak=6;fx.push({k:'txt',x,y:y-r-34,c:'#7fe3ff',t:0,life:1.5,txt:'Escudo quebrado!'})}
     fx.push({k:'bolt',x,y,t:0,life:.6,seed:Math.random()*1000});fx.push({k:'flash',x,y,r,c:'#7fe3ff',t:0,life:.5});burst(x,y,'#ffffff',40);
     fx.push({k:'txt',x,y:y-r-18,c:'#7fe3ff',t:0,life:1.4,txt:'−'+l})}
@@ -2337,7 +2638,7 @@ const ACH=[
  {id:'streak3',n:'Constância',d:'Vença o desafio diário 3 dias seguidos.',r:110,g:15,p:()=>[save.daily.streak,3]},
  {id:'core3',n:'Guardião do Núcleo',d:'Vença 3 missões do Núcleo.',r:80,g:10,p:()=>[SS().coreWins,3]},
  {id:'fog',n:'Olhos na névoa',d:'Vença uma partida com Névoa.',r:60,g:8,p:()=>[SS().fogWins,1]},
- {id:'skin',n:'Estilo próprio',d:'Compre uma skin na Coleção.',r:40,g:5,p:()=>[save.owned.ship.length+save.owned.planet.length-2,1]},
+ {id:'skin',n:'Estilo próprio',d:'Compre uma skin na Coleção.',r:40,g:5,p:()=>[save.owned.ship.length+save.owned.planet.filter(k=>!k.startsWith('boss')).length-2,1]},
  {id:'rich',n:'Magnata',d:'Junte 5.000 moedas ao mesmo tempo.',r:120,g:15,p:()=>[SS().maxCoins,5000]},
  {id:'lab',n:'Cientista',d:'Leve todas as pesquisas ao nível máximo.',r:300,g:40,p:()=>[Object.values(up).reduce((a,b)=>a+b,0),60]}];
 function achCheck(){SS().maxCoins=Math.max(SS().maxCoins,save.coins);let ch=false;
@@ -2352,16 +2653,22 @@ function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true
 const titleText=()=>{const a=ACH.find(x=>x.id===save.eq.title);return a&&save.ach.includes(a.id)?a.n:'Recruta'};
 
 /* ===== coleção ===== */
-const SHIPS=[{k:'std',n:'Flecha',d:'O caça padrão da frota.',p:0},{k:'delta',n:'Delta',d:'Asa larga, perfil agressivo.',p:350},
-  {k:'agulha',n:'Agulha',d:'Fina e veloz como um raio.',p:650},{k:'disco',n:'Disco',d:'O clássico cruzador orbital.',p:950},
-  {k:'cristal',n:'Cristal',d:'Casco facetado que reflete a luz.',p:1400},{k:'fenix',n:'Fênix',d:'Asas curvas de ave de fogo.',p:2200},
+const SHIPS=[{k:'std',n:'Flecha',d:'O caça padrão da frota.',p:0},{k:'delta',n:'Delta',d:'Asa larga, perfil agressivo.',p:14,gem:1},
+  {k:'agulha',n:'Agulha',d:'Fina e veloz como um raio.',p:26,gem:1},{k:'disco',n:'Disco',d:'O clássico cruzador orbital.',p:38,gem:1},
+  {k:'cristal',n:'Cristal',d:'Casco facetado que reflete a luz.',p:56,gem:1},{k:'fenix',n:'Fênix',d:'Asas curvas de ave de fogo.',p:88,gem:1},
   {k:'kharzul',n:"Frota Khar'zul",d:'Prestígio: casco angular de assalto carmesim.',p:45,gem:1},
   {k:'zelari',n:'Frota Zelari',d:'Prestígio: asas psíquicas cristalinas.',p:60,gem:1},
   {k:'xylar',n:'Frota Xylar',d:'Prestígio: caça biomecânico do enxame.',p:75,gem:1},
   {k:'corsario',n:'Frota Corsária',d:'Prestígio: gunship sucateira de elite.',p:90,gem:1}];
-const PSKINS=[{k:'none',n:'Original',d:'A superfície natural de cada planeta.',p:0},{k:'neon',n:'Grade neon',d:'Linhas de luz girando sobre o planeta.',p:450},
-  {k:'ouro',n:'Anel dourado',d:'Um anel brilhante com faíscas.',p:750},{k:'holo',n:'Holograma',d:'Projeção com linhas de varredura.',p:1100},
-  {k:'aurora',n:'Aurora',d:'Luzes polares dançando no topo.',p:1500},{k:'solar',n:'Coroa solar',d:'Labaredas em volta do planeta.',p:2100}];
+const PSKINS=[{k:'none',n:'Original',d:'A superfície natural de cada planeta.',p:0},{k:'neon',n:'Grade neon',d:'Linhas de luz girando sobre o planeta.',p:18,gem:1},
+  {k:'ouro',n:'Anel dourado',d:'Um anel brilhante com faíscas.',p:30,gem:1},{k:'holo',n:'Holograma',d:'Projeção com linhas de varredura.',p:44,gem:1},
+  {k:'aurora',n:'Aurora',d:'Luzes polares dançando no topo.',p:60,gem:1},{k:'solar',n:'Coroa solar',d:'Labaredas em volta do planeta.',p:84,gem:1}];
+function awardPaint(sec){
+  const id='boss'+sec;
+  if(!save.owned.planet.includes(id))save.owned.planet.push(id);
+}
+for(const sec of SS().bosses)if(Number.isInteger(sec))awardPaint(sec);
+sectors.forEach((a,i)=>PSKINS.push({k:'boss'+i,n:a[4],d:'Troféu de '+BOSS[i].n+'.',boss:i,p:0}));
 let colTab='ship',colAnim=0;
 const COIN='<svg class="coin"><use href="#coin"/></svg>';
 function collection(tab){if(tab==='ach')return missionsScreen('ach');colTab=tab||colTab;if(colTab==='ach')colTab='ship';$('cPts').textContent=money(save.coins);if($('cGems'))$('cGems').textContent=money(save.gems||0);
@@ -2371,7 +2678,7 @@ function collection(tab){if(tab==='ach')return missionsScreen('ach');colTab=tab|
   if(colTab==='ship'||colTab==='planet'){const list=colTab==='ship'?SHIPS:PSKINS;
     h=list.map(s=>{const own=save.owned[colTab].includes(s.k),eq=save.eq[colTab]===s.k,bal=s.gem?(save.gems||0):save.coins,ic=s.gem?GEM:COIN;
       return `<div class="up item"><canvas class="prev" data-type="${colTab}" data-k="${s.k}" width="144" height="96"></canvas><div><h4>${s.n}</h4><p>${s.d}</p></div>
-      <button data-buy="${colTab}:${s.k}" class="${eq?'on':''}" style="${s.gem&&!own?'color:#c7a4ff':''}" ${!own&&bal<s.p?'disabled':''}>${eq?'Em uso':own?'Usar':ic+money(s.p)}</button></div>`}).join('');
+      <button data-buy="${colTab}:${s.k}" class="${eq?'on':''}" style="${s.gem&&!own?'color:#c7a4ff':''}" ${!own&&(s.boss!=null||bal<s.p)?'disabled':''}>${eq?'Em uso':own?'Usar':s.boss!=null?'Setor '+(s.boss+1):ic+money(s.p)}</button></div>`}).join('');
     if(colTab==='ship')h+=`<div class="up item1"><div><h4>Protetor de Sequência (${save.shields||0})</h4><p>Salva automaticamente sua sequência do Desafio Diário se você perder 1 dia.</p></div>
       <button data-shield="1" style="color:#c7a4ff" ${(save.gems||0)<15?'disabled':''}>${GEM}15</button></div>`}
   else if(colTab==='title'){const ts=[{id:'',n:'Recruta',d:'Título inicial.'},...ACH.filter(a=>save.ach.includes(a.id))];
@@ -2396,6 +2703,7 @@ $('colList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)re
   if(b.dataset.title!=null){save.eq.title=b.dataset.title;store();collection();return}
   if(!b.dataset.buy)return;const[type,k]=b.dataset.buy.split(':'),it=(type==='ship'?SHIPS:PSKINS).find(s=>s.k===k);
   if(!save.owned[type].includes(k)){
+    if(it.boss!=null)return;
     if(it.gem){if((save.gems||0)<it.p)return;save.gems-=it.p}
     else{if(save.coins<it.p)return;save.coins-=it.p}
     save.owned[type].push(k)}
@@ -2410,7 +2718,7 @@ function dailyCfg(key){let a=hashStr(key);const rn=()=>{a=a+0x6D2B79F5|0;let t=M
   if(rn()<.6)mods.push(pick(['fog','scarce','rich','giants','swarm','rebels']));
   const bk=mods.includes('orbit')?'':pick(['','A','C','E','F','G','H']);
   let pl=15+(rn()*5|0);if(mods.includes('swarm'))pl+=6;if(mods.includes('giants'))pl-=5;
-  return{kind:'daily',mapK:1.35,key,n:'Desafio de '+key.split('-').reverse().join('/'),e,dv:+(.5+rn()*.3).toFixed(2),pl,neu:1.1,obj:'all',par:300,
+  return{kind:'daily',fixed:true,mapK:1.35,key,n:'Desafio de '+key.split('-').reverse().join('/'),e,dv:+(.5+rn()*.3).toFixed(2),pl,neu:1.1,obj:'all',par:300,
     ty:{fab:1+(rn()*3|0),forte:rn()*3|0,rele:1+(rn()*2|0)},mods,belts:BELTS[bk]||[],
     pers:Array.from({length:e},()=>pick(['agg','exp','def','opo','bal'])),seed:hashStr(key+'m'),homeSeed:hashStr(key+'h')}}
 function dailyScreen(){const k=dayKey(),L=dailyCfg(k),pb=save.daily.best[k];
@@ -2423,6 +2731,65 @@ function dailyScreen(){const k=dayKey(),L=dailyCfg(k),pb=save.daily.best[k];
   $('dInfo').innerHTML=h;show('vDaily')}
 function startDaily(){curIdx=-2;start(dailyCfg(dayKey()))}
 
+// Local weekly standings. Only the player's own win can unlock a reward.
+function monday(date=new Date()){
+  return offsetDay(dayKey(date),-((date.getDay()+6)%7));
+}
+function isWeekend(date=new Date()){return [0,6].includes(date.getDay())}
+function weekTable(){
+  const key=monday();
+  if(save.league?.key!==key)save.league={key,peers:[],best:0,weekend:false};
+  return save.league;
+}
+function leagueCfg(key,weekend){
+  const id=key+(weekend?'W':'L');
+  const cfg=dailyCfg(id);
+  // The weekly arena has no random events.
+  return {...cfg,key,kind:weekend?'weekend':'league',n:weekend?'Guarda do Núcleo':'Liga semanal',
+    mods:weekend?['nebula','rich']:['nebula'],belts:BELTS.F,
+    e:2,pers:['exp','agg'],obj:weekend?'core':'all',goal:weekend?45:null,pl:16,dv:weekend ? .64 : .5};
+}
+const raceTime=n=>fmt(n/100)+','+String(n%100).padStart(2,'0');
+function leagueScreen(){
+  const l=weekTable(),peers=[...l.peers];
+  if(l.best)peers.push({name:'Você',time:l.best});
+  $('weekDate').textContent=[l.key,offsetDay(l.key,6)].map(d=>d.slice(5).split('-').reverse().join('/')).join(' a ');
+  $('leagueRules').innerHTML='<div>Dois impérios · nebulosas e asteroides · primeira vitória da semana rende 120 moedas e 10 cristais.</div>'+
+    '<div>Sábado e domingo · segure o Núcleo por 1:20 em Abundância. '+(l.weekend?'Prêmio resgatado.':'Ganhe 150 moedas e 15 cristais uma vez.')+'</div>';
+  $('weekendGo').hidden=!isWeekend();
+  $('leagueRows').innerHTML=peers.sort((a,b)=>a.time-b.time).map((a,i)=>`<div><span>${i+1}. ${esc(a.name)}</span><b>${raceTime(a.time)}</b></div>`).join('')||'Vença uma partida da liga para registrar seu tempo.';
+  $('shareTime').disabled=!l.best;
+  $('scoreMsg').textContent='';$('scoreCode').value='';
+  show('vLeague');
+}
+function startLeague(weekend){
+  if(weekend&&!isWeekend())return leagueScreen();
+  curIdx=-4;start(leagueCfg(monday(),weekend));
+}
+$('hLeague').onclick=$('eLeague').onclick=leagueScreen;
+$('leagueGo').onclick=()=>startLeague(false);
+$('weekendGo').onclick=()=>startLeague(true);
+const validPilot=name=>/^[a-z0-9À-ÿ _.-]{1,16}$/i.test(name)&&name.toLowerCase()!=='você';
+$('shareTime').onclick=async()=>{
+  const l=weekTable(),name=$('callSign').value.trim();
+  if(!l.best)return leagueScreen();
+  if(!validPilot(name)){$('scoreMsg').textContent='Escolha um apelido de até 16 letras ou números.';return}
+  const code=['ORB-L1',l.key,l.best,name].join('|');
+  $('scoreCode').value=code;
+  try{await navigator.clipboard.writeText(code);$('scoreMsg').textContent='Tempo copiado!'}
+  catch{$('scoreCode').select();$('scoreMsg').textContent='Copie o código selecionado.'}
+};
+$('addTime').onclick=()=>{
+  const l=weekTable(),parts=$('scoreCode').value.trim().split('|'),[v,key,n,name]=parts;
+  const time=Number(n);
+  if(parts.length!==4||v!=='ORB-L1'||key!==l.key||!validPilot(name)||!Number.isInteger(time)||time<1||time>8640000){
+    $('scoreMsg').textContent='Use um código válido desta semana.';return
+  }
+  const prev=l.peers.find(p=>p.name===name);
+  if(prev)prev.time=Math.min(prev.time,time);else l.peers.push({name,time});
+  l.peers.sort((a,b)=>a.time-b.time);l.peers=l.peers.slice(0,20);
+  store();leagueScreen();
+};
 /* ===== retenção: missões diárias, login 7 dias, protetor e AdBridge ===== */
 const DAILY_POOL=[
   {k:'caps',n:'Conquistar 12 planetas',goal:12,r:55},
@@ -2588,7 +2955,7 @@ function resetProgress(){
 
 /* ===== sobrevivência ===== */
 function survScreen(){$('sInfo').innerHTML=`<div><b>Recorde: ${save.surv.wave?`onda ${save.surv.wave} em ${fmt(save.surv.time)}`:'nenhum ainda'}</b></div>
-  <div><span class="dot" style="background:#ff9f43"></span>Uma onda pirata a cada meio minuto (mais ou menos), sempre maior que a anterior.</div>
+  <div><span class="dot" style="background:#ff9f43"></span>A seta indica de onde virá a próxima onda. Os intervalos ficam menores a cada ataque.</div>
   <div><span class="dot" style="background:#ffc940"></span>Cada onda resistida rende moedas; elas são somadas no fim.</div>
   <div><span class="dot" style="background:#3ec6ff"></span>Piratas saqueiam: o planeta tomado vira neutro, e você pode reconquistá-lo.</div>
   <div><span class="dot" style="background:#9be15d"></span>Cada partida sorteia um mapa vivo diferente.</div>`;show('vSurv')}

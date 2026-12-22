@@ -85,6 +85,14 @@ window.regress = () => {
   for(const x of PERKS)x.go();ok(up.prod===save.up.prod+3,'upgrade not applied');
   $('pkList').children[0].click();ok(!paused&&cur.perks.length===1,'upgrade stuck');
   end(false,'');home();ok(JSON.stringify(save.up)===saved&&up===save.up,'upgrade leaked to save');
+  /* comandantes: valem na campanha, nunca em modos de disputa igual, e não mexem no inimigo */
+  for(const c of CMDS){save.cmd=c.k;save.unl=c.u-1;ok(!cmdPick(),'locked commander '+c.k);save.unl=105;
+    brief(20);$('bStart').click();const e=planets.find(p=>p.o===2),me=homeP();ok(cm===c,'commander '+c.k);
+    const mine=[speedOf(me,1),capAs(me,1),armorAs(me,1),rateAs(me,1)],foe=[speedOf(e,2),capAs(e,2),armorAs(e,2),rateAs(e,2)];
+    cm=CM0;ok(foe.join()===[speedOf(e,2),capAs(e,2),armorAs(e,2),rateAs(e,2)].join(),'enemy changed '+c.k);
+    ok(c.loot||c.en>1||mine.join()!==[speedOf(me,1),capAs(me,1),armorAs(me,1),rateAs(me,1)].join(),'no effect '+c.k);
+    startDaily();ok(cm===CM0,'daily commander');startLeague(false);ok(cm===CM0,'league commander')}
+  save.cmd='';home();
   /* sair do app pausa a partida */
   brief(20);$('bStart').click();Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
   document.dispatchEvent(new Event('visibilitychange'));ok(paused&&!$('vPause').hidden,'no auto pause');home();

@@ -96,6 +96,13 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .goals{display:grid;gap:6px;width:fit-content;max-width:100%;margin:0 auto 12px;text-align:left}
 .gl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim)}.gl i{font-style:normal;font-size:17px;line-height:1;color:#3a4466}.gl.on{color:#eaf6ff}.gl.on i{color:var(--gold)}.gl.new span{color:var(--gold);font-weight:700}.gl.off span{text-decoration:line-through;opacity:.65}
 .info .goals{display:grid;justify-items:start;gap:4px;margin:0;width:auto}.info .goals div{gap:8px}
+.cmdrow,.cmd{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 14px}
+.cmdrow{min-height:54px;margin:0 0 12px}.cmdrow span{flex:1;min-width:0;display:grid}.cmdrow small{font-size:11.5px;color:var(--dim);font-weight:600}.cmdrow b{font-size:15.5px}.cmdrow em{font-style:normal;font-size:13px;color:var(--me)}
+.cmdrow[hidden]{display:none}
+.cmd{padding:11px 14px}.cmd>span{flex:1;min-width:0;display:grid;gap:2px}.cmd b{font-size:17px}.cmd small{font-size:13px;font-weight:600;opacity:.75}.cmd i{font-style:normal;font-weight:500;font-size:13.5px;line-height:1.3;color:var(--dim)}
+.cmd .p{color:#a9ec7a}.cmd .m{color:#ffb27a}.cmd .lk{color:var(--gold)}#cmList .cmd:disabled{opacity:.72}#cmList .cmd:disabled .cmi{opacity:.5}.cmd.on{--edge:var(--gold);--fill:rgba(38,31,12,.96);color:#fff}
+.each .cmi{width:28px;height:28px}
+.cmi{width:38px;height:38px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.cmi .hx{fill:currentColor;fill-opacity:.12;stroke-width:1.3;stroke-opacity:.7}
 .perk{display:grid;justify-items:start;justify-content:start;align-content:center;gap:3px;width:100%;min-height:66px;padding:10px 16px;text-align:left}.perk b{font-size:17px}.perk span{font-size:13.5px;font-weight:500;color:var(--dim)}
 .esum{display:flex;justify-content:center;gap:18px;margin:0 0 12px;font-size:22px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}.esum:empty{display:none}
 .esum span{display:flex;align-items:center;gap:5px}.esum .gm{color:#c7a4ff}
@@ -515,6 +522,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="kick" id="bNum"></div>
   <h2 id="bName"></h2>
   <p id="bText"></p>
+  <button class="cmdrow" data-cmd hidden></button>
   <div class="info" id="bInfo"></div>
   <div class="stack"><button class="big go" id="bStart">Começar</button><button class="big" id="bBack">Voltar</button></div>
 </div></div>
@@ -531,6 +539,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="row" id="optM"><button data-v="0">Normal</button><button data-v="1">Grande</button><button data-v="2">Gigante</button></div>
   <div class="lbl">Surpresas (mapas vivos e eventos)</div>
   <div class="row" id="optX"><button data-v="1">Ligadas</button><button data-v="0">Desligadas</button></div>
+  <button class="cmdrow" data-cmd hidden></button>
   <div class="stack" style="margin-top:8px"><button class="big go" id="skGo">Jogar</button><button class="big" data-back="play">Voltar</button></div>
 </div></div>
 
@@ -657,6 +666,7 @@ canvas.prev{width:72px;height:48px;display:block}
   <div class="kick">Modo infinito</div>
   <h2>Sobrevivência</h2>
   <p>Você contra ondas de piratas cada vez maiores. Cada onda resistida rende moedas. Até onde você aguenta?</p>
+  <button class="cmdrow" data-cmd hidden></button>
   <div class="info" id="sInfo"></div>
   <div class="stack"><button class="big go" id="sGo">Começar</button><button class="big" data-back="play">Voltar</button></div>
 </div></div>
@@ -713,6 +723,14 @@ canvas.prev{width:72px;height:48px;display:block}
 
 <div id="achPop" class="achpop" hidden></div>
 <div id="tutPtr" class="tutptr" hidden></div>
+
+<div class="ov" id="vCmd" hidden><div class="card">
+  <div class="kick">Ponte de comando</div>
+  <h2>Comandantes</h2>
+  <p>Cada um tem uma vantagem e um custo. O Desafio diário e a Liga jogam sem comandante.</p>
+  <div class="stack" id="cmList"></div>
+  <div class="stack" style="margin-top:12px"><button class="big" id="cmBack">Voltar</button></div>
+</div></div>
 
 <div class="ov" id="vPerk" hidden><div class="card">
   <div class="kick" id="pkKick"></div>
@@ -927,6 +945,31 @@ const EN={
 'Nebulosa viva':'Living Nebula',
 'Cores que giram devagar sob a superfície.':'Colors slowly swirling beneath the surface.',
 'Rastros':'Trails',
+'Vega':'Vega',
+'Lira':'Lyra',
+'Corvo':'Raven',
+'Velocista':'Speedster','Guardião':'Guardian',
+'Estrategista':'Strategist',
+'Saqueador':'Raider',
+'Naves 15% mais rápidas':'Ships 15% faster',
+'Planetas guardam 15% menos tropas':'Planets hold 15% fewer troops',
+'Planetas recebem 15% menos dano':'Planets take 15% less damage',
+'Naves 12% mais lentas':'Ships 12% slower',
+'Energia recarrega 50% mais rápido e começa em 45':'Energy recharges 50% faster and starts at 45',
+'Produção 4% menor':'Production 4% lower',
+'Ganha +6 tropas ao tomar planeta inimigo e +2 ao tomar neutro':'Gains +6 troops when taking an enemy planet and +2 for a neutral',
+'Planetas recebem 15% mais dano':'Planets take 15% more damage',
+'{0} no comando':'{0} in command',
+'Comandante: {0}':'Commander: {0}',
+'Comandante':'Commander',
+'Comandantes':'Commanders',
+'Nenhum':'None',
+'Trocar':'Change',
+'Ponte de comando':'Command bridge',
+'Cada um tem uma vantagem e um custo. O Desafio diário e a Liga jogam sem comandante.':'Each one has a strength and a cost. The Daily Challenge and the League are played without a commander.',
+'Vença a missão {0} para liberar':'Beat mission {0} to unlock',
+'Sem vantagem e sem custo.':'No strength and no cost.',
+'Novo comandante: {0}':'New commander: {0}',
 'Dica: {0}':'Tip: {0}','Dica: logo no começo, tome os neutros com menos tropas perto do seu planeta.':'Tip: right at the start, take the nearby neutrals with the fewest troops.',
 'Dica: guarde energia para usar Escudo quando a frota de cerco aparecer.':'Tip: save energy to use Shield when the siege fleet shows up.',
 'Dica: sobraram {0} de energia. Escudo, Choque e Congelar podem virar a partida.':'Tip: you had {0} energy left. Shield, Shock and Freeze can turn a match around.',
@@ -1200,6 +1243,7 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;
   const o={};
   for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['lowFx',0,1],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
+  if(id(d.cmd))o.cmd=d.cmd;
   if(d.lang==='pt'||d.lang==='en')o.lang=d.lang;
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
   if(Array.isArray(d.goals))o.goals=d.goals.slice(0,105).map(v=>Math.floor(num(v,0,7)??0));
@@ -1340,12 +1384,23 @@ function enemyTraits(v){
 const dLabel=v=>$t(v<.28?'Fácil':v<.56?'Normal':v<.84?'Difícil':'Insano');
 const BASE=1.25;/* tempo base do jogo: +25% em todas as velocidades */
 const TS=()=>(running&&cur?.fixed ? .45 : (save.ts||.45))*BASE;
-const mul=o=>o===1?1+.05*up.prod:D().mul;
+/* comandantes: cada um troca uma vantagem por um custo. Só na Campanha, Escaramuça e Sobrevivência;
+   Desafio Diário, Liga (L.fixed) e tutorial jogam sem comandante. u = missões vencidas para liberar */
+const CM0={spd:1,def:1,cap:1,prod:1,en:1,e0:0,loot:0};
+const CMDS=[
+ {k:'vega',n:'Vega',t:'Velocista',c:'#7fe3ff',u:3,up:'Naves 15% mais rápidas',dn:'Planetas guardam 15% menos tropas',spd:1.15,cap:.85,i:'<path d="M9 9l9 8-9 8M17 9l9 8-9 8"/>'},
+ {k:'orion',n:'Órion',t:'Guardião',c:'#9be15d',u:6,up:'Planetas recebem 15% menos dano',dn:'Naves 12% mais lentas',def:.85,spd:.88,i:'<path d="M17 6l9 4v7c0 6-4 9-9 11-5-2-9-5-9-11v-7z"/><path d="M13 17l3 3 5-6"/>'},
+ {k:'lira',n:'Lira',t:'Estrategista',c:'#c7a4ff',u:10,up:'Energia recarrega 50% mais rápido e começa em 45',dn:'Produção 4% menor',en:1.5,e0:20,prod:.96,i:'<path d="M19 5L9 19h7l-2 10 11-15h-7z"/>'},
+ {k:'corvo',n:'Corvo',t:'Saqueador',c:'#ffab4b',u:15,up:'Ganha +6 tropas ao tomar planeta inimigo e +2 ao tomar neutro',dn:'Planetas recebem 15% mais dano',loot:1,def:1.15,i:'<path d="M5 12c5 0 9 2 12 6 3-4 7-6 12-6-2 6-6 9-9 10l-3 6-3-6c-3-1-7-4-9-10z"/>'}
+].map(c=>({...CM0,...c}));
+let cm=CM0;
+const cmdPick=()=>CMDS.find(c=>c.k===save.cmd&&save.unl>=c.u)||null;
+const mul=o=>o===1?(1+.05*up.prod)*cm.prod:D().mul;
 const rateAs=(p,o)=>(1+.4*(p.lv||0))*(1+(p.r/.06)*.8)*(p.k==='fab'?1.8:p.k==='core'?1.5:1)*mul(o)*(hasMod('scarce')?.7:hasMod('rich')?1.4:1)*(cur&&cur.boss&&o===2?(cur.boss.r==='colosso'&&p===planets[1]?2:cur.boss.r==='emperor'?(world.emp&&world.emp.phase>=3?1.8:1.65):1):1);
 const rate=p=>rateAs(p,p.o);
 const SKINS=['gas','rocha','oceano','lava','gelo','tempestade','deserto'];
 function dress(p){p.skin=SKINS[R()*SKINS.length|0];p.seed=R()*1e9|0;p.ph=R()*6.28;p.dir=R()<.5?-1:1;p.tilt=(R()-.5)*.9;p.sk=null;return p}
-const capAs=(p,o)=>Math.round(p.r*1500*(p.k==='fab'?.7:1)*(o===1?1+.06*up.cap:o>1&&o<5?1+.22*dvOf():1)*(1+.35*(p.lv||0)));
+const capAs=(p,o)=>Math.round(p.r*1500*(p.k==='fab'?.7:1)*(o===1?(1+.06*up.cap)*cm.cap:o>1&&o<5?1+.22*dvOf():1)*(1+.35*(p.lv||0)));
 /* evolução: pequenos 1 nível, médios 2, grandes 3 */
 const lvMax=p=>p.k==='core'?0:p.r>=.05?3:p.r>=.036?2:1;
 const upCost=p=>Math.round(p.r*1500*(.3+.15*(p.lv||0)));
@@ -1363,7 +1418,7 @@ const reachBase=p=>S*(.55+(p.r/.06)*.25)*(p.k==='rele'?1.6:1);
 const reach=p=>reachBase(p)*(p.o===1?1+.04*up.nav:p.o>1&&p.o<5?1+.1*dvOf():1);
 const inReach=(s,d)=>dist(s,d)<=reach(s);
 const lossOf=(s,d)=>s.k==='rele'?0:Math.max(0,Math.min(1,(dist(s,d)/reach(s)-.45)/.55))*.3;
-const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?1-.03*up.def:o>1&&o<5?1-.1*dvOf():1)*(bossIs('colosso')&&d===planets[1]&&o===2?.85:1);
+const armorAs=(d,o)=>(d.k==='forte'?.6:d.k==='core'?.8:1)*(o===1?(1-.03*up.def)*cm.def:o>1&&o<5?1-.1*dvOf():1)*(bossIs('colosso')&&d===planets[1]&&o===2?.85:1);
 const armor=d=>armorAs(d,d.o);
 
 let belts=[],beltC=null;
@@ -1701,7 +1756,7 @@ function build(L){
 function send(s,d,n){if(stormOn()||s.frozenT>0)return;n=Math.floor(Math.min(n,s.t));if(n<1||s===d)return;s.t-=n;
   const empSpd=bossIs('emperor')&&s.o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1;
   const fzSpd=bossIs('fast')&&s.o===2&&world.bossSt&&world.bossSt.frenzy>0?1.25:1;
-  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?1+.04*up.spd:s.o>1&&s.o<5?1+.18*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1)*empSpd*fzSpd,dd=Math.max(1,dist(s,d));
+  const v=SPEED*S*(s.k==='rele'?1.7:1)*(s.o===1?(1+.04*up.spd)*cm.spd:s.o>1&&s.o<5?1+.18*dvOf():1)*(bossIs('fast')&&s.o===2?1.5:1)*empSpd*fzSpd,dd=Math.max(1,dist(s,d));
   fleets.push({o:s.o,a:s,b:d,n,n0:n,loss:lossOf(s,d),thr:Math.min(1,.45*reach(s)/dd),p:0,v,sd:Math.random()*6.28});if(s.o===1){hint=false;report.sent+=n}}
 
 function arrive(f){const d=f.b;
@@ -1722,6 +1777,7 @@ function arrive(f){const d=f.b;
   d.t=(eff-d.t)/k;d.frozenT=0;d.shieldT=0;d.shBreak=0;
   if(f.o===5){d.o=0;routes.delete(d);captureFx(d,5,prev)}
   else{d.o=f.o;if(f.o!==1)routes.delete(d);captureFx(d,f.o,prev);
+    if(f.o===1&&cm.loot){const g=prev?6:2;d.t+=g;fx.push({k:'txt',x:px(d),y:py(d)-rad(d)-30,c:cm.c,t:0,life:1.3,txt:'+'+g})}
     if(bossIs('vampire')&&f.o===2&&prevT>=4){const heal=Math.round(prevT*.25);if(heal>0){d.t+=heal;burst(px(d),py(d),'#ff3b6b',12)}}}
   if(cur.boss&&prev===2&&bossIs('hydra')){const c0=planets[1]&&planets[1].o===2?planets[1]:planets.filter(p=>p.o===2).sort((a,b)=>b.t-a.t)[0];
     if(c0){if(c0.frozenT>0){fx.push({k:'txt',x:px(c0),y:py(c0)-rad(c0)-18,c:'#bfefff',t:0,life:1.4,txt:'Regen bloqueada!'})}
@@ -1832,7 +1888,7 @@ function aiLegacy(o){
 let aiQ=[],aiSh=[0,0,0,0,0];
 const PW={bal:{p:1,n:1,o:1,sn:1,res:.5},agg:{p:2.2,n:.6,o:1.2,sn:1,res:.3},exp:{p:.6,n:1.8,o:.7,sn:.8,res:.4},
   def:{p:.8,n:.8,o:.8,sn:.8,res:.95},opo:{p:1,n:.8,o:1.2,sn:2.6,res:.5}};
-const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?1+.04*up.spd:o>1&&o<5?1+.18*dvOf():1)*(bossIs('fast')&&o===2?1.5:1)*(bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1)*(bossIs('fast')&&o===2&&world.bossSt&&world.bossSt.frenzy>0?1.25:1);
+const speedOf=(s,o)=>SPEED*S*(s.k==='rele'?1.7:1)*(o===1?(1+.04*up.spd)*cm.spd:o>1&&o<5?1+.18*dvOf():1)*(bossIs('fast')&&o===2?1.5:1)*(bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?1.38:1.25):1)*(bossIs('fast')&&o===2&&world.bossSt&&world.bossSt.frenzy>0?1.25:1);
 function nebFrac(ax,ay,bx,by){if(!world.nebs||!world.nebs.length)return 0;let c=0;for(let i=0;i<10;i++){const u=(i+.5)/10;if(inNeb(ax+(bx-ax)*u,ay+(by-ay)*u))c++}return c/10}
 const travelT=(s,d,o)=>{const nf=nebFrac(px(s),py(s),px(d),py(d));return dist(s,d)*(1-nf+nf/.45)/speedOf(s,o)};
 const fleetETA=f=>{const a=fpos(f),bx=px(f.b),by=py(f.b),nf=nebFrac(a.x,a.y,bx,by);return Math.hypot(bx-a.x,by-a.y)*(1-nf+nf/.45)/Math.max(1,f.v)};
@@ -2035,7 +2091,7 @@ function end(win,why){
     if(hasMod('fog'))SS().fogWins++;
     if(kind==='camp'){
       const run=progress(),old=run.stars[curIdx]||0,pb=run.best[curIdx],had=old?goalMask(run,curIdx):0,got=goalNow(),mask=had|got,news=bits(mask)-bits(had);
-      st=bits(got);run.goals[curIdx]=mask;run.stars[curIdx]=Math.max(old,bits(mask));goalsHtml=goalList(cur,curIdx,mask,k=>got>>k&1&&!(had>>k&1)?'new':'');run.unl=Math.max(run.unl,curIdx+1);
+      st=bits(got);run.goals[curIdx]=mask;run.stars[curIdx]=Math.max(old,bits(mask));if(!advanced)newCmd=CMDS.find(c=>save.unl<c.u&&curIdx+1>=c.u)||null;goalsHtml=goalList(cur,curIdx,mask,k=>got>>k&1&&!(had>>k&1)?'new':'');run.unl=Math.max(run.unl,curIdx+1);
       run.sec=Math.min(6,Math.floor(run.unl/15));
       if(!pb||elR<pb)run.best[curIdx]=Math.round(elR);
       const cw=campWinRewards(cur,st,old);rows.push(...cw.rows);if(old&&news)rows.push([['Metas novas ({0})',news],15*news]);st=run.stars[curIdx];gemsWon+=cw.gems;
@@ -2145,7 +2201,7 @@ function drawClashes(t){if(!clashes.length)return;X.save();X.globalCompositeOper
   X.restore()}
 function update(rdt){
   const dt=rdt*TS();elR+=rdt;el+=dt;
-  energy=Math.min(ENERGY_MAX,energy+1.6*(cur.enMul||1)*dt);
+  energy=Math.min(ENERGY_MAX,energy+1.6*(cur.enMul||1)*cm.en*dt);
   if(cur.obj==='core'){const c=planets.find(p=>p.k==='core');cur.coreT=c&&c.o===1?(cur.coreT||0)+dt:0}
   worldStep(dt,rdt);aiQueueStep();
   if(cur.obj==='survive'&&!cur.free&&!world.siege&&el>=cur.goal*.55){
@@ -2639,14 +2695,26 @@ C.addEventListener('wheel',e=>{if(!running)return;e.preventDefault();const q=spo
 $('bFit').onclick=e=>{e.stopPropagation();toggleFit();sfx('tap')};
 
 /* telas */
-const VIEWS=['vHome','vLeague','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vPerk','vDaily','vSurv','vCol','vRec','vSet','vMissions','vChest','vLogin'];
+const VIEWS=['vHome','vLeague','vPlay','vLevels','vBrief','vSk','vRes','vEnd','vPause','vPerk','vCmd','vDaily','vSurv','vCol','vRec','vSet','vMissions','vChest','vLogin'];
+const cmdSvg=c=>`<svg class="cmi" viewBox="0 0 34 34" style="color:${c?c.c:'#7d8699'}"><path class="hx" d="M17 1.5l13.4 7.7v15.6L17 32.5 3.6 24.8V9.2z"/>${c?c.i:'<path d="M11 17h12"/>'}</svg>`;
+function paintCmd(){const c=cmdPick(),off=save.unl<CMDS[0].u;
+  for(const b of document.querySelectorAll('[data-cmd]')){b.hidden=off||(b.closest('#vBrief')&&LV[curIdx]&&LV[curIdx].tut!=null&&!save.tut[LV[curIdx].tut]);
+    b.innerHTML=cmdSvg(c)+`<span><small>${$t('Comandante')}</small><b>${c?$t(c.n)+' · '+$t(c.t):$t('Nenhum')}</b></span><em>${$t('Trocar')}</em>`}}
+let cmdFrom='vPlay';
+function cmdScreen(){const use=cmdPick();
+  $('cmList').innerHTML=CMDS.map(c=>{const ok=save.unl>=c.u;return `<button class="cmd ${use===c?'on':''}" data-ck="${c.k}" ${ok?'':'disabled'} aria-pressed="${use===c}">${cmdSvg(c)}<span><b>${$t(c.n)} <small>${$t(c.t)}</small></b><i class="p">＋ ${$t(c.up)}</i><i class="m">－ ${$t(c.dn)}</i>${ok?'':`<i class="lk">${$t('Vença a missão {0} para liberar',c.u)}</i>`}</span></button>`}).join('')+
+    `<button class="cmd ${use?'':'on'}" data-ck="" aria-pressed="${!use}">${cmdSvg(null)}<span><b>${$t('Nenhum')}</b><i>${$t('Sem vantagem e sem custo.')}</i></span></button>`;
+  show('vCmd')}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{cmdFrom=b.closest('.ov').id;cmdScreen()}));
+$('cmBack').onclick=()=>show(cmdFrom);
+$('cmList').onclick=e=>{const b=e.target.closest('[data-ck]');if(!b||b.disabled)return;save.cmd=b.dataset.ck;store();sfx('ok');buzz('tap');show(cmdFrom)};
 function show(id){
   for(const v of VIEWS)$(v).hidden=v!==id;
-  if(id)$(id).scrollTop=0;
+  if(id)$(id).scrollTop=0;if(id)paintCmd();
   if(tut)$('tutBox').hidden=!!id;
   if(id)$('tutPtr').hidden=true;
 }
-function home(){advanced=false;up=save.up;if(tut)tutEnd(false);running=false;paused=false;cur=null;AU.mood='calm';targeting=null;world={};winUI(false);$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
+function home(){advanced=false;up=save.up;if(tut)tutEnd(false);running=false;paused=false;cur=null;AU.mood='calm';targeting=null;world={};cm=CM0;winUI(false);$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
   $('hTitle').textContent=$t('Comandante · {0}',titleText());
   const intro=!save.unl&&!save.tut[0];
   $('otherModes').hidden=!intro;
@@ -2749,9 +2817,9 @@ function start(L){if(tut)tutEnd(false);ptrs.clear();ptr=pan=gest=null;swallow=ge
     b.disabled=!!L.fixed;
     b.classList.toggle('on',+b.dataset.v===(L.fixed ? .45 : save.ts));
   });
-  L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;domT=0;winUI(false);report={caps:0,lost:0,sent:0,ups:0,routes:0,ab:{},abilities:0,clash:0,peak:1};matchCoins=0;matchCapCoins=0;matchGems=0;energy=ENERGY_START;clashEng=0;clashMis=0;abilCd={};targeting=null;gen(L);running=true;$('achPop').hidden=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
+  L.kind=L.kind||(curIdx>=0?'camp':'sk');L.lost=false;L.free=false;L.coreT=0;L.aiOff=false;cur=L;domT=0;winUI(false);report={caps:0,lost:0,sent:0,ups:0,routes:0,ab:{},abilities:0,clash:0,peak:1};matchCoins=0;matchCapCoins=0;matchGems=0;cm=L.fixed||(L.tut!=null&&!save.tut[L.tut])?CM0:cmdPick()||CM0;energy=ENERGY_START+cm.e0;clashEng=0;clashMis=0;abilCd={};targeting=null;gen(L);running=true;$('achPop').hidden=true;clashes.length=0;camInit();paused=false;hint=false;show(null);
   if(L.tut!=null&&!save.tut[L.tut]){if(L.tut===2){L.tutFree=true;L.freeUsed={}}tutStart(L.tut)}
-  applyControlDefaults(!!tut);
+  applyControlDefaults(!!tut);if(cm.k)say('{0} no comando',cm.n);
   AU.mood=L.boss?'dark':'calm';if(L.boss)setTimeout(()=>sfx('boss'),400);hud()}
 function campaignLevel(i){
   const L=LV[i];
@@ -2816,6 +2884,7 @@ $('eMenu').onclick=home;
 function pauseGame(){if(!running)return;paused=true;targeting=null;abilUI();setUI();let t=objText()+(cur.fixed?$t(' · Velocidade média fixa'):'');
   for(let o=2;o<=cur.e+1;o++)if(alive(o))t+=` · ${$t(NAME[o])}: ${$t(PN[mind[o].p])}${mind[o].why?' ('+$t(mind[o].why)+')':''}`;
   if(cur.e)t+=' · '+enemyTraits(dvOf());
+  if(cm.k)t+=' · '+$t('Comandante: {0}',cm.n);
   if(cur.perks&&cur.perks.length)t+=' · '+$t('Melhorias: {0}',cur.perks.map(k=>$t(PERKS.find(x=>x.k===k).n)).join(', '));
   /* metas na pausa: acesa = garantida se vencer agora; riscada = perdida nesta tentativa */
   const gs=cur.kind==='camp'&&!cur.free;$('pGoals').hidden=!gs;
@@ -3060,9 +3129,9 @@ function achCheck(){SS().maxCoins=Math.max(SS().maxCoins,save.coins);let ch=fals
 let achQ=[],achBusy=false;
 function popAch(a){achQ.push(a);if(!achBusy&&!running&&!inEnd)nextAch()}
 /* durante a partida as conquistas esperam; no fim elas entram na própria tela de resultado */
-let inEnd=false;
+let inEnd=false,newCmd=null;
 function endAch(){inEnd=true;achCheck();inEnd=false;const l=achQ;achQ=[];if(l.length)setTimeout(()=>sfx('ach'),700);
-  $('eAch').innerHTML=l.map(a=>`<div><svg width="17" height="17"><use href="#i-trophy"/></svg><b>${$t('Conquista: {0}',a.n)}</b><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</div>`).join('')}
+  $('eAch').innerHTML=l.map(a=>`<div><svg width="17" height="17"><use href="#i-trophy"/></svg><b>${$t('Conquista: {0}',a.n)}</b><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</div>`).join('')+(newCmd?`<div class="nc">${cmdSvg(newCmd)}<b>${$t('Novo comandante: {0}',newCmd.n)}</b></div>`:'');newCmd=null}
 function nextAch(){if(running){achBusy=false;return}const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;const el=$('achPop');sfx('ach');buzz('capture');
   el.innerHTML=`<small>${$t('Conquista desbloqueada')}</small><b>${$t(a.n)}</b><span>+${money(a.r)} <svg class="coin"><use href="#coin"/></svg>${a.g?` · +${a.g} <svg class="coin"><use href="#gem"/></svg>`:''}</span>`;
   el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');

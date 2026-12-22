@@ -74,6 +74,20 @@ window.regress = () => {
   ok(save.plus.unl===1&&save.unl===105&&save.stars[104],'separate progress');
   const backup=cleanSave(JSON.parse(decodeURIComponent(escape(atob(bkCode().slice(5))))));
   ok(backup.plus.unl===1&&backup.league.best===record&&backup.up.prod===9,'backup');
+  /* metas somam entre tentativas e nunca tiram estrelas antigas */
+  advanced=false;save.goals=[];save.stars[20]=2;ok(bits(goalMask(save,20))===2,'legacy stars');
+  curIdx=20;start(campaignLevel(20));el=1e4;cur.lost=true;report.lost=99;report.abilities=9;report.routes=9;end(true);
+  ok(save.stars[20]===2&&save.goals[20]===3,'goals lost');
+  LV.forEach((l,i)=>ok(chalOf(i)&&chalOf(i).t,'challenge '+i));
+  /* melhorias da sobrevivência valem só na partida */
+  const saved=JSON.stringify(save.up);startSurv();world.wave=3;world.waveT=.01;update(.05);
+  ok(paused&&$('pkList').children.length===3,'no upgrade offer');
+  for(const x of PERKS)x.go();ok(up.prod===save.up.prod+3,'upgrade not applied');
+  $('pkList').children[0].click();ok(!paused&&cur.perks.length===1,'upgrade stuck');
+  end(false,'');home();ok(JSON.stringify(save.up)===saved&&up===save.up,'upgrade leaked to save');
+  /* sair do app pausa a partida */
+  brief(20);$('bStart').click();Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
+  document.dispatchEvent(new Event('visibilitychange'));ok(paused&&!$('vPause').hidden,'no auto pause');home();
   return maps;
 };
 """

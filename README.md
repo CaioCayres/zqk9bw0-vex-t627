@@ -30,3 +30,9 @@ python3 tools/test_browser.py
 ```
 
 O teste de navegador injeta cenários apenas na página em memória. Ele cobre as duas campanhas, telas em retrato e paisagem, duelos, rotas, metas, chefes, modos e dados de progresso. Para conferir a atualização offline, abra o site conectado, aguarde a instalação do service worker e recarregue sem rede.
+
+## Metas, melhorias e maestria
+
+- **Metas da campanha:** cada missão vale até 3★: vencer, vencer rápido (70% do `par`; em missões de sobreviver, terminar com 40% dos planetas) e um desafio próprio (`CHAL`, `chalOf`). As metas somam entre tentativas (`save.goals`, bits 1, 2 e 4) e saves antigos mantêm as estrelas.
+- **Sobrevivência:** a cada 3 ondas o jogador escolhe 1 de 3 melhorias (`PERKS`), válidas só na partida. `PERK_W` deixa as ondas 3% maiores por melhoria.
+- **Maestria:** itens com `q()` em `TRAILS` e `PSKINS` só podem ser comprados com cristais depois de cumprir o feito.

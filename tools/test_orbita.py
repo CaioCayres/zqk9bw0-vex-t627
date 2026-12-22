@@ -283,7 +283,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v16'" in sw or 'V="orbita-v16"' in sw, "sw.js must be orbita-v16"
+    assert "V='orbita-v17'" in sw or 'V="orbita-v17"' in sw, "sw.js must be orbita-v17"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
@@ -544,7 +544,7 @@ def test_language(html: str, js: str) -> None:
     # Both sides of a ternary and the text fields of the data tables.
     for args in re.findall(r'(?:\$t|\bsay|\bbanner)\(([^;\n]*)', code):
         used.update(re.findall(r'[?:]' + lit, args))
-    used.update(re.findall(r'[{,](?:n|d|t|x|wait|txt):' + lit, code))
+    used.update(re.findall(r'[{,](?:n|d|t|x|wait|txt|tip):' + lit, code))
     # Boss briefings use the boss description, never the level text; daily names are internal.
     used = {u for u in used if re.search(r'[A-Za-zÀ-ÿ]{2}', u) and '<' not in u and not re.fullmatch(r'[a-z]{1,8}', u)}
     used -= {'Imperador supremo', 'A aliança final: três impérios contra você. Conquiste a galáxia.',

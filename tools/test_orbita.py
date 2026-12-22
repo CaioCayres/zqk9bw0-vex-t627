@@ -283,7 +283,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v19'" in sw or 'V="orbita-v19"' in sw, "sw.js must be orbita-v19"
+    assert "V='orbita-v20'" in sw or 'V="orbita-v20"' in sw, "sw.js must be orbita-v20"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
@@ -354,7 +354,11 @@ print('DIFFICULTY_OK s1=' + JSON.stringify(d1) + ' ins=' + JSON.stringify(dIns))
     m_arm = re.search(r'const armorAs=[^\n]+;', js)
     m_spd = re.search(r'const speedOf=[^\n]+;', js)
     m_sp = re.search(r'function spareOf\(o,s,W\)\{[\s\S]*?\}', js)
-    assert all([m_cap, m_reach, m_arm, m_spd, m_sp]), 'Missing scaling/AI helpers'
+    m_sling = re.search(r'const SLING=[^\n]+;', js)
+    m_trav = re.search(r'const travelT=[^\n]+;', js)
+    m_path = re.search(r'function aiPath\(s,d,o\)\{[\s\S]*?\n  return best\}', js)
+    m_loss = re.search(r'(?:const|function) lossOf[^\n]+', js)
+    assert all([m_cap, m_reach, m_arm, m_spd, m_sp, m_sling, m_trav, m_path, m_loss]), 'Missing scaling/AI helpers'
     smoke = f"""
 const S = 800, SPEED = 0.085;
 const up = {{ prod: 0, spd: 0, def: 0, start: 0, cap: 0, nav: 0 }};
@@ -365,6 +369,7 @@ const px = p => p.x * S, py = p => p.y * S;
 const dist = (a, b) => Math.hypot(px(a) - px(b), py(a) - py(b));
 const inReach = (s, d) => dist(s, d) <= reach(s);
 const blocked = () => false;
+const nebFrac = () => 0;
 const hostileTo = (o, q) => q.o > 0 && q.o < 5 && q.o !== o;
 const simulate = p => ({{ o: p.o, t: p.t, fall: null }});
 const pressure = (o, p) => p.front ? 20 : 0;
@@ -375,6 +380,10 @@ const send = (s, d, n) => {{ if (n > 0) {{ s.t -= n; sent.push([s.id, d.id, n]);
 {m_arm.group(0)}
 {m_spd.group(0)}
 {m_sp.group(0)}
+{m_sling.group(0)}
+{m_loss.group(0)}
+{m_trav.group(0)}
+{m_path.group(0)}
 {m_log.group(0)}
 
 const p = {{ id: 'a', x: 0.1, y: 0.1, r: 0.05, o: 2, k: 'n', t: 60, lv: 0 }};
@@ -545,8 +554,9 @@ def test_language(html: str, js: str) -> None:
     for args in re.findall(r'(?:\$t|\bsay|\bbanner)\(([^;\n]*)', code):
         used.update(re.findall(r'[?:]' + lit, args))
     used.update(re.findall(r'[{,](?:n|d|t|m|x|up|dn|wait|txt|tip):' + lit, code))
+    used.update(re.findall(lit, re.search(r'const goalTexts=[^\n]+', code).group(0)))
     # Boss briefings use the boss description, never the level text; daily names are internal.
-    used = {u for u in used if re.search(r'[A-Za-zÀ-ÿ]{2}', u) and '<' not in u and not re.fullmatch(r'[a-z]{1,8}', u)}
+    used = {u for u in used if re.search(r'[A-Za-zÀ-ÿ]{2}', u) and '<' not in u and u[0] != '#' and not re.fullmatch(r'[a-z]{1,8}', u)}
     used -= {'Imperador supremo', 'A aliança final: três impérios contra você. Conquiste a galáxia.',
              'O fim do primeiro setor. Use tudo o que aprendeu.', 'Desafio de ', 'Guarda do Núcleo'}
     body = re.sub(r'<(script|style|svg)[\s\S]*?</\1>', '<x>', html[html.index('<body>'):])
@@ -554,7 +564,7 @@ def test_language(html: str, js: str) -> None:
     texts = [t.strip() for t in re.findall(r'>([^<>]+)<', body)]
     texts += re.findall(r'(?:aria-label|placeholder)="([^"]+)"', body)
     used.update(t for t in texts if re.search(r'[A-Za-zÀ-ÿ]{2}', t)
-                and t not in ('Órbita', 'ÓRBITA', 'Idioma · Language'))
+                and t not in ('Órbita', 'ÓRBITA', 'rbita', 'Idioma · Language'))
     out = run_jsc(m_en.group(0) + f"""
 const used={json.dumps(sorted(used), ensure_ascii=False)}.map(s=>s.replace(/\\\\'/g,"'"));
 const ph=s=>(s.match(/\\{{\\d\\}}/g)||[]).sort().join();

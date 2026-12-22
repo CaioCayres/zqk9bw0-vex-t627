@@ -147,8 +147,8 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:6px;pad
 .mode-card.mc-surv{--mc:#ff7b54;--edge:rgba(255,123,84,.52);--fill:linear-gradient(135deg,rgba(48,20,16,.95),rgba(10,13,30,.97))}.mode-card.mc-surv .m-ico{background:rgba(255,123,84,.14);border-color:rgba(255,123,84,.4)}
 .mode-card.mc-sk{--mc:#b988ff;--edge:rgba(185,136,255,.5);--fill:linear-gradient(135deg,rgba(32,18,58,.95),rgba(9,13,30,.97))}.mode-card.mc-sk .m-ico{background:rgba(185,136,255,.14);border-color:rgba(185,136,255,.4)}
 /* abas de missões & conquistas */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 12px}
-.tabs button{min-height:44px;font-size:14.5px;--c:10px;--edge:rgba(62,198,255,.28);--fill:rgba(8,16,36,.92)}
+.tabs{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin:2px 0 12px}
+.tabs button{min-height:44px;padding:0 6px;font-size:14.5px;--c:10px;--edge:rgba(62,198,255,.28);--fill:rgba(8,16,36,.92)}
 .tabs button.on{--edge:#9be9ff;--fill:linear-gradient(180deg,#5cd5ff,#1590cc);color:#03121c}
 .tabs button.tab-ach.on{--edge:#ffe28a;--fill:linear-gradient(180deg,#ffd866,#d69510);color:#221600}
 .trophy-ico{width:18px;height:18px;flex:none;color:var(--gold)}
@@ -273,7 +273,7 @@ canvas.prev{width:72px;height:48px;display:block}
  .tutbox .tb{justify-content:start}
 }
 @media(max-width:360px){
- .seg button svg,.tile .t-ico{display:none}
+ .seg button svg,.tile .t-ico,.tabs button svg{display:none}
  .seg button{font-size:12px;padding:0 6px}
  .tile .t-txt b{font-size:13px}.tile{min-height:48px}
  #vHome .card{padding:12px}
@@ -659,6 +659,10 @@ canvas.prev{width:72px;height:48px;display:block}
 <div class="ov" id="vSet" hidden><div class="card">
   <div class="kick">Sistemas da Nave</div>
   <h2>Configurações</h2>
+  <div class="lbl">Idioma · Language</div>
+  <div class="info set">
+    <div><span class="set-opt" id="optLang" style="width:100%"><button data-v="pt" lang="pt-BR" style="flex:1">Português</button><button data-v="en" lang="en" style="flex:1">English</button></span></div>
+  </div>
   <div class="lbl">Áudio e Háptica</div>
   <div class="info set">
     <div><span>Efeitos sonoros</span><button data-set="snd"></button></div>
@@ -710,6 +714,241 @@ canvas.prev{width:72px;height:48px;display:block}
 {
 const $=id=>document.getElementById(id);
 const C=$('c'),X=C.getContext('2d');
+/* ===== idiomas =====
+   O português é o texto-fonte: cada frase do jogo é a própria chave. $t() devolve a versão no idioma escolhido
+   em Ajustes, trocando {0}, {1}… pelos valores. Frase nova que aparece na tela precisa de uma linha em EN. */
+const EN={
+/* tela de jogo */
+'Pausar':'Pause','Missão':'Mission','Tempo':'Time','Moedas':'Coins','Tropas':'Troops','Planetas':'Planets','Domínio de tropas':'Troop dominance',
+'Postura dos inimigos':'Enemy stances','Ver mapa todo':'View whole map','Energia tática':'Tactical energy','Energia':'Energy','Habilidades':'Abilities',
+'Escudo':'Shield','Choque':'Shock','Congelar':'Freeze','Uma vez':'Once','Contínuo':'Continuous','Parar rotas':'Stop routes','grátis':'free',
+/* menu */
+'Comandante · Recruta':'Commander · Recruit','Comandante · {0}':'Commander · {0}','Comando Estelar':'Stellar Command','JOGAR':'PLAY','Escolha o modo de batalha':'Choose your battle mode',
+'novo':'new','Outros modos':'Other modes','Missões':'Missions','Diárias e Troféus':'Dailies and trophies','Login 7d':'7-Day Login','Prêmios diários':'Daily rewards',
+'Pesquisa':'Research','Melhore seus combatentes':'Upgrade your fighters','Coleção':'Collection','Naves e planetas':'Ships and planets','Recordes':'Records',
+'Diário de bordo':'Logbook','Ajustes':'Settings','Som, jogo e dados':'Sound, game and data','Começar treinamento':'Start training',
+'Primeiro contato · missão 1':'First Contact · mission 1','Setor {0} · Missão {1}/{2} · {3}★':'Sector {0} · Mission {1}/{2} · {3}★',
+/* modos */
+'Central de Operações':'Operations Center','Modos de Jogo':'Game Modes','Selecione sua próxima missão na galáxia.':'Select your next mission in the galaxy.',
+'Campanha':'Campaign','7 setores · 105 missões e chefes':'7 sectors · 105 missions and bosses','Desafio Diário':'Daily Challenge','Desafio diário':'Daily Challenge',
+'Um mapa novo por dia · bônus de sequência':'A new map every day · streak bonus','Liga semanal':'Weekly League','Ranking entre amigos':'Friends leaderboard',
+'Sobrevivência':'Survival','Ondas infinitas de piratas':'Endless pirate waves','Escaramuça':'Skirmish','Simulação livre · personalize mapa e IA':'Free simulation · customize map and AI',
+'Voltar':'Back','Operação de fim de semana ativa':'Weekend operation active','Compare tempos com amigos':'Compare times with friends',
+'{0} · Missão {1}/{2} · {3}★':'{0} · Mission {1}/{2} · {3}★','Concluído hoje ({0}) · Sequência: {1}d':'Done today ({0}) · Streak: {1}d','Novo mapa hoje · Sequência: {0}d':'New map today · Streak: {0}d',
+'Recorde: onda {0} ({1})':'Best: wave {0} ({1})','{0} inimigo(s) · {1} · mapa livre':'Enemies: {0} · {1} · free map',
+/* campanha */
+'Rota estelar':'Star route','de':'of','estrelas':'stars','Voltar à campanha original':'Back to the original campaign','Jogar campanha avançada':'Play the advanced campaign',
+'Avançada · {0}':'Advanced · {0}','bloqueada':'locked','Começar':'Start',
+'Setor Inicial':'Home Sector','Fronteira':'Frontier','Nebulosa Carmesim':'Crimson Nebula','Fronteira Gelada':'Frozen Frontier','Abismo':'Abyss','Coroa Estelar':'Stellar Crown','Trono Galáctico':'Galactic Throne',
+'Os estaleiros de Íris silenciaram. Reabra o corredor de suprimentos antes que o Colosso termine sua salva.':'The Iris shipyards have gone silent. Reopen the supply corridor before the Colossus finishes its salvo.',
+'A primeira salva foi só um aviso.':'The first salvo was only a warning.','A forja pulsa antes de disparar. Guarde energia para congelar a capital.':'The forge pulses before it fires. Save energy to freeze the capital.','Brasa':'Ember',
+'Um comboio desapareceu na fronteira. Cada sinal que escapa do bloqueio alimenta a rede de Aegis.':'A convoy vanished at the frontier. Every signal that slips past the blockade feeds the Aegis network.',
+'Uma muralha cai. A rede permanece.':'One wall falls. The network remains.','Derrube os escudos com Choque e faça suas frotas chegarem juntas.':'Take the shields down with Shock and make your fleets arrive together.','Égide':'Aegis',
+'Sinais vermelhos se multiplicam dentro das nuvens. Tome os relés antes que o Enxame feche a passagem.':'Red signals are multiplying inside the clouds. Take the relays before the Swarm closes the passage.',
+'Enquanto você mira uma nave, dez já partiram.':'While you aim at one ship, ten have already launched.','As nuvens atrasam sua frota. Defenda a frente com fortalezas e Escudo.':'The clouds slow your fleet. Hold the front with fortresses and Shield.','Enxame':'Swarm',
+'Os vigias do gelo detectaram rastros sem naves. Siga os clarões para localizar os postos do Fantasma.':'The ice watchers detected trails with no ships. Follow the flashes to find the Phantom\'s outposts.',
+'Você viu a partida. Não verá a chegada.':'You saw the departure. You won\'t see the arrival.','Deixe reservas nas fronteiras. O Fantasma teleporta reforços.':'Keep reserves on your borders. The Phantom teleports reinforcements.','Miragem':'Mirage',
+'O último farol do Abismo está perdendo energia. Ataque à distância para manter a frota fora do dreno.':'The last beacon of the Abyss is losing power. Attack from afar to keep your fleet out of the drain.',
+'Cada nave sua vai alimentar a minha estrela.':'Every ship of yours will feed my star.','Use relés para atacar de longe. Proteja os vizinhos do Vampiro com Escudo.':'Use relays to strike from afar. Protect the Vampire\'s neighbors with Shield.','Eclipse':'Eclipse',
+'As bases da Coroa crescem de novo após cada queda. Encontre a capital da Hidra antes de atacar seus postos.':'The Crown\'s bases grow back after every fall. Find the Hydra\'s capital before attacking its outposts.',
+'Arranque uma cabeça e a Coroa me devolverá duas.':'Tear off one head and the Crown will give me back two.','Congele a capital antes das conquistas para bloquear a regeneração.':'Freeze the capital before each capture to block its regeneration.','Regente':'Regent',
+'O caminho até o trono está aberto. Atravesse as muralhas dos generais e force o Imperador a revelar a Guarda Real.':'The path to the throne is open. Break through the generals\' walls and force the Emperor to reveal the Royal Guard.',
+'Meu último decreto já leva o nome do seu planeta.':'My final decree already bears your planet\'s name.','Quebre a defesa da capital em etapas. Reserve um Escudo para o Decreto Orbital.':'Break the capital\'s defense in stages. Save a Shield for the Orbital Decree.','Coroa':'Crown',
+/* missões feitas à mão */
+'Primeiro contato':'First Contact','Missão introdutória: aprenda a enviar tropas, conquistar planetas e vencer seu primeiro inimigo.':'Introductory mission: learn to send troops, capture planets and beat your first enemy.',
+'Treinamento: rotas':'Training: Routes','Controle 7 planetas. Aprenda a contornar asteroides e a abastecer a frente com rotas contínuas.':'Control 7 planets. Learn to go around asteroids and supply the front with continuous routes.',
+'Treinamento: táticas':'Training: Tactics','Treinamento: painel de comando, inimigos que pensam, nebulosas, habilidades e ataques combinados.':'Training: command panel, enemies that think, nebulas, abilities and combined attacks.',
+'Linha de defesa':'Line of Defense','Dois inimigos agressivos. Aguente até o cronômetro zerar. Fortalezas recebem só 60% do dano.':'Two aggressive enemies. Hold out until the timer hits zero. Fortresses take only 60% damage.',
+'Caçada':'The Hunt','Elimine o Vermelho. O Violeta pode ficar pra depois.':'Eliminate Red. Violet can wait.',
+'Relés':'Relays','Naves que saem de um relé voam 70% mais rápido. Use para ataques surpresa.':'Ships launched from a relay fly 70% faster. Use them for surprise attacks.',
+'Blitz':'Blitz','Vença antes do cronômetro zerar. Rotas contínuas ajudam a manter a pressão.':'Win before the timer hits zero. Continuous routes help keep up the pressure.',
+'Duas frentes':'Two Fronts','Dois inimigos espertos. Deixe que eles se enfraqueçam entre si.':'Two clever enemies. Let them wear each other down.',
+'Cerco':'Siege','Todos contra você. Sobreviva até o cronômetro zerar com pelo menos um planeta.':'Everyone against you. Survive until the timer hits zero with at least one planet.',
+'Domínio':'Dominion','Controle 13 planetas ao mesmo tempo contra dois expansionistas.':'Control 13 planets at the same time against two expansionists.',
+'Fortalezas':'Fortresses','Inimigos defensivos num mapa cheio de fortalezas. Junte forças antes de atacar.':'Defensive enemies on a map full of fortresses. Gather your forces before attacking.',
+'Cabeça da serpente':'Head of the Snake','Elimine o Violeta, que está entrincheirado.':'Eliminate Violet, who is dug in.',
+'Contra o relógio':'Against the Clock','Inimigos muito fortes e pouco tempo para vencer.':'Very strong enemies and little time to win.',
+'Tempestade':'Storm','Três impérios famintos. Sobreviva ao primeiro impacto e contra-ataque.':'Three hungry empires. Survive the first impact and strike back.',
+'Aliança sombria':'Dark Alliance','Vermelho e Violeta fizeram um pacto: não se atacam e vêm os dois atrás de você.':'Red and Violet made a pact: they don\'t attack each other, and both are coming for you.',
+'O Núcleo':'The Core','Um planeta gigante no centro do mapa. Tome o Núcleo e segure até a barra encher.':'A giant planet at the center of the map. Take the Core and hold it until the bar fills.',
+'Cabeça de ponte':'Bridgehead','Os inimigos já ocupam territórios ao redor das bases. Abra caminho.':'The enemies already hold territory around their bases. Clear a path.',
+'Muralha dupla':'Double Wall','Duas muralhas de asteroides dividem o mapa. Controle 12 planetas ao mesmo tempo.':'Two asteroid walls split the map. Control 12 planets at the same time.',
+'Pacto de sangue':'Blood Pact','Os três impérios se aliaram contra você. Sobreviva até o cronômetro zerar.':'All three empires have allied against you. Survive until the timer hits zero.',
+'Caça ao Verde':'Hunting Green','O Verde se esconde atrás das barreiras. Elimine-o.':'Green is hiding behind the barriers. Eliminate it.',
+'Núcleo disputado':'Contested Core','Três impérios de olho no Núcleo. Chegue primeiro e aguente.':'Three empires have their eyes on the Core. Get there first and hold on.',
+'Blitz relâmpago':'Lightning Blitz','Pouco tempo e muito espaço. Use os relés para cruzar o mapa.':'Little time and a lot of space. Use the relays to cross the map.',
+'Desvantagem':'Outnumbered','Os inimigos começam com vários planetas a mais. Recupere o terreno.':'The enemies start with several extra planets. Win back the ground.',
+'Labirinto':'Labyrinth','Muralhas de asteroides cortam o mapa. Planeje cada rota.':'Asteroid walls cut across the map. Plan every route.',
+'Tríade':'Triad','A aliança quer o Núcleo. Tome-o debaixo do nariz deles.':'The alliance wants the Core. Take it from under their noses.',
+'Cidadela':'Citadel','O Violeta se fechou numa rede de fortalezas. Quebre a cidadela.':'Violet has locked itself inside a network of fortresses. Break the citadel.',
+'Último relé':'Last Relay','Um mapa cheio de relés e pouco tempo. Velocidade é tudo.':'A map full of relays and little time. Speed is everything.',
+'Cerco final':'Final Siege','Aliança total e territórios inimigos já tomados. Sobreviva.':'Total alliance and enemy territory already claimed. Survive.',
+/* missões geradas: "Farol de Kepler" etc. */
+'{0} de {1}':'{0} of {1}','Farol':'Beacon','Fenda':'Rift','Portal':'Gateway','Colmeia':'Hive','Espiral':'Spiral','Vigília':'Vigil','Maré':'Tide','Prisma':'Prism','Tormenta':'Tempest','Bastião':'Bastion','Sentinela':'Sentinel',
+'Cometa':'Comet','Vórtice':'Vortex','Âncora':'Anchor','Véu':'Veil','Eco':'Echo','Forja':'Forge','Ninho':'Nest','Muralha':'Wall','Lança':'Lance','Cripta':'Crypt',
+'Órion':'Orion','Perseu':'Perseus','Andrômeda':'Andromeda','Cassiopeia':'Cassiopeia','Fênix':'Phoenix',
+'Elimine todos antes do cronômetro zerar.':'Eliminate everyone before the timer hits zero.','Elimine todos os impérios do setor.':'Eliminate every empire in the sector.',
+'Elimine o Vermelho — ele é a ameaça principal aqui.':'Eliminate Red — the main threat here.','Elimine o Violeta — ele é a ameaça principal aqui.':'Eliminate Violet — the main threat here.','Elimine o Verde — ele é a ameaça principal aqui.':'Eliminate Green — the main threat here.',
+'Controle {0} planetas ao mesmo tempo.':'Control {0} planets at the same time.','Sobreviva até o cronômetro zerar com pelo menos um planeta.':'Survive until the timer hits zero with at least one planet.',
+'Tome o Núcleo no centro do mapa e segure até a barra encher.':'Take the Core at the center of the map and hold it until the bar fills.',
+/* chefes */
+'Forja do Colosso':'Forge of the Colossus','Bastião de Aegis':'Bastion of Aegis','Colmeia Carmesim':'Crimson Hive','Véu Espectral':'Spectral Veil','Fenda Sanguínea':'Blood Rift','Ninho da Hidra':'Hydra\'s Nest','Trono do Imperador':'Throne of the Emperor',
+'Colosso Carmesim':'Crimson Colossus','Aegis':'Aegis','Enxameador':'Swarmer','Fantasma':'Phantom','Vampiro Estelar':'Stellar Vampire','Hidra':'Hydra','Imperador':'Emperor',
+'Capital gigante blindada (−15% dano) com produção 2× e Salva Titânica periódica.':'Giant armored capital (−15% damage) with 2× production and a periodic Titanic Salvo.',
+'Escudos regenerativos em rede e Pulso Égide; quebre o escudo ou use Choque para travá-lo por 6s.':'Networked regenerating shields and the Aegis Pulse; break a shield or use Shock to disable it for 6s.',
+'Frotas +50% rápidas, IA 2×, resiste a nebulosas e entra em Frenesi de Enxame periódico.':'Fleets 50% faster, 2× AI speed, resists nebulas and goes into a periodic Swarm Frenzy.',
+'Tropas ocultas (?), frotas semi-invisíveis e Salto Espectral que teleporta reforços.':'Hidden troop counts (?), semi-invisible fleets and a Spectral Leap that teleports reinforcements.',
+'Suga tropas vizinhas, rouba 25% das baixas em combate e dispara Eclipse Sanguíneo (dreno 2×).':'Drains nearby troops, steals 25% of combat losses and triggers a Blood Eclipse (2× drain).',
+'Cada planeta perdido envia +20 tropas à Capital e ela brota 2 cabeças se encurralada (Congelar bloqueia!).':'Every planet it loses sends +20 troops to the Capital, which sprouts 2 heads when cornered (Freeze blocks it!).',
+'Batalha em 3 fases: dois generais aliados, cidadela com escudo regenerativo, dreno estelar e Decreto Orbital.':'A 3-phase battle: two allied generals, a citadel with a regenerating shield, a stellar drain and the Orbital Decree.',
+/* impérios e posturas */
+'Você':'You','Vermelho':'Red','Violeta':'Violet','Verde':'Green','Piratas':'Pirates',
+'Equilibrado':'Balanced','Agressivo':'Aggressive','Expansionista':'Expansionist','Defensivo':'Defensive','Oportunista':'Opportunist',
+'Agressivo — vem pra cima de você':'Aggressive — comes straight at you','Expansionista — pega os neutros rápido':'Expansionist — grabs neutrals fast','Defensivo — reforça e segura posição':'Defensive — reinforces and holds position','Oportunista — ataca planetas enfraquecidos':'Opportunist — attacks weakened planets',
+'ainda há muitos neutros':'many neutrals left','perdeu planetas':'lost planets','está sob ataque':'under attack','você está dominando':'you are dominating','está na liderança':'in the lead','o mapa fechou':'the map has closed up','há planetas enfraquecidos':'weakened planets around','cenário equilibrado':'even matchup',
+'IA · produção {0} · velocidade {1} · alcance {2} · dano recebido {3} · capacidade {4}':'AI · production {0} · speed {1} · range {2} · damage taken {3} · capacity {4}',
+'Fácil':'Easy','Normal':'Normal','Difícil':'Hard','Insano':'Insane',
+/* modificadores */
+'Névoa — você só vê as tropas de planetas ao alcance dos seus.':'Fog — you only see troops on planets within range of yours.','Escassez — todos produzem 30% menos.':'Scarcity — everyone produces 30% less.',
+'Abundância — todos produzem 40% mais.':'Abundance — everyone produces 40% more.','Gigantes — poucos planetas, todos enormes.':'Giants — few planets, all of them huge.','Enxame — muitos planetas pequenos.':'Swarm — lots of small planets.',
+'Rebeldes — planetas neutros também produzem tropas.':'Rebels — neutral planets produce troops too.','Desfalque — você começa com menos tropas.':'Shorthanded — you start with fewer troops.',
+'Órbitas — um anel de planetas gira em volta do centro; distâncias e rotas mudam com o tempo.':'Orbits — a ring of planets circles the center; distances and routes change over time.',
+'Cometas — de tempos em tempos um cometa cruza o mapa e corta pela metade as frotas que atinge.':'Comets — every so often a comet crosses the map and halves any fleet it hits.',
+'Buraco negro — frotas que passam perto são puxadas e perdem tropas; perto do centro, somem.':'Black hole — fleets passing nearby are pulled in and lose troops; near the center, they vanish.',
+'Nebulosa — frotas dentro da nuvem voam com menos da metade da velocidade.':'Nebula — fleets inside the cloud fly at less than half speed.',
+'Tempestade solar — de tempos em tempos ninguém consegue enviar tropas por alguns segundos.':'Solar storm — every so often nobody can send troops for a few seconds.',
+'Revoltas — planetas de qualquer império podem se rebelar e virar neutros.':'Revolts — planets of any empire may rebel and turn neutral.','Piratas — frotas piratas surgem das bordas e saqueiam o planeta mais fraco.':'Pirates — pirate fleets appear at the edges and raid the weakest planet.',
+'Núcleo — planeta gigante no centro, produz 50% a mais e é mais resistente':'Core — a giant planet at the center that produces 50% more and is tougher','Fábrica — produz quase o dobro':'Factory — produces almost twice as much','Fortaleza — recebe só 60% do dano':'Fortress — takes only 60% damage','Relé — naves saem 70% mais rápido':'Relay — ships launch 70% faster',
+/* preparação da missão */
+'{0} · missão {1} de {2} · {3} · força {4}%':'{0} · mission {1} of {2} · {3} · strength {4}%',
+'Objetivo: tomar o Núcleo e segurar por {0} · 3★ em até {1}':'Objective: take the Core and hold it for {0} · 3★ within {1}','Sobreviva por {0}. No fim, controle 20% dos planetas para 2★ ou 40% para 3★.':'Survive for {0}. At the end, control 20% of the planets for 2★ or 40% for 3★.',
+'Objetivo: {0}':'Objective: {0}','eliminar todos':'eliminate everyone','eliminar o {0}':'eliminate {0}','controlar {0} planetas':'control {0} planets',' em até {0}':' within {0}',' · 3★ em até {0}':' · 3★ within {0}',
+'Chefe: {0}':'Boss: {0}','Pintura exclusiva · {0}.':'Exclusive paint · {0}.','Nova rota, IA reforçada e planetas neutros mais resistentes.':'New route, stronger AI and tougher neutral planets.','Seu recorde nesta missão: {0}':'Your best time on this mission: {0}',
+'Habilidades (embaixo do mapa) usam Energia Tática recarregada durante a partida: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.':'Abilities (below the map) use Tactical Energy that recharges during the match: Shield protects one of your planets, Shock knocks out troops on a target and Freeze locks an enemy planet.',
+'{0} começa {1}':'{0} starts {1}','Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.':'Bigger planets produce troops a little faster, hold more ships and reach farther.',
+'Cada planeta tem um alcance (o anel ao arrastar). Depois do anel interno a frota perde tropas na viagem, até 30%. Relés alcançam mais longe e não perdem nada.':'Every planet has a range (the ring shown while dragging). Past the inner ring the fleet loses troops on the way, up to 30%. Relays reach farther and lose nothing.',
+'Os inimigos mantêm a mesma estratégia nesta missão.':'Enemies keep the same strategy in this mission.','Os inimigos leem a partida e podem mudar de estratégia — ou manter, se estiver dando certo.':'Enemies read the match and may change strategy — or keep it if it is working.',
+'Aliança: os inimigos não se atacam — todos vêm atrás de você.':'Alliance: enemies don\'t attack each other — they all come after you.','Mapa grande ({0}%): faça pinça para zoom e arraste no espaço vazio para mover a câmera.':'Large map ({0}%): pinch to zoom and drag on empty space to move the camera.',
+'Cada inimigo já começa com {0} planetas extras.':'Extra planets each enemy starts with: {0}.','Uma frota de cerco virá pela borda. Expanda ou use Escudo quando ela se aproximar.':'A siege fleet will come from the edge. Expand or use Shield as it approaches.',
+'Inimigos de elite: coordenam ataques com vários planetas e podem usar um escudo de emergência de tempos em tempos.':'Elite enemies: they coordinate attacks from several planets and may use an emergency shield every so often.',
+'Cinturão de asteroides — bloqueia envios que cruzem por ele. Contorne pelas passagens.':'Asteroid belt — blocks anything sent across it. Go around through the gaps.',
+'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Configurações.':'You have already done this training. To see the explanations again, use "Replay tutorial" in Settings.','Esta missão tem um tutorial guiado, passo a passo.':'This mission has a guided, step-by-step tutorial.',
+/* escaramuça */
+'Simulação livre':'Free simulation','Mapa aleatório com todos os tipos de planeta. Vitórias e conquistas rendem moedas — mais nas dificuldades altas.':'Random map with every planet type. Wins and captures earn coins — more on higher difficulties.',
+'Inimigos':'Enemies','Dificuldade':'Difficulty','Tamanho do mapa (use pinça para zoom)':'Map size (pinch to zoom)','Grande':'Large','Gigante':'Giant','Surpresas (mapas vivos e eventos)':'Surprises (living maps and events)','Ligadas':'On','Desligadas':'Off','Jogar':'Play',
+/* pesquisa */
+'Laboratório':'Laboratory','Saldo':'Balance','Pesquisas valem na campanha, na sobrevivência e na escaramuça.':'Research applies to the campaign, survival and skirmish.','Reembolsar tudo (80%)':'Refund everything (80%)',
+'Produção':'Production','+5% tropas por segundo':'+5% troops per second','Propulsores':'Thrusters','+4% velocidade das suas naves':'+4% speed for your ships','Blindagem':'Armor','−3% de dano nos seus planetas':'−3% damage to your planets','Reservas':'Reserves','+3 tropas no planeta inicial':'+3 troops on your starting planet',
+'Hangares':'Hangars','+6% capacidade dos planetas':'+6% planet capacity','Navegação':'Navigation','+4% alcance dos seus planetas':'+4% range for your planets','Nv.{0}/10':'Lv.{0}/10','Máx.':'Max','Reembolsar pesquisas por {0} moedas (80% do valor gasto)?':'Refund all research for {0} coins (80% of what you spent)?',
+/* fim de partida */
+'Relatório de missão':'Mission report','Abrir laboratório':'Open laboratory','Ver classificação':'View standings','Novo mapa':'New map','Dobrar moedas (2× vídeo)':'Double coins (2× video)','Continuar até dominar tudo':'Keep going until you own it all','Próxima missão':'Next mission','Jogar de novo':'Play again','Menu':'Menu','Repetir mapa':'Replay map',
+'Planetas conquistados':'Planets captured','Perdidos em combate':'Lost in combat','Maior território':'Largest territory','Naves enviadas':'Ships sent','Abates em trânsito':'Kills in transit',
+'Vitória!':'Victory!','Derrota':'Defeat','Fim da linha':'End of the line','Fim da partida':'Match over','Galáxia dominada!':'Galaxy conquered!','Partida encerrada':'Match finished',
+'Vitória':'Victory','Estrelas ({0})':'Stars ({0})','Primeira vez':'First time','Bônus do setor':'Sector bonus','Campanha avançada':'Advanced campaign','Coroa do Imperador':'Emperor\'s Crown','Sem perder planetas':'No planets lost','Ondas e capturas':'Waves and captures',
+'Operação concluída':'Operation complete','Estreia na liga':'League debut','Desafio do dia':'Challenge of the day','Sequência de {0} dia(s)':'{0}-day streak','Sequência de {0} dia(s) (protegida!)':'{0}-day streak (saved!)','Vitória · {0}':'Victory · {0}','Capturas na partida':'Captures this match',
+'Conquistas extras':'Extra captures','Domínio total':'Total domination','Cristais Estelares':'Stellar Crystals','Total':'Total','Dobrar moedas (+{0})':'Double coins (+{0})','Recompensa dobrada!':'Reward doubled!',
+'Você chegou à onda {0} em {1}.':'You reached wave {0} in {1}.','Novo recorde!':'New record!','Recorde: onda {0}.':'Best: wave {0}.','Tempo {0}.':'Time {0}.','Recorde: {0}.':'Best: {0}.','Semana encerrada.':'That week is over.','Novo recorde da semana!':'New record this week!','Novo recorde do dia!':'New record today!','Seu melhor hoje: {0}.':'Your best today: {0}.',
+'Seus planetas caíram.':'Your planets have fallen.','O tempo acabou.':'Time is up.','Dica: tome os neutros pequenos e as fábricas primeiro.':'Tip: take the small neutrals and the factories first.',
+'Pintura {0} disponível no Hangar.':'{0} paint available in the Hangar.','A galáxia está livre!':'The galaxy is free!','Campanha avançada liberada!':'Advanced campaign unlocked!','Tempo total {0}.':'Total time {0}.','Seus planetas caíram, mas a vitória da missão continua garantida.':'Your planets have fallen, but the mission victory still counts.',
+/* missões diárias e baú */
+'Hoje':'Today','Hoje, {0}':'Today, {0}','Diárias':'Daily','Conquistas':'Achievements','Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).':'Complete all 3 daily missions to open the Orbital Chest (+120 coins and +10 crystals).',
+'Abrir Baú Orbital':'Open Orbital Chest','Recompensa Galáctica':'Galactic Reward','Baú Orbital':'Orbital Chest','+10 Cristais':'+10 Crystals','+{0} Cristais':'+{0} Crystals','Energia estelar liberada!':'Stellar energy released!','Abrindo…':'Opening…','Destravando o selo estelar…':'Unlocking the stellar seal…','Tesouro galáctico desbloqueado!':'Galactic treasure unlocked!','Coletar!':'Collect!',
+'{0} de {1} desbloqueadas':'{0} of {1} unlocked','Complete marcos épicos para ganhar créditos, cristais e novos títulos de Comandante.':'Reach epic milestones to earn coins, crystals and new Commander titles.','Concluída':'Done','Missões diárias':'Daily missions','Resgatada':'Claimed',
+'Baú Orbital já aberto hoje':'Orbital Chest already opened today','Complete as 3 missões ({0}/3)':'Complete all 3 missions ({0}/3)','Abrir Baú Orbital (+120 moedas · +10💎)':'Open Orbital Chest (+120 coins · +10💎)',
+'Conquistar 12 planetas':'Capture 12 planets','Destruir 30 naves em combate':'Destroy 30 ships in combat','Usar 3 habilidades táticas':'Use 3 tactical abilities','Evoluir 4 planetas':'Upgrade 4 planets','Vencer 1 partida':'Win 1 match',
+/* login */
+'Recompensa diária':'Daily reward','Login 7 dias':'7-Day Login','Entre todo dia para resgatar créditos, cristais e um Protetor de Sequência no 7º dia.':'Log in every day to claim coins, crystals and a Streak Saver on day 7.','Resgatar hoje':'Claim today',
+'Dia {0}':'Day {0}','Dia {0} · Prêmio Especial':'Day {0} · Special Prize','+{0} moedas':'+{0} coins','+{0} cristais':'+{0} crystals','+1 Protetor de Sequência':'+1 Streak Saver','HOJE':'TODAY','Recompensa de hoje resgatada':'Today\'s reward claimed','Resgatar Dia {0}':'Claim Day {0}',
+/* desafio diário */
+'Mesma arena para todos, velocidade média e sem pesquisas. A primeira vitória do dia vale moedas extras, e vencer em dias seguidos aumenta a sequência.':'Same arena for everyone, medium speed and no research. The first win of the day is worth extra coins, and winning on consecutive days grows your streak.',
+'Jogar o desafio':'Play the challenge','{0} inimigos · {1} · eliminar todos':'{0} enemies · {1} · eliminate everyone','Cinturões de asteroides no mapa.':'Asteroid belts on the map.','Seu melhor tempo hoje: {0}. Jogue de novo para tentar bater.':'Your best time today: {0}. Play again to try to beat it.',
+'Primeira vitória de hoje: +60 moedas, +8 cristais e bônus de sequência.':'First win today: +60 coins, +8 crystals and a streak bonus.','Sequência atual: {0} dia(s) · Protetores de sequência: {1}.':'Current streak (days): {0} · Streak Savers: {1}.',
+/* liga */
+'Elimine os impérios no menor tempo. Mesma arena para todos, velocidade média e sem pesquisas.':'Eliminate the empires in the shortest time. Same arena for everyone, medium speed and no research.','Disputar a liga':'Play the league','Operação de fim de semana':'Weekend operation',
+'Classificação local, sem verificação online. Troque códigos com amigos da mesma semana.':'Local standings, not verified online. Swap codes with friends from the same week.','Seu apelido':'Your nickname','Copiar meu tempo':'Copy my time','Código de resultado':'Result code','Cole um código da liga':'Paste a league code','Adicionar tempo de amigo':'Add a friend\'s time',
+'{0} a {1}':'{0} – {1}','Dois impérios · nebulosas e asteroides · primeira vitória da semana rende 120 moedas e 10 cristais.':'Two empires · nebulas and asteroids · the first win of the week earns 120 coins and 10 crystals.','Sábado e domingo · segure o Núcleo por 1:20 em Abundância. {0}':'Saturday and Sunday · hold the Core for 1:20 in Abundance. {0}',
+'Prêmio resgatado.':'Prize claimed.','Ganhe 150 moedas e 15 cristais uma vez.':'Earn 150 coins and 15 crystals once.','Vença uma partida da liga para registrar seu tempo.':'Win a league match to record your time.','Escolha um apelido de até 16 letras ou números.':'Choose a nickname of up to 16 letters or numbers.',
+'Tempo copiado!':'Time copied!','Copie o código selecionado.':'Copy the selected code.','Use um código válido desta semana.':'Use a valid code from this week.',
+/* sobrevivência */
+'Modo infinito':'Endless mode','Você contra ondas de piratas cada vez maiores. Cada onda resistida rende moedas. Até onde você aguenta?':'You against ever-growing waves of pirates. Every wave you withstand earns coins. How far can you go?',
+'Recorde: {0}':'Best: {0}','onda {0} em {1}':'wave {0} in {1}','nenhum ainda':'none yet','A seta indica de onde virá a próxima onda. Os intervalos ficam menores a cada ataque.':'The arrow shows where the next wave will come from. The gaps get shorter with each attack.',
+'Cada onda resistida rende moedas; elas são somadas no fim.':'Every wave you withstand earns coins; they are added up at the end.','Piratas saqueiam: o planeta tomado vira neutro, e você pode reconquistá-lo.':'Pirates raid: a planet they take turns neutral, and you can win it back.','Cada partida sorteia um mapa vivo diferente.':'Each match draws a different living map.',
+/* coleção */
+'Hangar':'Hangar','Naves':'Ships','Títulos':'Titles','Visuais sem bônus de combate. Use cristais ou vença chefes para liberar pinturas.':'Cosmetic only, no combat bonus. Use crystals or beat bosses to unlock paints.',
+'Flecha':'Arrow','O caça padrão da frota.':'The fleet\'s standard fighter.','Delta':'Delta','Asa larga, perfil agressivo.':'Wide wings, aggressive profile.','Agulha':'Needle','Fina e veloz como um raio.':'Slim and fast as lightning.','Disco':'Disc','O clássico cruzador orbital.':'The classic orbital cruiser.',
+'Cristal':'Crystal','Casco facetado que reflete a luz.':'A faceted hull that reflects the light.','Asas curvas de ave de fogo.':'The curved wings of a firebird.','Frota Khar\'zul':'Khar\'zul Fleet','Prestígio: casco angular de assalto carmesim.':'Prestige: angular crimson assault hull.','Frota Zelari':'Zelari Fleet','Prestígio: asas psíquicas cristalinas.':'Prestige: crystalline psychic wings.',
+'Frota Xylar':'Xylar Fleet','Prestígio: caça biomecânico do enxame.':'Prestige: biomechanical swarm fighter.','Frota Corsária':'Corsair Fleet','Prestígio: gunship sucateira de elite.':'Prestige: elite scrapyard gunship.',
+'Original':'Original','A superfície natural de cada planeta.':'Each planet\'s natural surface.','Grade neon':'Neon Grid','Linhas de luz girando sobre o planeta.':'Lines of light spinning over the planet.','Anel dourado':'Golden Ring','Um anel brilhante com faíscas.':'A shining ring with sparks.','Holograma':'Hologram','Projeção com linhas de varredura.':'A projection with scan lines.',
+'Aurora':'Aurora','Luzes polares dançando no topo.':'Polar lights dancing at the top.','Coroa solar':'Solar Corona','Labaredas em volta do planeta.':'Flares all around the planet.','Troféu de {0}.':'Trophy from {0}.','Em uso':'In use','Usar':'Use','Setor {0}':'Sector {0}',
+'Protetor de Sequência ({0})':'Streak Saver ({0})','Salva automaticamente sua sequência do Desafio Diário se você perder 1 dia.':'Automatically saves your Daily Challenge streak if you miss 1 day.','Recruta':'Recruit','Título inicial.':'Starting title.','Cada conquista libera um título novo. {0} de {1} liberados.':'Each achievement unlocks a new title. {0} of {1} unlocked.',
+/* ajustes */
+'Sistemas da Nave':'Ship Systems','Configurações':'Settings','Áudio e Háptica':'Audio and Haptics','Efeitos sonoros':'Sound effects','Volume dos efeitos':'Effects volume','Música':'Music','Volume da música':'Music volume','Vibração':'Vibration','Jogabilidade e Controles':'Gameplay and Controls',
+'Reduzir efeitos':'Reduce effects','Velocidade':'Speed','Lenta':'Slow','Média':'Medium','Rápida':'Fast','Envio padrão':'Default send','Modo padrão':'Default mode','1× vez':'Once','Dados e Backup':'Data and Backup',
+'Copie o código e guarde num lugar seguro. Se trocar de aparelho, cole aqui para recuperar moedas, missões, skins e conquistas.':'Copy the code and keep it somewhere safe. If you switch devices, paste it here to recover coins, missions, skins and achievements.',
+'Código de backup':'Backup code','Cole aqui um código de backup':'Paste a backup code here','Copiar meu backup':'Copy my backup','Restaurar':'Restore','Refazer tutorial':'Replay tutorial','Resetar progresso':'Reset progress',
+'Ligado':'On','Desligado':'Off','ligado':'on','desligado':'off','Este navegador não permite vibração pela web (o iPhone, por exemplo, não permite). A vibração vai funcionar quando o jogo for empacotado como app.':'This browser doesn\'t allow vibration on the web (iPhone, for example, doesn\'t). Vibration will work once the game is packaged as an app.',
+'Código copiado! Guarde num lugar seguro.':'Code copied! Keep it somewhere safe.','Não consegui copiar sozinho: o código está no campo acima, selecione e copie.':'Couldn\'t copy it automatically: the code is in the field above, select and copy it.','Backup restaurado! Recarregando…':'Backup restored! Reloading…','Código inválido. Confira se copiou ele inteiro, começando com ORB1-.':'Invalid code. Check that you copied all of it, starting with ORB1-.',
+'Tem certeza que deseja zerar moedas, pesquisas, fases e conquistas para começar do zero?':'Are you sure you want to erase coins, research, levels and achievements and start from scratch?','Última confirmação: o progresso salvo neste aparelho será apagado. Continuar?':'Last confirmation: the progress saved on this device will be erased. Continue?',
+/* recordes */
+'Os recordes ficam salvos neste aparelho.':'Records are saved on this device.','Missões concluídas':'Missions completed','Estrelas':'Stars','Chefes derrotados':'Bosses defeated','Missões com tempo recorde salvo':'Missions with a saved best time','Melhor onda':'Best wave','Tempo dessa partida':'Time of that match','Sequência atual':'Current streak','{0} dia(s)':'{0}d',
+'Desafios vencidos':'Challenges won','Geral':'Overall','Vitórias':'Wins','Vitórias sem perder planetas':'Wins without losing a planet','Habilidades usadas':'Abilities used',
+/* pausa */
+'Sistemas em espera':'Systems on standby','Pausado':'Paused','Som':'Sound','Velocidade do jogo':'Game speed','Continuar':'Continue','Reiniciar':'Restart','Sair para o menu':'Exit to menu',' · Velocidade média fixa':' · Fixed medium speed',
+/* objetivo, avisos e textos no mapa */
+'Dominar o restante':'Conquer the rest','Onda {0} {1} {2}':'Wave {0} {1} {2}','Eliminar todos':'Eliminate all','Eliminar {0}':'Eliminate {0}','{0}/{1} planetas':'{0}/{1} planets','Núcleo {0}%':'Core {0}%','Sobreviver até zerar':'Survive the timer','Recorde: onda {0}':'Best: wave {0}',
+'Faltam {0} tropas para evoluir':'{0} more troops needed to upgrade','Planeta evoluído para o nível {0}':'Planet upgraded to level {0}','Planeta evoluído para o nível {0} (máximo)':'Planet upgraded to level {0} (max)','Nível máximo':'Max level','Toque de novo: evoluir ▲ {0}':'Tap again: upgrade ▲ {0}',
+'Cometa à vista!':'Comet incoming!','Um dos seus planetas se revoltou!':'One of your planets has revolted!','Revolta num planeta do {0}!':'Revolt on a {0} planet!','Onda {0}: piratas chegando!':'Wave {0}: pirates incoming!','Piratas atacando!':'Pirates attacking!','Um cometa atingiu sua frota!':'A comet hit your fleet!',
+'A tempestade passou':'The storm has passed','Tempestade solar! Envios bloqueados':'Solar storm! Launches blocked','Tempestade solar se aproximando…':'Solar storm approaching…','Onda {0} resistida! +{1} moedas{2}':'Wave {0} withstood! +{1} coins{2}',
+'Colosso prepara Salva Titânica!':'Colossus is charging a Titanic Salvo!','Pulso Égide! Escudos reforçados!':'Aegis Pulse! Shields reinforced!','Frenesi de Enxame! Frotas aceleradas!':'Swarm Frenzy! Fleets accelerated!','O Fantasma deslocou suas tropas nas sombras!':'The Phantom moved its troops through the shadows!','Eclipse Sanguíneo! Dreno dobrado por 6s!':'Blood Eclipse! Drain doubled for 6s!','Duas cabeças brotam da Hidra!':'The Hydra sprouts two heads!',
+'Fase 2 · Sobrecarga imperial':'Phase 2 · Imperial Overload','Fase 3 · Guarda Real':'Phase 3 · Royal Guard','Decreto Orbital! Proteja ou evacue o planeta marcado!':'Orbital Decree! Shield or evacuate the marked planet!','A Hidra se regenera (+20)!':'The Hydra regenerates (+20)!','Cerco! Proteja o alvo com Escudo':'Siege! Protect the target with Shield',
+'Bloqueado!':'Blocked!','Escudo quebrado!':'Shield broken!','Regen bloqueada!':'Regen blocked!','Conquistado!':'Captured!','Escudo!':'Shield!','Congelado!':'Frozen!',
+'{0} ativou um escudo de emergência!':'{0} activated an emergency shield!','Combate no caminho!':'Combat en route!','Rota em espera até o alvo voltar ao alcance':'Route on hold until the target is back in range','Uma frota foi engolida pelo buraco negro!':'A fleet was swallowed by the black hole!',
+'tempestade: envios bloqueados':'storm: launches blocked','bloqueado por asteroides':'blocked by asteroids','fora de alcance':'out of range','atravessa o buraco negro: grandes perdas':'crosses the black hole: heavy losses','perde {0}% na viagem':'loses {0}% on the way',' · nebulosa':' · nebula','passa pela nebulosa (mais lenta)':'goes through the nebula (slower)','sem perdas':'no losses',
+'Tempestade solar — envios bloqueados por alguns segundos':'Solar storm — launches blocked for a few seconds','Bloqueado por asteroides — contorne pelas passagens':'Blocked by asteroids — go around through the gaps','Fora de alcance — conquiste planetas mais perto':'Out of range — capture closer planets',
+'Rota dividindo entre {0} planetas':'Route split between {0} planets','Rota contínua criada':'Continuous route created','Rota removida':'Route removed',
+'{0} recarregando':'{0} recharging','Energia insuficiente ({0}/{1})':'Not enough energy ({0}/{1})','{0}: toque em um planeta seu':'{0}: tap one of your planets','{0}: toque em um planeta que não é seu':'{0}: tap a planet that isn\'t yours','{0}: toque em um planeta inimigo':'{0}: tap an enemy planet',
+'Seu planeta fica imune a ataques por 12 s.':'Your planet is immune to attacks for 12 s.','Um raio tira 35% das tropas de um planeta que não é seu.':'A bolt removes 35% of the troops on a planet that isn\'t yours.','Planeta inimigo para de produzir e de enviar por 15 s.':'An enemy planet stops producing and launching for 15 s.',
+'Escolha um planeta seu':'Choose one of your planets','Escolha um planeta que não seja seu':'Choose a planet that isn\'t yours','Escolha um planeta de um império inimigo':'Choose a planet that belongs to an enemy empire',
+/* tutorial */
+'Recolher instruções':'Collapse instructions','Ver instruções':'Show instructions','Tutorial · passo {0} de {1}':'Tutorial · step {0} of {1}','Faça a ação para continuar':'Do the action to continue','Avançar mesmo assim':'Skip this step','Pular tutorial':'Skip tutorial',
+'Sua primeira conquista':'Your first capture','Você comanda os planetas azuis. Arraste do seu planeta até o planeta cinza destacado para conquistar.':'You command the blue planets. Drag from your planet to the highlighted gray planet to capture it.','Boa! Suas naves estão a caminho.':'Nice! Your ships are on their way.',
+'Expanda rápido':'Expand fast','Planetas maiores produzem mais tropas. Conquiste mais 2 planetas neutros. Você pode partir de qualquer planeta azul.':'Bigger planets produce more troops. Capture 2 more neutral planets. You can launch from any blue planet.','Conquistados: {0} de 2':'Captured: {0} of 2',
+'Ataque em grupo':'Group attack','Use 50% ou 100% abaixo. Dica: passe o dedo por vários planetas seus antes de soltar no inimigo.':'Use 50% or 100% below. Tip: swipe across several of your planets before letting go on the enemy.','Elimine o inimigo':'Eliminate the enemy','O vermelho acordou! Tome todos os planetas dele para vencer.':'Red is awake! Take all of its planets to win.',
+'Alcance e perdas':'Range and losses','Toque no seu planeta para ver o alcance: no anel amarelo a viagem é segura; além dele perde até 30%.':'Tap your planet to see its range: inside the yellow ring the trip is safe; beyond it you lose up to 30%.',
+'Asteroides e planetas especiais':'Asteroids and special planets','Asteroides bloqueiam envios. Fábricas (tracejado) produzem quase 2×, Fortalezas (hexágono) tomam 60% do dano e Relés (anel) disparam 70% mais rápido sem perdas.':'Asteroids block launches. Factories (dashed) produce almost 2×, Fortresses (hexagon) take 60% damage and Relays (ring) launch 70% faster with no losses.',
+'Evoluir planetas':'Upgrade planets','Toque 2× no mesmo planeta seu para evoluir (+40% produção e +35% capacidade por nível).':'Tap one of your planets twice to upgrade it (+40% production and +35% capacity per level).','Rotas contínuas':'Continuous routes','Ative "Contínuo" e arraste do seu planeta até o alvo para enviar tropas automaticamente.':'Turn on "Continuous" and drag from your planet to the target to send troops automatically.',
+'Objetivo':'Objective','Controle 7 planetas ao mesmo tempo para vencer. O inimigo começa agora!':'Control 7 planets at the same time to win. The enemy starts now!',
+'Energia Tática e Habilidades':'Tactical Energy and Abilities','A barra de Energia carrega na partida (sem gastar moedas da loja!). Toque em "Choque" e depois no planeta vermelho.':'The Energy bar charges during the match (no shop coins spent!). Tap "Shock" and then the red planet.',
+'Conquiste um segundo planeta':'Capture a second planet','Arraste do azul para o planeta cinza marcado. Com duas bases, você pode combinar ataques.':'Drag from the blue planet to the marked gray one. With two bases you can combine attacks.','Ataque combinado':'Combined attack','Arraste passando por 2 ou mais planetas seus antes de soltar num alvo: todos atacam juntos.':'Drag across 2 or more of your planets before letting go on a target: they all attack together.',
+'Combate e câmera':'Combat and camera','Frotas inimigas que se cruzam lutam no espaço. Em mapas grandes, faça pinça para zoom e arraste no vazio. Elimine o inimigo!':'Enemy fleets that cross paths fight in space. On large maps, pinch to zoom and drag on empty space. Eliminate the enemy!',
+/* conquistas */
+'Conquista desbloqueada':'Achievement unlocked','Primeiro passo':'First Step','Vença uma partida.':'Win a match.','Veterano':'Veteran','Vença 10 partidas.':'Win 10 matches.','Lenda viva':'Living Legend','Vença 50 partidas.':'Win 50 matches.','Conquistador':'Conqueror','Conquiste 50 planetas.':'Capture 50 planets.','Devorador de mundos':'Devourer of Worlds','Conquiste 300 planetas.':'Capture 300 planets.',
+'Evolução':'Evolution','Evolua planetas 25 vezes.':'Upgrade planets 25 times.','Duelo no vácuo':'Duel in the Void','Destrua 300 naves inimigas em combate no caminho.':'Destroy 300 enemy ships in combat en route.','Intocável':'Untouchable','Vença sem perder nenhum planeta.':'Win without losing a single planet.','Estrelado':'Star-Studded','Tenha 3 estrelas em 15 missões.':'Earn 3 stars on 15 missions.',
+'Setor conquistado':'Sector Secured','Feche o Setor Inicial derrotando o primeiro chefe.':'Clear the Home Sector by beating the first boss.','Senhor da galáxia':'Lord of the Galaxy','Complete as 105 missões da campanha.':'Complete all 105 campaign missions.','Matador de chefes':'Boss Slayer','Derrote um chefe de setor.':'Defeat a sector boss.','Caçador de lendas':'Legend Hunter','Derrote os 7 chefes.':'Defeat all 7 bosses.',
+'Arsenal completo':'Full Arsenal','Use as 3 habilidades.':'Use all 3 abilities.','Muralha viva':'Living Wall','Chegue à onda 10 na Sobrevivência.':'Reach wave 10 in Survival.','Inquebrável':'Unbreakable','Chegue à onda 25 na Sobrevivência.':'Reach wave 25 in Survival.','Vença um desafio diário.':'Win a daily challenge.','Constância':'Consistency','Vença o desafio diário 3 dias seguidos.':'Win the daily challenge 3 days in a row.',
+'Guardião do Núcleo':'Core Guardian','Vença 3 missões do Núcleo.':'Win 3 Core missions.','Olhos na névoa':'Eyes in the Fog','Vença uma partida com Névoa.':'Win a match with Fog.','Estilo próprio':'Personal Style','Compre uma skin na Coleção.':'Buy a skin in the Collection.','Magnata':'Tycoon','Junte 5.000 moedas ao mesmo tempo.':'Hold 5,000 coins at once.','Cientista':'Scientist','Leve todas as pesquisas ao nível máximo.':'Take all research to the maximum level.'
+};
+const isEn=()=>save.lang==='en';
+function $t(s,...a){
+  if(Array.isArray(s))return $t(...s);
+  const q=isEn()&&EN[s]||s;
+  return a.length?q.replace(/\{(\d)\}/g,(_,i)=>typeof a[i]==='number'?a[i]:$t(a[i])):q}
+/* nome da missão: os gerados seguem "Farol de Kepler", traduzidos parte por parte */
+const levelName=n=>{const m=!EN[n]&&/^(\S+) de (\S+)$/.exec(n);return m?$t('{0} de {1}',m[1],m[2]):$t(n)};
+const levelText=s=>{const m=/^Controle (\d+) planetas ao mesmo tempo\.$/.exec(s);return m?$t('Controle {0} planetas ao mesmo tempo.',+m[1]):$t(s)};
+/* data AAAA-MM-DD: 22/12/2026 em português, Dec 22, 2026 em inglês */
+const dayText=(iso,year=true)=>{if(!isEn())return(year?iso:iso.slice(5)).split('-').reverse().join('/');
+  const[y,m,d]=iso.split('-');return'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]+' '+(+d)+(year?', '+y:'')};
+/* textos fixos do HTML: guarda o original em português uma vez e reescreve a cada troca de idioma */
+let fixedText=null;
+function applyLang(){
+  if(!fixedText){fixedText=[];
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    for(let n;n=w.nextNode();){const v=n.nodeValue,k=v.trim();if(EN[k])fixedText.push(()=>{n.nodeValue=v.replace(k,()=>$t(k))})}
+    for(const at of['aria-label','placeholder'])document.querySelectorAll('['+at+']').forEach(e=>{const k=e.getAttribute(at);if(EN[k])fixedText.push(()=>e.setAttribute(at,$t(k)))})}
+  document.documentElement.lang=isEn()?'en':'pt-BR';
+  for(const f of fixedText)f();
+  document.querySelectorAll('#optLang button').forEach(b=>{const on=(b.dataset.v==='en')===isEn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 const COL=['#7d8699','#3ec6ff','#ff5470','#b07cff','#9be15d','#ff9f43'];
 const FACTION=['','◆','▲','●','■','✦'];
 const NAME=['','Você','Vermelho','Violeta','Verde','Piratas'];
@@ -870,6 +1109,7 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;
   const o={};
   for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['lowFx',0,1],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
+  if(d.lang==='pt'||d.lang==='en')o.lang=d.lang;
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
   if(Array.isArray(d.ach))o.ach=[...new Set(d.ach.map(id).filter(Boolean))].slice(0,64);
   if(d.up&&typeof d.up==='object'){o.up={};for(const k of['prod','spd','def','start','cap','nav'])o.up[k]=num(d.up[k],0,10)??0}
@@ -944,7 +1184,7 @@ if(typeof save.coins!=='number'){
   const old=starSum()+(save.bonus||0)-UPS.reduce((a,u)=>a+up[u.k]*(up[u.k]+1)/2,0);
   save.coins=Math.max(0,old)*40;save.ecoV=3;store()}
 else if(hadStored&&migrateEconomy(save)){store()}
-const money=n=>Math.round(n).toLocaleString('pt-BR');
+const money=n=>Math.round(n).toLocaleString(isEn()?'en-US':'pt-BR');
 let report;
 let matchCoins=0,matchCapCoins=0,matchGems=0,elR=0,gT=0;
 
@@ -1002,9 +1242,9 @@ const dvOf=()=>cur?(cur.dv??[.2,.45,.72,1][cur.ai??1]):.45;
 const D=()=>{const v=dvOf();return{int:2.8-2.05*v,frac:.64+.26*v,aggr:1.2+3.8*v,mul:.9+.55*v,think:25-15*v,noise:1.25*(1-v)}};
 function enemyTraits(v){
   const pct=n=>(n>0?'+':'')+Math.round(n)+'%';
-  return 'IA · produção '+pct(55*v-10)+' · velocidade '+pct(18*v)+' · alcance '+pct(10*v)+' · dano recebido '+pct(-10*v)+' · capacidade '+pct(22*v);
+  return $t('IA · produção {0} · velocidade {1} · alcance {2} · dano recebido {3} · capacidade {4}',pct(55*v-10),pct(18*v),pct(10*v),pct(-10*v),pct(22*v));
 }
-const dLabel=v=>v<.28?'Fácil':v<.56?'Normal':v<.84?'Difícil':'Insano';
+const dLabel=v=>$t(v<.28?'Fácil':v<.56?'Normal':v<.84?'Difícil':'Insano');
 const BASE=1.25;/* tempo base do jogo: +25% em todas as velocidades */
 const TS=()=>(running&&cur?.fixed ? .45 : (save.ts||.45))*BASE;
 const mul=o=>o===1?1+.05*up.prod:D().mul;
@@ -1018,10 +1258,10 @@ const lvMax=p=>p.k==='core'?0:p.r>=.05?3:p.r>=.036?2:1;
 const upCost=p=>Math.round(p.r*1500*(.3+.15*(p.lv||0)));
 const canUp=p=>(p.lv||0)<lvMax(p)&&p.t>=upCost(p)+1&&!(p.frozenT>0);
 function upgrade(p){if((p.lv||0)>=lvMax(p))return false;const c=upCost(p);
-  if(p.t<c+1){if(p.o===1)say(`Faltam ${Math.ceil(c+1-p.t)} tropas para evoluir`);return false}
+  if(p.t<c+1){if(p.o===1)say('Faltam {0} tropas para evoluir',Math.ceil(c+1-p.t));return false}
   p.t-=c;p.lv=(p.lv||0)+1;p.flash=Math.max(p.flash||0,.8);const x=px(p),y=py(p),r=rad(p),col=COL[p.o];
   fx.push({k:'ring',x,y,r,c:col,t:0,life:.9});fx.push({k:'ring',x,y,r,c:'#ffc940',t:-.15,life:1});burst(x,y,'#ffc940',14);
-  if(p.o===1){sfx('upgrade');buzz('capture');tutF.up=1;say(`Planeta evoluído para o nível ${p.lv}${p.lv>=lvMax(p)?' (máximo)':''}`);SS().ups=(SS().ups||0)+1;if(typeof trackMission==='function')trackMission('ups',1)}
+  if(p.o===1){sfx('upgrade');buzz('capture');tutF.up=1;say(p.lv>=lvMax(p)?'Planeta evoluído para o nível {0} (máximo)':'Planeta evoluído para o nível {0}',p.lv);SS().ups=(SS().ups||0)+1;if(typeof trackMission==='function')trackMission('ups',1)}
   else if(fogVis==null||fogVis.has(p))sfx('upgrade',.25);
   return true}
 const cap=p=>capAs(p,p.o);
@@ -1068,7 +1308,7 @@ const segHole=(ax,ay,bx,by)=>!!(world.hole&&psd(world.hole.x*W,world.hole.y*H,ax
 const segNeb=(ax,ay,bx,by)=>!!(world.nebs&&world.nebs.some(n=>psd(n.x*W,n.y*H,ax,ay,bx,by)<n.r*S));
 const stormOn=()=>!!(world.storm&&world.storm.on>0);
 const bossIs=r=>!!(cur&&cur.boss&&cur.boss.r===r);
-function banner(txt,c){world.banner={txt,c:c||'#ffc940',t:0,life:3.2}}
+function banner(txt,c){world.banner={txt:$t(txt),c:c||'#ffc940',t:0,life:3.2}}
 function burst(x,y,c,n){if(save.lowFx)return;for(let i=0;i<n;i++){const b=Math.random()*6.283,v=40+Math.random()*140;
   parts.push({x,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.4+Math.random()*.6,c,s:1.4+Math.random()*2})}
   if(parts.length>800)parts.splice(0,parts.length-800)}
@@ -1109,14 +1349,14 @@ function revolt(){
   if(!cands.length)return;const p=cands[decision()*cands.length|0],prev=p.o;
   if(prev===1){cur.lost=true;report.lost++}
   p.o=0;p.t=Math.max(3,p.t*.6);p.shieldT=0;p.frozenT=0;p.shMax=0;p.sh=0;routes.delete(p);captureFx(p,0,prev);
-  sfx('revolt');banner(prev===1?'Um dos seus planetas se revoltou!':`Revolta num planeta do ${NAME[prev]}!`,'#cfd6e6')}
+  sfx('revolt');banner(prev===1?'Um dos seus planetas se revoltou!':['Revolta num planeta do {0}!',NAME[prev]],'#cfd6e6')}
 function pirateRaid(m,n,onlyPlayer){
   for(let j=0;j<m;j++){
     const cands=planets.filter(p=>onlyPlayer?p.o===1:(p.o>=1&&p.o<=4));if(!cands.length)return;
     cands.sort((a,b)=>a.t-b.t);const tgt=cands[Math.min(cands.length-1,decision()*Math.min(3,cands.length)|0)];
     const e=onlyPlayer?world.edge:decision()*4|0,src={x:e===0?-.05:e===1?1.05:.1+decision()*.8,y:e===2?-.05:e===3?(H-BOT*.3)/H:.1+decision()*.7,r:0,o:5,k:'n'};
     fleets.push({o:5,a:src,b:tgt,n,n0:n,loss:0,thr:1,p:0,v:SPEED*S*1.15,sd:decision()*6.28})}
-  banner(onlyPlayer?`Onda ${world.wave}: piratas chegando!`:'Piratas atacando!','#ff9f43');sfx('pirate');buzz('alarm')}
+  banner(onlyPlayer?['Onda {0}: piratas chegando!',world.wave]:'Piratas atacando!','#ff9f43');sfx('pirate');buzz('alarm')}
 function worldStep(dt,rdt){
   for(const p of planets)if(p.orb){p.orb.a+=p.orb.w*dt;p.x=(W/2+Math.cos(p.orb.a)*p.orb.Rn*S)/W;p.y=(world.cy*H+Math.sin(p.orb.a)*p.orb.Rn*S)/H}
   if(world.cometT){world.cometT-=dt;if(world.cometT<=0){world.cometT=22+decision()*16;spawnComet()}}
@@ -1136,7 +1376,7 @@ function worldStep(dt,rdt){
   if(world.revT&&(world.revT-=dt)<=0){world.revT=55+decision()*30;revolt()}
   if(world.pirT&&(world.pirT-=dt)<=0){world.pirT=45+decision()*25;pirateRaid(1,Math.round(8+22*dvOf()+el/25))}
   if(cur.obj==='surv'){world.waveT-=dt;if(world.waveT<=0){world.wave++;const k=world.wave;world.waveT=Math.max(14,28-k*.8);
-    if(k>1){const g=Math.round(3+1.5*(k-1)),gm=(k-1)%5===0?2:0;matchCoins+=g;matchGems+=gm;say(`Onda ${k-1} resistida! +${g} moedas${gm?` +${gm}💎`:''}`)}
+    if(k>1){const g=Math.round(3+1.5*(k-1)),gm=(k-1)%5===0?2:0;matchCoins+=g;matchGems+=gm;say('Onda {0} resistida! +{1} moedas{2}',k-1,g,gm?` +${gm}💎`:'')}
     pirateRaid(1+Math.floor(k/3),Math.round(7+5.8*k+.4*k*k),true);world.edge=Math.floor(decision()*4)}}
   for(const p of planets){if(p.shieldT>0)p.shieldT-=dt;if(p.frozenT>0)p.frozenT-=dt;if(p.shBreak>0)p.shBreak=Math.max(0,p.shBreak-dt);
     if(p.shMax){if(p.o===2){if(!(p.shBreak>0))p.sh=Math.min(p.shMax,(p.sh||0)+(bossIs('emperor')?3.5:2.8)*dt)}else{p.shMax=0;p.sh=0;p.shBreak=0}}}
@@ -1459,7 +1699,7 @@ function fxDraw(t){
     X.fillStyle='#ffd866';X.fillText(e.txt,x0+18,y+1);X.globalAlpha=1}
   for(const e of fx)if(e.k==='txt'&&e.t>=0){const u=e.t/e.life;X.globalAlpha=u<.75?1:(1-u)*4;
     X.font='700 16px "Chakra Petch",sans-serif';X.textAlign='center';X.textBaseline='middle';
-    X.shadowColor=e.c;X.shadowBlur=14;X.fillStyle='#fff';X.fillText(e.txt,e.x,e.y-u*26);X.shadowBlur=0;X.globalAlpha=1}
+    X.shadowColor=e.c;X.shadowBlur=14;X.fillStyle='#fff';X.fillText($t(e.txt),e.x,e.y-u*26);X.shadowBlur=0;X.globalAlpha=1}
 }
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${Math.max(0,a).toFixed(3)})`}
 
@@ -1523,7 +1763,7 @@ function pressure(o,p){let s=0;for(const q of planets){if(!hostileTo(o,q))contin
 function spareOf(o,s,W){const f=simulate(s);if(f.o!==o)return 0;
   const res=pressure(o,s)*W.res*(.52-.14*dvOf());return Math.max(0,Math.min(s.t-1,s.t-res-Math.max(0,s.t-f.t)))}
 function aiShield(o,p){p.shieldT=8;aiSh[o]=el+Math.round(72-22*dvOf());fx.push({k:'ring',x:px(p),y:py(p),r:rad(p),c:COL[o],t:0,life:.9});burst(px(p),py(p),COL[o],24);
-  toasts.push({o,txt:`${NAME[o]} ativou um escudo de emergência!`,t:3});sfx('shield')}
+  toasts.push({o,txt:$t('{0} ativou um escudo de emergência!',NAME[o]),t:3});sfx('shield')}
 function defend(o,p,fallT,W){const v=dvOf();
   const helpers=planets.filter(h=>h.o===o&&h!==p&&inReach(h,p)&&!blocked(h,p)).map(h=>({h,tt:travelT(h,p,o),sp:spareOf(o,h,W)}))
     .filter(x=>x.sp>=2&&x.tt<fallT-.25).sort((a,b)=>a.tt-b.tt);
@@ -1620,7 +1860,7 @@ function think(o){
   const why={exp:'ainda há muitos neutros',def:lost?'perdeu planetas':'está sob ataque',
     agg:pShare>.45?'você está dominando':leader===o?'está na liderança':'o mapa fechou',opo:'há planetas enfraquecidos',bal:'cenário equilibrado'}[best];
   if(best!==m.p&&sc[best]-sc[m.p]>1.5){m.p=best;m.why=why;
-    toasts.push({o,txt:`${NAME[o]} → ${PN[best]} (${why})`,t:4})}
+    toasts.push({o,txt:`${$t(NAME[o])} → ${$t(PN[best])} (${$t(why)})`,t:4})}
 }
 
 const alive=o=>planets.some(p=>p.o===o)||fleets.some(f=>f.o===o);
@@ -1644,14 +1884,14 @@ function starsFor(){
   return el<=cur.par?3:el<=cur.par*1.6?2:1;
 }
 function campWinRewards(L,st,old){
-  const rows=[['Vitória',15+Math.round(35*L.dv)],[`Estrelas (${st})`,8*st]];
+  const rows=[['Vitória',15+Math.round(35*L.dv)],[['Estrelas ({0})',st],8*st]];
   if(!old){
     rows.push(['Primeira vez',25]);
     if(L.sec)rows.push(['Bônus do setor',35*L.sec]);
     if(L.advanced)rows.push(['Campanha avançada',45]);
   }
   let gems=0;
-  if(L.boss&&!old){rows.push([`Chefe: ${L.boss.n}`,60+25*L.sec]);gems+=15+5*L.sec;
+  if(L.boss&&!old){rows.push([['Chefe: {0}',L.boss.n],60+25*L.sec]);gems+=15+5*L.sec;
     if(L.boss.r==='emperor'){rows.push(['Coroa do Imperador',150]);gems+=25}}
   if(!L.lost)rows.push(['Sem perder planetas',12]);
   return{rows,gems};
@@ -1659,19 +1899,19 @@ function campWinRewards(L,st,old){
 function end(win,why){
   if(tut)tutEnd(win);
   if(clashMis>=1&&typeof trackMission==='function'){trackMission('clash',Math.floor(clashMis));clashMis=0}
-  $('eStats').innerHTML=[['Planetas conquistados',report.caps],['Perdidos em combate',report.lost],['Maior território',report.peak+' / '+planets.length],['Naves enviadas',report.sent],['Abates em trânsito',Math.floor(report.clash)],['Habilidades',report.abilities]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  $('eStats').innerHTML=[['Planetas conquistados',report.caps],['Perdidos em combate',report.lost],['Maior território',report.peak+' / '+planets.length],['Naves enviadas',report.sent],['Abates em trânsito',Math.floor(report.clash)],['Habilidades',report.abilities]].map(([k,v])=>'<div><span>'+$t(k)+'</span><b>'+v+'</b></div>').join('');
   $('eResearch').hidden=!(win&&cur.kind==='camp'&&curIdx===0&&!cur.free);
   $('eLeague').hidden=!['league','weekend'].includes(cur.kind);
   $('eNewMap').hidden=cur.kind!=='sk';
-  $('eRetry').textContent=cur.kind==='sk'?'Repetir mapa':'Jogar de novo';
+  $('eRetry').textContent=$t(cur.kind==='sk'?'Repetir mapa':'Jogar de novo');
   running=false;up=save.up;targeting=null;let st=0,txt='',gemsWon=matchGems;const rows=[];
   if(cur.free)return endFree(win);
   const kind=cur.kind;
   if(kind==='surv'){const w=world.wave||0,pb=save.surv.wave||0;
     if(w>pb){save.surv.wave=w;save.surv.time=Math.round(elR)}
     SS().maxWave=Math.max(SS().maxWave,w);
-    if(matchCoins)rows.push([`Ondas e capturas`,matchCoins]);
-    finishEnd(rows,'Fim da linha','',`Você chegou à onda ${w} em ${fmt(elR)}.`+(w>pb&&w>0?' Novo recorde!':` Recorde: onda ${pb}.`),'Sobrevivência',gemsWon);return}
+    if(matchCoins)rows.push(['Ondas e capturas',matchCoins]);
+    finishEnd(rows,'Fim da linha','',$t('Você chegou à onda {0} em {1}.',w,fmt(elR))+' '+(w>pb&&w>0?$t('Novo recorde!'):$t('Recorde: onda {0}.',pb)),'Sobrevivência',gemsWon);return}
   if(win){st=starsFor();SS().wins++;
     if(!cur.lost)SS().perfect++;
     if(cur.obj==='core')SS().coreWins++;
@@ -1684,31 +1924,31 @@ function end(win,why){
       const cw=campWinRewards(cur,st,old);rows.push(...cw.rows);gemsWon+=cw.gems;
       if(cur.boss&&!SS().bosses.includes(cur.sec))SS().bosses.push(cur.sec);
       if(cur.boss)awardPaint(cur.sec);
-      txt=`Tempo ${fmt(elR)}.`+(pb&&elR<pb?' Novo recorde!':pb?` Recorde: ${fmt(pb)}.`:'')}
+      txt=$t('Tempo {0}.',fmt(elR))+(pb&&elR<pb?' '+$t('Novo recorde!'):pb?' '+$t('Recorde: {0}.',fmt(pb)):'')}
     else if(kind==='league'||kind==='weekend'){
       const league=weekTable(),time=Math.max(1,Math.round(elR*100));
-      txt='Tempo '+raceTime(time)+'.';
-      if(league.key!==cur.key)txt+=' Semana encerrada.';
+      txt=$t('Tempo {0}.',raceTime(time));
+      if(league.key!==cur.key)txt+=' '+$t('Semana encerrada.');
       else if(kind==='weekend'){
         if(!league.weekend){league.weekend=true;rows.push(['Operação concluída',150]);gemsWon+=15}
       }else{
         if(!league.best){rows.push(['Estreia na liga',120]);gemsWon+=10}
-        if(!league.best||time<league.best){league.best=time;txt+=' Novo recorde da semana!'}
+        if(!league.best||time<league.best){league.best=time;txt+=' '+$t('Novo recorde da semana!')}
       }
     }
     else if(kind==='daily'){const k=cur.key,pb=save.daily.best[k];
       if(pb==null||elR<pb)save.daily.best[k]=Math.round(elR);
       if(pb==null){const sr=applyDailyStreak(k);SS().dailyWins++;
-        rows.push(['Desafio do dia',60],[`Sequência de ${save.daily.streak} dia(s)${sr.shielded?' (protegida!)':''}`,12*Math.min(save.daily.streak,5)]);gemsWon+=8}
+        rows.push(['Desafio do dia',60],[[sr.shielded?'Sequência de {0} dia(s) (protegida!)':'Sequência de {0} dia(s)',save.daily.streak],12*Math.min(save.daily.streak,5)]);gemsWon+=8}
       const ks=Object.keys(save.daily.best).sort();while(ks.length>30)delete save.daily.best[ks.shift()];
-      txt=`Tempo ${fmt(elR)}.`+(pb!=null?(elR<pb?' Novo recorde do dia!':` Seu melhor hoje: ${fmt(pb)}.`):'')}
-    else{rows.push(['Vitória · '+dLabel(cur.dv),15+15*cur.ai]);txt=`Tempo ${fmt(elR)}.`}
+      txt=$t('Tempo {0}.',fmt(elR))+(pb!=null?' '+(elR<pb?$t('Novo recorde do dia!'):$t('Seu melhor hoje: {0}.',fmt(pb))):'')}
+    else{rows.push([['Vitória · {0}',dLabel(cur.dv)],15+15*cur.ai]);txt=$t('Tempo {0}.',fmt(elR))}
     if(!cur.lost&&kind!=='camp')rows.push(['Sem perder planetas',10]);
     if(typeof trackMission==='function')trackMission('wins',1)}
-  else txt=why+' Dica: tome os neutros pequenos e as fábricas primeiro.';
+  else txt=$t(why)+' '+$t('Dica: tome os neutros pequenos e as fábricas primeiro.');
   if(win&&kind==='camp'&&cur.boss){
-    txt+=' · Pintura '+sectors[cur.sec][4]+' disponível no Hangar.';
-    if(curIdx===104)txt+=advanced?' A galáxia está livre!':' Campanha avançada liberada!';
+    txt+=' · '+$t('Pintura {0} disponível no Hangar.',sectors[cur.sec][4]);
+    if(curIdx===104)txt+=' '+$t(advanced?'A galáxia está livre!':'Campanha avançada liberada!');
   }
   if(matchCoins)rows.push(['Capturas na partida',matchCoins]);
   finishEnd(rows,win?'Vitória!':'Derrota',win?'★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>':'',txt,kind==='daily'?'Desafio diário':kind==='sk'?'Escaramuça':'Relatório de missão',gemsWon);
@@ -1720,13 +1960,13 @@ let lastEndTotal=0,doubledEnd=false;
 function finishEnd(rows,title,starsHtml,txt,kick,gemsWon=0){
   const good=title!=='Derrota'&&title!=='Fim da linha'&&title!=='Fim da partida';sfx(good?'win':'lose');buzz(good?'win':'lose');
   const total=rows.reduce((a,r)=>a+r[1],0);lastEndTotal=total;doubledEnd=false;save.coins+=total;save.gems=(save.gems||0)+gemsWon;store();
-  $('eRw').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>+${money(r[1])}${COIN}</b></div>`).join('')+
-    (gemsWon?`<div><span>Cristais Estelares</span><b style="color:#c7a4ff">+${money(gemsWon)}${GEM}</b></div>`:'')+
-    `<div class="tot"><span>Total</span><b>+<span id="eTot">0</span>${COIN}</b></div>`;
+  $('eRw').innerHTML=rows.map(r=>`<div><span>${$t(r[0])}</span><b>+${money(r[1])}${COIN}</b></div>`).join('')+
+    (gemsWon?`<div><span>${$t('Cristais Estelares')}</span><b style="color:#c7a4ff">+${money(gemsWon)}${GEM}</b></div>`:'')+
+    `<div class="tot"><span>${$t('Total')}</span><b>+<span id="eTot">0</span>${COIN}</b></div>`;
   $('eRw').hidden=!rows.length&&!gemsWon;
   let k=0;const step=()=>{k=Math.min(total,k+Math.max(1,total/30));$('eTot')&&($('eTot').textContent=money(k));if(k<total)requestAnimationFrame(step)};step();
-  $('eTitle').textContent=title;$('eStars').innerHTML=starsHtml;$('eText').textContent=txt;$('eKick').textContent=kick;
-  $('b2x').hidden=!(AdBridge.available()&&total>0);$('b2x').disabled=false;$('b2x').textContent=`Dobrar moedas (+${money(total)})`;
+  $('eTitle').textContent=$t(title);$('eStars').innerHTML=starsHtml;$('eText').textContent=txt;$('eKick').textContent=$t(kick);
+  $('b2x').hidden=!(AdBridge.available()&&total>0);$('b2x').disabled=false;$('b2x').textContent=$t('Dobrar moedas (+{0})',money(total));
   $('eNext').hidden=true;$('eCont').hidden=true;show('vEnd');abilUI();achCheck()}
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
@@ -2044,7 +2284,7 @@ function planetDraw(p,hi,t){
 }
 /* dica sob o planeta selecionado: tocar de novo evolui */
 function upLabel(p){const lm=lvMax(p);if(!lm)return;const lv=p.lv||0;let x=px(p);const y=py(p)+rad(p)+30;
-  const txt=lv>=lm?'Nível máximo':`Toque de novo: evoluir ▲ ${upCost(p)}`,ok=lv<lm&&canUp(p);
+  const txt=lv>=lm?$t('Nível máximo'):$t('Toque de novo: evoluir ▲ {0}',upCost(p)),ok=lv<lm&&canUp(p);
   X.font='700 11px "Chakra Petch",sans-serif';X.textAlign='center';X.textBaseline='middle';const w=X.measureText(txt).width+16;
   x=Math.max((6-cam.ox)/cam.z+w/2,Math.min((VW-6-cam.ox)/cam.z-w/2,x));
   X.fillStyle='rgba(5,8,18,.85)';X.beginPath();X.roundRect?X.roundRect(x-w/2,y-10,w,20,10):X.rect(x-w/2,y-10,w,20);X.fill();
@@ -2099,11 +2339,11 @@ function draw(t){
         if(stormOn()){label='tempestade: envios bloqueados';lc='#ff5470'}
         else if(bl){label='bloqueado por asteroides';lc='#ff5470'}else if(!ok){label='fora de alcance';lc='#ff5470'}
         else if(segHole(sx,sy,dx2,dy2)){label='atravessa o buraco negro: grandes perdas';lc='#ff9f43'}
-        else if(lossOf(s,tgt)>.005){label=`perde ${Math.round(lossOf(s,tgt)*100)}% na viagem`+(segNeb(sx,sy,dx2,dy2)?' · nebulosa':'');lc='#ffd166'}
+        else if(lossOf(s,tgt)>.005){label=$t('perde {0}% na viagem',Math.round(lossOf(s,tgt)*100))+(segNeb(sx,sy,dx2,dy2)?$t(' · nebulosa'):'');lc='#ffd166'}
         else if(segNeb(sx,sy,dx2,dy2)){label='passa pela nebulosa (mais lenta)';lc='#7fe3c8'}
         else{label='sem perdas';lc='#9be15d'}}}
     X.setLineDash([]);
-    if(label){X.font='700 13px "Chakra Petch",sans-serif';X.textAlign='center';X.textBaseline='middle';
+    if(label){label=$t(label);X.font='700 13px "Chakra Petch",sans-serif';X.textAlign='center';X.textBaseline='middle';
       const lw=X.measureText(label).width+16,lx=Math.min(W-lw/2-4,Math.max(lw/2+4,px(tgt))),ly=py(tgt)-rad(tgt)-30<16?py(tgt)+rad(tgt)+30:py(tgt)-rad(tgt)-30;
       X.fillStyle='rgba(5,8,18,.85)';X.beginPath();X.roundRect?X.roundRect(lx-lw/2,ly-12,lw,24,12):X.rect(lx-lw/2,ly-12,lw,24);X.fill();
       X.fillStyle=lc;X.fillText(label,lx,ly+1)}}
@@ -2130,14 +2370,14 @@ function hud(){fitUI();
   $('coinHud').textContent=money(save.coins+(running?matchCoins:0));
   if(!cur){$('domPct').textContent='—';return}
   const survival=cur.obj==='surv';
-  $('domLabel').textContent=survival?'Planetas':'Tropas';
+  $('domLabel').textContent=$t(survival?'Planetas':'Tropas');
   if(survival)$('bar').innerHTML='<i style="background:#3ec6ff;width:'+mineN()/planets.length*100+'%"></i>';
   $('domPct').textContent=survival?mineN()+'/'+planets.length:Math.round(tot[1]/sum*100)+'%';
   $('obj').textContent=objText();
-  let ch='';if(cur.boss&&alive(2))ch+=`<span class="tag" style="color:#ffc940"><i></i>Chefe: ${cur.boss.n}</span>`;
-  if(stormOn())ch+=`<span class="tag" style="color:#ff9f43"><i></i>Tempestade</span>`;
-  if(cur.obj==='surv')ch+=`<span class="tag" style="color:#ff9f43"><i></i>Recorde: onda ${save.surv.wave||0}</span>`;
-  for(let o=2;o<=cur.e+1;o++)if(alive(o))ch+=`<span class="tag" style="color:${COL[o]}">${FACTION[o]} ${PN[mind[o].p]}</span>`;
+  let ch='';if(cur.boss&&alive(2))ch+=`<span class="tag" style="color:#ffc940"><i></i>${$t('Chefe: {0}',cur.boss.n)}</span>`;
+  if(stormOn())ch+=`<span class="tag" style="color:#ff9f43"><i></i>${$t('Tempestade')}</span>`;
+  if(cur.obj==='surv')ch+=`<span class="tag" style="color:#ff9f43"><i></i>${$t('Recorde: onda {0}',save.surv.wave||0)}</span>`;
+  for(let o=2;o<=cur.e+1;o++)if(alive(o))ch+=`<span class="tag" style="color:${COL[o]}">${FACTION[o]} ${$t(PN[mind[o].p])}</span>`;
   if($('ais').innerHTML!==ch)$('ais').innerHTML=ch;
   abilUI();
   $('clock').textContent=cur.obj==='surv'?fmt(elR):cur.free?fmt(elR):cur.obj==='survive'?fmt((cur.goal-el)/TS()):cur.lim?fmt((cur.lim-el)/TS()):fmt(elR);
@@ -2147,17 +2387,17 @@ function endFree(win){
   const rows=[];if(matchCoins)rows.push(['Conquistas extras',matchCoins]);if(win)rows.push(['Domínio total',25+Math.round(25*dvOf())]);
   const total=rows.reduce((a,r)=>a+r[1],0);save.coins+=total;store();
   const ic='<svg class="coin"><use href="#coin"/></svg>';
-  $('eRw').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>+${money(r[1])}${ic}</b></div>`).join('')+`<div class="tot"><span>Total</span><b>+${money(total)}${ic}</b></div>`;
+  $('eRw').innerHTML=rows.map(r=>`<div><span>${$t(r[0])}</span><b>+${money(r[1])}${ic}</b></div>`).join('')+`<div class="tot"><span>${$t('Total')}</span><b>+${money(total)}${ic}</b></div>`;
   $('eRw').hidden=!rows.length;
-  $('eKick').textContent='Partida encerrada';sfx(win?'win':'lose');buzz(win?'win':'lose');
-  $('eTitle').textContent=win?'Galáxia dominada!':'Fim da partida';$('eStars').innerHTML='';
-  $('eText').textContent=win?`Tempo total ${fmt(elR)}.`:'Seus planetas caíram, mas a vitória da missão continua garantida.';
+  $('eKick').textContent=$t('Partida encerrada');sfx(win?'win':'lose');buzz(win?'win':'lose');
+  $('eTitle').textContent=$t(win?'Galáxia dominada!':'Fim da partida');$('eStars').innerHTML='';
+  $('eText').textContent=win?$t('Tempo total {0}.',fmt(elR)):$t('Seus planetas caíram, mas a vitória da missão continua garantida.');
   $('eCont').hidden=true;$('b2x').hidden=true;lastEndTotal=0;doubledEnd=false;$('eNext').hidden=!(curIdx>=0&&curIdx<LV.length-1);show('vEnd');achCheck()}
 function objText(){const L=cur;
-  if(L.free)return 'Dominar o restante';
-  if(L.obj==='surv')return 'Onda '+(world.wave+1)+' '+['←','→','↑','↓'][world.edge]+' '+fmt(world.waveT/TS());
-  return L.obj==='all'?'Eliminar todos':L.obj==='kill'?`Eliminar ${NAME[L.goal]}`:
-    L.obj==='hold'?`${mineN()}/${L.goal} planetas`:L.obj==='core'?`Núcleo ${Math.round(Math.min(1,(L.coreT||0)/L.goal)*100)}%`:'Sobreviver até zerar'}
+  if(L.free)return $t('Dominar o restante');
+  if(L.obj==='surv')return $t('Onda {0} {1} {2}',world.wave+1,['←','→','↑','↓'][world.edge],fmt(world.waveT/TS()));
+  return L.obj==='all'?$t('Eliminar todos'):L.obj==='kill'?$t('Eliminar {0}',NAME[L.goal]):
+    L.obj==='hold'?$t('{0}/{1} planetas',mineN(),L.goal):L.obj==='core'?$t('Núcleo {0}%',Math.round(Math.min(1,(L.coreT||0)/L.goal)*100)):$t('Sobreviver até zerar')}
 
 let last=performance.now(),hudT=0,matchStep=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
@@ -2191,7 +2431,7 @@ function at(x,y){let b=null,bd=1e9;for(const p of planets){const d=Math.hypot(px
   if(d<Math.max(rad(p)+14/cam.z,30/cam.z)&&d<bd){bd=d;b=p}}return b}
 function spos(e){const r=C.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function pos(e){const q=spos(e);return{x:(q.x-cam.ox)/cam.z,y:(q.y-cam.oy)/cam.z}}
-function say(txt){if(!toasts.some(m=>m.txt===txt))toasts.push({o:1,t:2.5,txt})}
+function say(...a){const txt=$t(...a);if(!toasts.some(m=>m.txt===txt))toasts.push({o:1,t:2.5,txt})}
 function act(s,d){if(s===d)return;
   if(stormOn())return say('Tempestade solar — envios bloqueados por alguns segundos');
   if(blocked(s,d)&&!(mode===1&&routes.get(s)?.ds.includes(d)))return say('Bloqueado por asteroides — contorne pelas passagens');
@@ -2200,7 +2440,7 @@ function act(s,d){if(s===d)return;
   let r=routes.get(s);if(!r){r={ds:[],t:ROUTE_T,i:0};routes.set(s,r)}
   const j=r.ds.indexOf(d);if(j>=0)r.ds.splice(j,1);else r.ds.push(d);
   if(!r.ds.length)routes.delete(s);hint=false;sfx('route');buzz('tap');
-  toasts.push({o:1,t:2.5,txt:r.ds.length?(r.ds.length>1?`Rota dividindo entre ${r.ds.length} planetas`:'Rota contínua criada'):'Rota removida'})}
+  toasts.push({o:1,t:2.5,txt:r.ds.length>1?$t('Rota dividindo entre {0} planetas',r.ds.length):$t(r.ds.length?'Rota contínua criada':'Rota removida')})}
 C.addEventListener('pointerdown',e=>{if(!running||paused)return;try{C.setPointerCapture(e.pointerId)}catch(_){}
   if(e.isPrimary||e.pointerType==='mouse'){ptrs.clear();gest=null;gestLock=false}
   ptrs.set(e.pointerId,spos(e));
@@ -2248,27 +2488,27 @@ function show(id){
   if(id)$('tutPtr').hidden=true;
 }
 function home(){advanced=false;up=save.up;if(tut)tutEnd(false);running=false;paused=false;cur=null;AU.mood='calm';targeting=null;world={};$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
-  $('hTitle').textContent='Comandante · '+titleText();
+  $('hTitle').textContent=$t('Comandante · {0}',titleText());
   const intro=!save.unl&&!save.tut[0];
   $('otherModes').hidden=!intro;
-  $('primaryText').textContent=intro?'Começar treinamento':'JOGAR';
+  $('primaryText').textContent=$t(intro?'Começar treinamento':'JOGAR');
   const dailyNew=!intro&&save.daily.best[dayKey()]==null;
   if($('hDailyB'))$('hDailyB').hidden=!dailyNew;
   if($('hPlayB'))$('hPlayB').hidden=!dailyNew;
   const nextM=Math.min(save.unl+1,LV.length),secN=Math.min(SECT.length,Math.floor(Math.min(save.unl,LV.length-1)/15)+1);
-  if($('hPlaySub'))$('hPlaySub').textContent=intro?'Primeiro contato · missão 1':`Setor ${secN} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
+  if($('hPlaySub'))$('hPlaySub').textContent=intro?$t('Primeiro contato · missão 1'):$t('Setor {0} · Missão {1}/{2} · {3}★',secN,nextM,LV.length,starSum());
   const mc=readyMissionCount(dayKey());if($('hMissB')){$('hMissB').hidden=!mc;$('hMissB').textContent=mc}
   if($('hLoginB'))$('hLoginB').hidden=save.login.last===dayKey();
   hud();abilUI();show('vHome')}
 function playScreen(){advanced=false;
-  $('leagueNote').textContent=isWeekend()?'Operação de fim de semana ativa':'Compare tempos com amigos';
+  $('leagueNote').textContent=$t(isWeekend()?'Operação de fim de semana ativa':'Compare tempos com amigos');
   const nextM=Math.min(save.unl+1,LV.length),secIdx=Math.min(SECT.length-1,Math.floor(Math.min(save.unl,LV.length-1)/15));
-  if($('mCampSub'))$('mCampSub').textContent=`${SECT[secIdx]} · Missão ${nextM}/${LV.length} · ${starSum()}★`;
+  if($('mCampSub'))$('mCampSub').textContent=$t('{0} · Missão {1}/{2} · {3}★',SECT[secIdx],nextM,LV.length,starSum());
   const k=dayKey(),pb=save.daily.best[k];
   if($('hDailyB'))$('hDailyB').hidden=pb!=null;
-  if($('mDailySub'))$('mDailySub').textContent=pb!=null?`Concluído hoje (${fmt(pb)}) · Sequência: ${save.daily.streak}d`:`Novo mapa hoje · Sequência: ${save.daily.streak}d`;
-  if($('mSurvSub'))$('mSurvSub').textContent=save.surv.wave?`Recorde: onda ${save.surv.wave} (${fmt(save.surv.time)})`:'Ondas infinitas de piratas';
-  if($('mSkSub'))$('mSkSub').textContent=`${save.e} inimigo(s) · ${['Fácil','Normal','Difícil','Insano'][save.d]} · mapa livre`;
+  if($('mDailySub'))$('mDailySub').textContent=pb!=null?$t('Concluído hoje ({0}) · Sequência: {1}d',fmt(pb),save.daily.streak):$t('Novo mapa hoje · Sequência: {0}d',save.daily.streak);
+  if($('mSurvSub'))$('mSurvSub').textContent=save.surv.wave?$t('Recorde: onda {0} ({1})',save.surv.wave,fmt(save.surv.time)):$t('Ondas infinitas de piratas');
+  if($('mSkSub'))$('mSkSub').textContent=$t('{0} inimigo(s) · {1} · mapa livre',save.e,['Fácil','Normal','Difícil','Insano'][save.d]);
   show('vPlay')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='play'?playScreen():home());
 
@@ -2287,14 +2527,14 @@ function levels(){
   const run=progress(),sec=Math.min(6,run.sec??Math.floor(run.unl/15),Math.floor(run.unl/15));
   $('lvStars').textContent=run.stars.reduce((a,v)=>a+(v||0),0);$('lvMax').textContent=LV.length*3;
   $('switchCampaign').hidden=save.unl<105;
-  $('switchCampaign').textContent=advanced?'Voltar à campanha original':'Jogar campanha avançada';
+  $('switchCampaign').textContent=$t(advanced?'Voltar à campanha original':'Jogar campanha avançada');
   $('lvTabs').innerHTML=SECT.map((n,k)=>{
     const [x,y]=sectorXY[k];
-    return `<button style="--star:${sectors[k][0]};left:${x/3.2}%;top:${y/1.26}%" data-s="${k}" class="${k===sec?'on':''}" ${k*15>run.unl?'disabled':''} aria-label="${n}" aria-pressed="${k===sec}">${k+1}</button>`;
+    return `<button style="--star:${sectors[k][0]};left:${x/3.2}%;top:${y/1.26}%" data-s="${k}" class="${k===sec?'on':''}" ${k*15>run.unl?'disabled':''} aria-label="${$t(n)}" aria-pressed="${k===sec}">${k+1}</button>`;
   }).join('');
-  $('lvSect').textContent=(advanced?'Avançada · ':'')+SECT[sec];
-  $('sectorStory').textContent=sectors[sec][1];
-  $('lvGrid').innerHTML=LV.map((L,i)=>L.sec!==sec?'':`<button class="lv${L.boss?' boss':''}" data-i="${i}" ${i>run.unl?'disabled':''}><b>${i+1}</b><small>${L.boss?'♛ '+L.boss.n:L.n}</small><span class="st">${i>run.unl?'bloqueada':stars(run.stars[i]||0)}</span></button>`).join('');
+  $('lvSect').textContent=advanced?$t('Avançada · {0}',SECT[sec]):$t(SECT[sec]);
+  $('sectorStory').textContent=$t(sectors[sec][1]);
+  $('lvGrid').innerHTML=LV.map((L,i)=>L.sec!==sec?'':`<button class="lv${L.boss?' boss':''}" data-i="${i}" ${i>run.unl?'disabled':''}><b>${i+1}</b><small>${L.boss?'♛ '+$t(L.boss.n):levelName(L.n)}</small><span class="st">${i>run.unl?$t('bloqueada'):stars(run.stars[i]||0)}</span></button>`).join('');
   show('vLevels')
 }
 $('switchCampaign').onclick=()=>{if(save.unl===105){advanced=!advanced;levels()}};
@@ -2308,34 +2548,38 @@ const ICON={
  rele:'<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="7" fill="#7d8699"/><ellipse cx="15" cy="15" rx="14" ry="4" fill="none" stroke="#cfd6e6" stroke-width="2" transform="rotate(-20 15 15)"/></svg>'};
 const TYD={core:'Núcleo — planeta gigante no centro, produz 50% a mais e é mais resistente',fab:'Fábrica — produz quase o dobro',forte:'Fortaleza — recebe só 60% do dano',rele:'Relé — naves saem 70% mais rápido'};
 function brief(i){curIdx=i;const L=campaignLevel(i);
-  $('bNum').textContent=`${SECT[L.sec]} · missão ${i+1} de ${LV.length} · ${dLabel(L.dv)} · força ${Math.round(L.dv*100)}%`;
-  const story=sectors[L.sec];
-  $('bName').textContent=L.n;
-  $('bText').textContent=L.boss?L.boss.n+' — “'+story[2]+'”':(i%15===13?story[3]+' ':'')+L.txt;
-  if(advanced)$('bNum').textContent='Avançada · '+$('bNum').textContent;
-  const goal=L.obj==='core'?'Objetivo: tomar o Núcleo e segurar por '+fmt(L.goal/TS())+` · 3★ em até ${fmt(L.par/TS())}`:L.obj==='survive'?'Sobreviva por '+fmt(L.goal/TS())+'. No fim, controle 20% dos planetas para 2★ ou 40% para 3★.':'Objetivo: '+(L.obj==='all'?'eliminar todos':L.obj==='kill'?'eliminar o '+NAME[L.goal]:`controlar ${L.goal} planetas`)+(L.lim?' em até '+fmt(L.lim/TS()):'')+` · 3★ em até ${fmt(L.par/TS())}`;
+  $('bNum').textContent=$t('{0} · missão {1} de {2} · {3} · força {4}%',SECT[L.sec],i+1,LV.length,dLabel(L.dv),Math.round(L.dv*100));
+  const story=sectors[L.sec].map(v=>$t(v));
+  $('bName').textContent=levelName(L.n);
+  $('bText').textContent=L.boss?$t(L.boss.n)+' — “'+story[2]+'”':(i%15===13?story[3]+' ':'')+levelText(L.txt);
+  if(advanced)$('bNum').textContent=$t('Avançada · {0}',$('bNum').textContent);
+  const in3=fmt(L.par/TS());
+  const goal=L.obj==='core'?$t('Objetivo: tomar o Núcleo e segurar por {0} · 3★ em até {1}',fmt(L.goal/TS()),in3)
+    :L.obj==='survive'?$t('Sobreviva por {0}. No fim, controle 20% dos planetas para 2★ ou 40% para 3★.',fmt(L.goal/TS()))
+    :$t('Objetivo: {0}',L.obj==='all'?'eliminar todos':L.obj==='kill'?['eliminar o {0}',NAME[L.goal]]:['controlar {0} planetas',L.goal])
+      +(L.lim?$t(' em até {0}',fmt(L.lim/TS())):'')+$t(' · 3★ em até {0}',in3);
   let h=`<div><b>${goal}</b></div>`;
-  if(L.boss)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 22V10l6 6 5-9 5 9 6-6v12z" fill="#ffc940"/></svg><span><b>Chefe: ${L.boss.n}</b> — ${L.boss.d}</span></div>`;
-  if(L.boss)h+='<div>'+story[3]+' Pintura exclusiva · '+story[4]+'.</div>';
-  if(advanced)h+='<div>Nova rota, IA reforçada e planetas neutros mais resistentes.</div>';
-  if(progress().best[i])h+=`<div><span class="dot" style="background:#3ec6ff"></span>Seu recorde nesta missão: ${fmt(progress().best[i])}</div>`;
-  if(i<3)h+=`<div><span class="dot" style="background:#3ec6ff"></span>Habilidades (embaixo do mapa) usam Energia Tática recarregada durante a partida: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.</div>`;
-  for(let o=2;o<=L.e+1;o++)h+=`<div><span class="dot" style="background:${COL[o]}"></span>${NAME[o]} começa ${PERS[(L.pers||[])[o-2]||'bal']}</div>`;
-  if(i<4)h+=`<div>Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.</div>`;
-  if(i<4)h+=`<div>Cada planeta tem um alcance (o anel ao arrastar). Depois do anel interno a frota perde tropas na viagem, até 30%. Relés alcançam mais longe e não perdem nada.</div>`;
-  if(i<20)h+=`<div>${L.fix?'Os inimigos mantêm a mesma estratégia nesta missão.':'Os inimigos leem a partida e podem mudar de estratégia — ou manter, se estiver dando certo.'}</div>`;
-  for(const k of Object.keys(L.ty||{}))h+=`<div>${ICON[k]}${TYD[k]}</div>`;
-  if(L.obj==='core')h+=`<div>${ICON.core}${TYD.core}</div>`;
-  for(const m of L.mods)if(MODS[m])h+=`<div><span class="dot" style="background:#ffc940"></span>${MODS[m]}</div>`;
-  if(L.ally)h+=`<div><span class="dot" style="background:#ff5470"></span>Aliança: os inimigos não se atacam — todos vêm atrás de você.</div>`;
-  if((L.mapK||1)>1)h+=`<div><span class="dot" style="background:#3ec6ff"></span>Mapa grande (${Math.round((L.mapK)*100)}%): faça pinça para zoom e arraste no espaço vazio para mover a câmera.</div>`;
-  if(L.ex)h+=`<div><span class="dot" style="background:#b07cff"></span>Cada inimigo já começa com ${L.ex} planetas extras.</div>`;
-  if(L.obj==='survive')h+='<div>Uma frota de cerco virá pela borda. Expanda ou use Escudo quando ela se aproximar.</div>';
+  if(L.boss)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><path d="M4 22V10l6 6 5-9 5 9 6-6v12z" fill="#ffc940"/></svg><span><b>${$t('Chefe: {0}',L.boss.n)}</b> — ${$t(L.boss.d)}</span></div>`;
+  if(L.boss)h+='<div>'+story[3]+' '+$t('Pintura exclusiva · {0}.',story[4])+'</div>';
+  if(advanced)h+='<div>'+$t('Nova rota, IA reforçada e planetas neutros mais resistentes.')+'</div>';
+  if(progress().best[i])h+=`<div><span class="dot" style="background:#3ec6ff"></span>${$t('Seu recorde nesta missão: {0}',fmt(progress().best[i]))}</div>`;
+  if(i<3)h+=`<div><span class="dot" style="background:#3ec6ff"></span>${$t('Habilidades (embaixo do mapa) usam Energia Tática recarregada durante a partida: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.')}</div>`;
+  for(let o=2;o<=L.e+1;o++)h+=`<div><span class="dot" style="background:${COL[o]}"></span>${$t('{0} começa {1}',NAME[o],PERS[(L.pers||[])[o-2]||'bal'])}</div>`;
+  if(i<4)h+=`<div>${$t('Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.')}</div>`;
+  if(i<4)h+=`<div>${$t('Cada planeta tem um alcance (o anel ao arrastar). Depois do anel interno a frota perde tropas na viagem, até 30%. Relés alcançam mais longe e não perdem nada.')}</div>`;
+  if(i<20)h+=`<div>${$t(L.fix?'Os inimigos mantêm a mesma estratégia nesta missão.':'Os inimigos leem a partida e podem mudar de estratégia — ou manter, se estiver dando certo.')}</div>`;
+  for(const k of Object.keys(L.ty||{}))h+=`<div>${ICON[k]}${$t(TYD[k])}</div>`;
+  if(L.obj==='core')h+=`<div>${ICON.core}${$t(TYD.core)}</div>`;
+  for(const m of L.mods)if(MODS[m])h+=`<div><span class="dot" style="background:#ffc940"></span>${$t(MODS[m])}</div>`;
+  if(L.ally)h+=`<div><span class="dot" style="background:#ff5470"></span>${$t('Aliança: os inimigos não se atacam — todos vêm atrás de você.')}</div>`;
+  if((L.mapK||1)>1)h+=`<div><span class="dot" style="background:#3ec6ff"></span>${$t('Mapa grande ({0}%): faça pinça para zoom e arraste no espaço vazio para mover a câmera.',Math.round(L.mapK*100))}</div>`;
+  if(L.ex)h+=`<div><span class="dot" style="background:#b07cff"></span>${$t('Cada inimigo já começa com {0} planetas extras.',L.ex)}</div>`;
+  if(L.obj==='survive')h+='<div>'+$t('Uma frota de cerco virá pela borda. Expanda ou use Escudo quando ela se aproximar.')+'</div>';
   h+='<div>'+enemyTraits(L.dv)+'</div>';
-  if(L.dv>=.6)h+=`<div><span class="dot" style="background:#ff5470"></span>Inimigos de elite: coordenam ataques com vários planetas e podem usar um escudo de emergência de tempos em tempos.</div>`;
-  if(L.belts&&L.belts.length)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><g fill="#8b7d6d"><path d="M5 12l4-3 4 2 1 4-4 3-4-2z"/><path d="M16 17l3-2 4 1 1 3-3 3-4-1z"/><path d="M19 6l3-1 2 2-1 3-3 0z"/></g></svg>Cinturão de asteroides — bloqueia envios que cruzem por ele. Contorne pelas passagens.</div>`;
-  if(L.tut!=null){h=`<div><b>${goal}</b></div><div><span class="dot" style="background:#ffc940"></span>${save.tut[L.tut]?'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Configurações.':'Esta missão tem um tutorial guiado, passo a passo.'}</div>`}
-  $('bStart').textContent=L.tut!=null&&!save.tut[L.tut]?'Começar treinamento':'Começar';
+  if(L.dv>=.6)h+=`<div><span class="dot" style="background:#ff5470"></span>${$t('Inimigos de elite: coordenam ataques com vários planetas e podem usar um escudo de emergência de tempos em tempos.')}</div>`;
+  if(L.belts&&L.belts.length)h+=`<div><svg width="30" height="30" viewBox="0 0 30 30"><g fill="#8b7d6d"><path d="M5 12l4-3 4 2 1 4-4 3-4-2z"/><path d="M16 17l3-2 4 1 1 3-3 3-4-1z"/><path d="M19 6l3-1 2 2-1 3-3 0z"/></g></svg>${$t('Cinturão de asteroides — bloqueia envios que cruzem por ele. Contorne pelas passagens.')}</div>`;
+  if(L.tut!=null){h=`<div><b>${goal}</b></div><div><span class="dot" style="background:#ffc940"></span>${$t(save.tut[L.tut]?'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Configurações.':'Esta missão tem um tutorial guiado, passo a passo.')}</div>`}
+  $('bStart').textContent=$t(L.tut!=null&&!save.tut[L.tut]?'Começar treinamento':'Começar');
   $('bInfo').innerHTML=h;show('vBrief')}
 $('bBack').onclick=levels;
 function start(L){if(tut)tutEnd(false);ptrs.clear();ptr=pan=gest=null;swallow=gestLock=false;
@@ -2381,12 +2625,12 @@ $('skGo').onclick=()=>{curIdx=-1;const e=save.e,n=12+e*2+Math.min(4,Math.floor(V
 
 function research(){$('rPts').textContent=money(save.coins);if($('gemHud'))$('gemHud').textContent=money(save.gems||0);
   $('rList').innerHTML=UPS.map(u=>{const l=up[u.k],c=COST[l];
-    return `<div class="up"><div><h4>${u.n} <small style="color:var(--dim);font-weight:500">Nv.${l}/10</small></h4><p>${u.d}</p><div class="pips">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</div></div>
-    <button data-k="${u.k}" ${l>=10||save.coins<c?'disabled':''}>${l>=10?'Máx.':`<svg class="coin"><use href="#coin"/></svg>${money(c)}`}</button></div>`}).join('');show('vRes')}
+    return `<div class="up"><div><h4>${$t(u.n)} <small style="color:var(--dim);font-weight:500">${$t('Nv.{0}/10',l)}</small></h4><p>${$t(u.d)}</p><div class="pips">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</div></div>
+    <button data-k="${u.k}" ${l>=10||save.coins<c?'disabled':''}>${l>=10?$t('Máx.'):`<svg class="coin"><use href="#coin"/></svg>${money(c)}`}</button></div>`}).join('');show('vRes')}
 $('rList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k,c=COST[up[k]];
   if(save.coins<c)return;save.coins-=c;up[k]++;store();research();achCheck()};
 $('rReset').onclick=()=>{let spent=0;for(const u of UPS)spent+=paid(up[u.k]);if(!spent)return;
-  const back=Math.round(spent*.8);if(!confirm(`Reembolsar pesquisas por ${money(back)} moedas (80% do valor gasto)?`))return;
+  const back=Math.round(spent*.8);if(!confirm($t('Reembolsar pesquisas por {0} moedas (80% do valor gasto)?',money(back))))return;
   save.coins+=back;for(const u of UPS)up[u.k]=0;store();research()};
 $('otherModes').onclick=playScreen;
 $('hPlay').onclick=()=>{
@@ -2398,7 +2642,7 @@ $('hDaily').onclick=dailyScreen;$('dGo').onclick=startDaily;$('hSurv').onclick=s
 $('hCol').onclick=()=>collection('ship');$('hSet').onclick=settings;$('setTut').onclick=redoTutorial;$('hRec').onclick=records;
 $('hMiss').onclick=()=>missionsScreen('daily');$('hLogin').onclick=loginScreen;$('setReset').onclick=resetProgress;
 $('b2x').onclick=()=>{if(doubledEnd||!lastEndTotal||!AdBridge.available())return;$('b2x').disabled=true;
-  AdBridge.showRewarded('end_2x',()=>{doubledEnd=true;save.coins+=lastEndTotal;store();sfx('coin');$('eTot').textContent=money(lastEndTotal*2);$('b2x').textContent='Recompensa dobrada!';hud()},()=>{$('b2x').disabled=false})};
+  AdBridge.showRewarded('end_2x',()=>{doubledEnd=true;save.coins+=lastEndTotal;store();sfx('coin');$('eTot').textContent=money(lastEndTotal*2);$('b2x').textContent=$t('Recompensa dobrada!');hud()},()=>{$('b2x').disabled=false})};
 
 $('eCont').onclick=()=>{cur.free=true;matchCoins=0;running=true;paused=false;show(null);hud()};
 $('eNext').onclick=()=>{progress().sec=Math.floor((curIdx+1)/15);store();brief(curIdx+1)};
@@ -2407,8 +2651,8 @@ $('eResearch').onclick=research;
 $('eNewMap').onclick=()=>$('skGo').click();
 $('eRetry').onclick=retry;
 $('eMenu').onclick=home;
-$('bPause').onclick=()=>{if(!running)return;paused=true;targeting=null;abilUI();setUI();let t=objText()+(cur.fixed?' · Velocidade média fixa':'');
-  for(let o=2;o<=cur.e+1;o++)if(alive(o))t+=` · ${NAME[o]}: ${PN[mind[o].p]}${mind[o].why?' ('+mind[o].why+')':''}`;
+$('bPause').onclick=()=>{if(!running)return;paused=true;targeting=null;abilUI();setUI();let t=objText()+(cur.fixed?$t(' · Velocidade média fixa'):'');
+  for(let o=2;o<=cur.e+1;o++)if(alive(o))t+=` · ${$t(NAME[o])}: ${$t(PN[mind[o].p])}${mind[o].why?' ('+$t(mind[o].why)+')':''}`;
   if(cur.e)t+=' · '+enemyTraits(dvOf());
   $('pObj').textContent=t;show('vPause')};
 $('pGo').onclick=()=>{paused=!!(tut&&!tut.steps[tut.k].do);show(null);abilUI()};
@@ -2498,23 +2742,24 @@ function buzz(k){if(!save.vib)return;
   try{if(navigator.vibrate)navigator.vibrate(pat)}catch(e){}}
 /* tela de ajustes */
 function setUI(){document.querySelectorAll('[data-set]').forEach(b=>{const on=!!save[b.dataset.set],lb=b.dataset.lb;b.classList.toggle('on',on);
-    b.textContent=(lb?lb+': ':'')+(on?(lb?'ligado':'Ligado'):(lb?'desligado':'Desligado'))});
+    b.textContent=(lb?$t(lb)+': ':'')+$t(on?(lb?'ligado':'Ligado'):(lb?'desligado':'Desligado'))});
   document.querySelectorAll('[data-vol]').forEach(r=>r.value=Math.round(save[r.dataset.vol]*100));
-  $('vibNote').textContent=canVib()?'':'Este navegador não permite vibração pela web (o iPhone, por exemplo, não permite). A vibração vai funcionar quando o jogo for empacotado como app.'}
+  $('vibNote').textContent=canVib()?'':$t('Este navegador não permite vibração pela web (o iPhone, por exemplo, não permite). A vibração vai funcionar quando o jogo for empacotado como app.')}
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;save[k]=save[k]?0:1;store();audioInit();applyVol();setUI();
   if(k==='vib'&&save.vib)buzz('capture');if(k==='snd'&&save.snd)setTimeout(()=>sfx('ok'),30)});
 document.querySelectorAll('[data-vol]').forEach(r=>{r.oninput=()=>{save[r.dataset.vol]=+r.value/100;applyVol()};r.onchange=()=>{store();sfx('coin',0)}});
+$('optLang').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.lang=b.dataset.v;store();applyLang();setUI();$('bkMsg').textContent=''};
 function settings(){setUI();$('bkMsg').textContent='';$('bkTxt').value='';show('vSet')}
 /* backup: o save inteiro vira um código de texto que dá para copiar e colar */
 const bkCode=()=>'ORB1-'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
 $('bkCopy').onclick=async()=>{const c=bkCode();$('bkTxt').value=c;
-  try{await navigator.clipboard.writeText(c);$('bkMsg').textContent='Código copiado! Guarde num lugar seguro.'}
-  catch(e){$('bkTxt').select();$('bkMsg').textContent='Não consegui copiar sozinho: o código está no campo acima, selecione e copie.'}};
+  try{await navigator.clipboard.writeText(c);$('bkMsg').textContent=$t('Código copiado! Guarde num lugar seguro.')}
+  catch(e){$('bkTxt').select();$('bkMsg').textContent=$t('Não consegui copiar sozinho: o código está no campo acima, selecione e copie.')}};
 $('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();
   try{if(!v.startsWith('ORB1-'))throw 0;if(v.length>20000)throw 0;const raw=JSON.parse(decodeURIComponent(escape(atob(v.slice(5))))),d=cleanSave(raw);if(typeof d.coins!=='number')throw 0;
     if(d.ecoV==null)d.ecoV=0;migrateEconomy(d);
-    restoring=true;localStorage.setItem('orbita2',JSON.stringify(d));$('bkMsg').textContent='Backup restaurado! Recarregando…';setTimeout(()=>location.reload(),700)}
-  catch(e){$('bkMsg').textContent='Código inválido. Confira se copiou ele inteiro, começando com ORB1-.'}};
+    restoring=true;localStorage.setItem('orbita2',JSON.stringify(d));$('bkMsg').textContent=$t('Backup restaurado! Recarregando…');setTimeout(()=>location.reload(),700)}
+  catch(e){$('bkMsg').textContent=$t('Código inválido. Confira se copiou ele inteiro, começando com ORB1-.')}};
 function redoTutorial(){advanced=false;save.tut={};save.sec=0;store();curIdx=0;brief(0)}
 
 /* ===== tutorial interativo (missões 1 a 3) ===== */
@@ -2527,7 +2772,7 @@ const TUT=[
  [{t:'Sua primeira conquista',x:'Você comanda os planetas azuis. Arraste do seu planeta até o planeta cinza destacado para conquistar.',do:1,drag:1,src:homeP,tgt:()=>nearN(1),
     start:s=>{s.goal=nearN(1)[0]},tgtF:s=>s.goal?[s.goal]:[],done:s=>!s.goal||s.goal.o===1,wait:'Boa! Suas naves estão a caminho.'},
   {t:'Expanda rápido',x:'Planetas maiores produzem mais tropas. Conquiste mais 2 planetas neutros. Você pode partir de qualquer planeta azul.',do:1,tgt:()=>planets.filter(d=>!d.o&&planets.some(s=>s.o===1&&inReach(s,d)&&!blocked(s,d))).slice(0,2),start:s=>{s.n0=myN();s.c0=tutF.caps||0},
-    done:s=>(tutF.caps||0)-s.c0>=2||myN()>=s.n0+2,prog:s=>`Conquistados: ${Math.min(2,(tutF.caps||0)-s.c0)} de 2`},
+    done:s=>(tutF.caps||0)-s.c0>=2||myN()>=s.n0+2,prog:s=>$t('Conquistados: {0} de 2',Math.min(2,(tutF.caps||0)-s.c0))},
   {t:'Ataque em grupo',x:'Use 50% ou 100% abaixo. Dica: passe o dedo por vários planetas seus antes de soltar no inimigo.',hi:'#segF'},
   {t:'Elimine o inimigo',x:'O vermelho acordou! Tome todos os planetas dele para vencer.',do:1,tgt:enemyP,ai:1,done:()=>false}],
  [{t:'Alcance e perdas',x:'Toque no seu planeta para ver o alcance: no anel amarelo a viagem é segura; além dele perde até 30%.',do:1,src:homeP,done:()=>tutF.sel},
@@ -2549,14 +2794,14 @@ function tutEnd(done){if(!tut)return;$('tutBox').hidden=true;$('tutPtr').hidden=
   if(cur)cur.aiOff=false;if(done){save.tut[tut.i]=1;store()}tut=null;if(running&&$('vPause').hidden)paused=false}
 function tutRender(){const s=tut.steps[tut.k],b=$('tutBox');
   s.t0=performance.now();
-  b.innerHTML=`<button id="minTut" aria-expanded="true" aria-label="Recolher instruções">−</button><small>Tutorial · passo ${tut.k+1} de ${tut.steps.length}</small><h4>${s.t}</h4><p id="tutTx">${s.x}</p>${s.prog?'<p id="tutPg" class="tpg"></p>':''}
-    <div class="tb">${s.do?'<span id="tutDo">Faça a ação para continuar</span><button id="tutAny" hidden>Avançar mesmo assim</button>':'<button class="go" id="tutOk">Continuar</button>'}<button id="tutSkip">Pular tutorial</button></div>`;
+  b.innerHTML=`<button id="minTut" aria-expanded="true" aria-label="${$t('Recolher instruções')}">−</button><small>${$t('Tutorial · passo {0} de {1}',tut.k+1,tut.steps.length)}</small><h4>${$t(s.t)}</h4><p id="tutTx">${$t(s.x)}</p>${s.prog?'<p id="tutPg" class="tpg"></p>':''}
+    <div class="tb">${s.do?`<span id="tutDo">${$t('Faça a ação para continuar')}</span><button id="tutAny" hidden>${$t('Avançar mesmo assim')}</button>`:`<button class="go" id="tutOk">${$t('Continuar')}</button>`}<button id="tutSkip">${$t('Pular tutorial')}</button></div>`;
   b.hidden=false;b.classList.remove('mini');
   $('minTut').onclick=()=>{
     const small=b.classList.toggle('mini');
     $('minTut').textContent=small?'+':'−';
     $('minTut').setAttribute('aria-expanded',String(!small));
-    $('minTut').setAttribute('aria-label',small?'Ver instruções':'Recolher instruções');
+    $('minTut').setAttribute('aria-label',$t(small?'Ver instruções':'Recolher instruções'));
   };
   clearHi();if(s.hi)document.querySelectorAll(s.hi).forEach(e=>e.classList.add('tut-hi'));
   if($('tutOk'))$('tutOk').onclick=()=>{paused=false;tutNext()};
@@ -2571,7 +2816,7 @@ function tutTick(){if(!tut||!cur)return;const s=tut.steps[tut.k];if(!s)return;
   if(s.do&&running&&!paused&&s.done&&s.done(s)){sfx('ok');buzz('tap');return tutNext()}
   if(s.prog){const pg=$('tutPg'),tx=s.prog(s);if(pg&&pg.textContent!==tx)pg.textContent=tx}
   const any=$('tutAny');if(any&&any.hidden&&s.do&&tut.k<tut.steps.length-1&&performance.now()-s.t0>20000)any.hidden=false;
-  if(s.wait&&s.goal&&fleets.some(f=>f.o===1&&f.b===s.goal)){const tx=$('tutTx');if(tx&&tx.textContent!==s.wait)tx.textContent=s.wait}
+  if(s.wait&&s.goal&&fleets.some(f=>f.o===1&&f.b===s.goal)){const tx=$('tutTx'),wt=$t(s.wait);if(tx&&tx.textContent!==wt)tx.textContent=wt}
   tutPlace()}
 function tutDraw(t){if(!tut||!running)return;const s=tut.steps[tut.k];if(!s)return;const pu=.5+.5*Math.sin(t*5);
   X.strokeStyle=`rgba(255,201,64,${.55+.4*pu})`;X.lineWidth=3;
@@ -2596,12 +2841,12 @@ function abilUI(){
   if($('engVal'))$('engVal').textContent=eInt+'/'+ENERGY_MAX;
   for(const k in ABIL){const b=$('ab-'+k);const cd=abilCd[k]||0,free=!!(cur&&cur.tutFree&&!cur.freeUsed[k]),low=!free&&energy<ABIL[k].c;
     b.classList.toggle('on',targeting===k);b.classList.toggle('low',running&&!paused&&cd<=0&&low);
-    b.disabled=!running||paused;b.querySelector('em i').textContent=cd>0?fmt(cd/TS()):free?'grátis':ABIL[k].c}}
+    b.disabled=!running||paused;b.querySelector('em i').textContent=cd>0?fmt(cd/TS()):free?$t('grátis'):ABIL[k].c}}
 document.querySelectorAll('[id^=ab-]').forEach(b=>b.onclick=()=>{if(!running||paused)return;const k=b.id.slice(3);
   if(targeting===k){targeting=null;abilUI();return}
-  if((abilCd[k]||0)>0)return say(`${ABIL[k].n} recarregando`);
-  if(energy<ABIL[k].c&&!(cur.tutFree&&!cur.freeUsed[k]))return say(`Energia insuficiente (${Math.floor(energy)}/${ABIL[k].c})`);
-  targeting=k;say(ABIL[k].tgt==='own'?`${ABIL[k].n}: toque em um planeta seu`:ABIL[k].tgt==='foe'?`${ABIL[k].n}: toque em um planeta que não é seu`:`${ABIL[k].n}: toque em um planeta inimigo`);abilUI()});
+  if((abilCd[k]||0)>0)return say('{0} recarregando',ABIL[k].n);
+  if(energy<ABIL[k].c&&!(cur.tutFree&&!cur.freeUsed[k]))return say('Energia insuficiente ({0}/{1})',Math.floor(energy),ABIL[k].c);
+  targeting=k;say(ABIL[k].tgt==='own'?'{0}: toque em um planeta seu':ABIL[k].tgt==='foe'?'{0}: toque em um planeta que não é seu':'{0}: toque em um planeta inimigo',ABIL[k].n);abilUI()});
 function useAbil(k,p){const A=ABIL[k];
   const ok=p&&(A.tgt==='own'?p.o===1:A.tgt==='foe'?p.o!==1:(p.o>=2&&p.o<=4));
   if(!ok){say(A.tgt==='own'?'Escolha um planeta seu':A.tgt==='foe'?'Escolha um planeta que não seja seu':'Escolha um planeta de um império inimigo');return}
@@ -2647,10 +2892,10 @@ function achCheck(){SS().maxCoins=Math.max(SS().maxCoins,save.coins);let ch=fals
 let achQ=[],achBusy=false;
 function popAch(a){achQ.push(a);if(!achBusy)nextAch()}
 function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;const el=$('achPop');sfx('ach');buzz('capture');
-  el.innerHTML=`<small>Conquista desbloqueada</small><b>${a.n}</b><span>+${money(a.r)} <svg class="coin"><use href="#coin"/></svg>${a.g?` · +${a.g} <svg class="coin"><use href="#gem"/></svg>`:''}</span>`;
+  el.innerHTML=`<small>${$t('Conquista desbloqueada')}</small><b>${$t(a.n)}</b><span>+${money(a.r)} <svg class="coin"><use href="#coin"/></svg>${a.g?` · +${a.g} <svg class="coin"><use href="#gem"/></svg>`:''}</span>`;
   el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   setTimeout(()=>{el.classList.remove('in');setTimeout(()=>{el.hidden=true;nextAch()},380)},2800)}
-const titleText=()=>{const a=ACH.find(x=>x.id===save.eq.title);return a&&save.ach.includes(a.id)?a.n:'Recruta'};
+const titleText=()=>{const a=ACH.find(x=>x.id===save.eq.title);return $t(a&&save.ach.includes(a.id)?a.n:'Recruta')};
 
 /* ===== coleção ===== */
 const SHIPS=[{k:'std',n:'Flecha',d:'O caça padrão da frota.',p:0},{k:'delta',n:'Delta',d:'Asa larga, perfil agressivo.',p:14,gem:1},
@@ -2668,25 +2913,25 @@ function awardPaint(sec){
   if(!save.owned.planet.includes(id))save.owned.planet.push(id);
 }
 for(const sec of SS().bosses)if(Number.isInteger(sec))awardPaint(sec);
-sectors.forEach((a,i)=>PSKINS.push({k:'boss'+i,n:a[4],d:'Troféu de '+BOSS[i].n+'.',boss:i,p:0}));
+sectors.forEach((a,i)=>PSKINS.push({k:'boss'+i,n:a[4],d:['Troféu de {0}.',BOSS[i].n],boss:i,p:0}));
 let colTab='ship',colAnim=0;
 const COIN='<svg class="coin"><use href="#coin"/></svg>';
 function collection(tab){if(tab==='ach')return missionsScreen('ach');colTab=tab||colTab;if(colTab==='ach')colTab='ship';$('cPts').textContent=money(save.coins);if($('cGems'))$('cGems').textContent=money(save.gems||0);
-  $('cTitle').textContent='Coleção';
+  $('cTitle').textContent=$t('Coleção');
   document.querySelectorAll('#colTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===colTab));
   let h='';
   if(colTab==='ship'||colTab==='planet'){const list=colTab==='ship'?SHIPS:PSKINS;
     h=list.map(s=>{const own=save.owned[colTab].includes(s.k),eq=save.eq[colTab]===s.k,bal=s.gem?(save.gems||0):save.coins,ic=s.gem?GEM:COIN;
-      return `<div class="up item"><canvas class="prev" data-type="${colTab}" data-k="${s.k}" width="144" height="96"></canvas><div><h4>${s.n}</h4><p>${s.d}</p></div>
-      <button data-buy="${colTab}:${s.k}" class="${eq?'on':''}" style="${s.gem&&!own?'color:#c7a4ff':''}" ${!own&&(s.boss!=null||bal<s.p)?'disabled':''}>${eq?'Em uso':own?'Usar':s.boss!=null?'Setor '+(s.boss+1):ic+money(s.p)}</button></div>`}).join('');
-    if(colTab==='ship')h+=`<div class="up item1"><div><h4>Protetor de Sequência (${save.shields||0})</h4><p>Salva automaticamente sua sequência do Desafio Diário se você perder 1 dia.</p></div>
+      return `<div class="up item"><canvas class="prev" data-type="${colTab}" data-k="${s.k}" width="144" height="96"></canvas><div><h4>${$t(s.n)}</h4><p>${$t(s.d)}</p></div>
+      <button data-buy="${colTab}:${s.k}" class="${eq?'on':''}" style="${s.gem&&!own?'color:#c7a4ff':''}" ${!own&&(s.boss!=null||bal<s.p)?'disabled':''}>${eq?$t('Em uso'):own?$t('Usar'):s.boss!=null?$t('Setor {0}',s.boss+1):ic+money(s.p)}</button></div>`}).join('');
+    if(colTab==='ship')h+=`<div class="up item1"><div><h4>${$t('Protetor de Sequência ({0})',save.shields||0)}</h4><p>${$t('Salva automaticamente sua sequência do Desafio Diário se você perder 1 dia.')}</p></div>
       <button data-shield="1" style="color:#c7a4ff" ${(save.gems||0)<15?'disabled':''}>${GEM}15</button></div>`}
   else if(colTab==='title'){const ts=[{id:'',n:'Recruta',d:'Título inicial.'},...ACH.filter(a=>save.ach.includes(a.id))];
-    h=ts.map(a=>`<div class="up item1"><div><h4>${a.n}</h4><p>${a.d}</p></div><button data-title="${a.id}" class="${save.eq.title===a.id?'on':''}">${save.eq.title===a.id?'Em uso':'Usar'}</button></div>`).join('')+
-      `<p style="margin:4px 0 0">Cada conquista libera um título novo. ${save.ach.length} de ${ACH.length} liberados.</p>`}
+    h=ts.map(a=>`<div class="up item1"><div><h4>${$t(a.n)}</h4><p>${$t(a.d)}</p></div><button data-title="${a.id}" class="${save.eq.title===a.id?'on':''}">${$t(save.eq.title===a.id?'Em uso':'Usar')}</button></div>`).join('')+
+      `<p style="margin:4px 0 0">${$t('Cada conquista libera um título novo. {0} de {1} liberados.',save.ach.length,ACH.length)}</p>`}
   else h=ACH.map(a=>{const[c,m]=a.p(),done=save.ach.includes(a.id);
-    return `<div class="up item1 ${done?'done':''}"><div><h4>${a.n}</h4><p>${a.d}</p><div class="prog"><i style="width:${Math.min(100,Math.max(0,c)/m*100)}%"></i></div>
-      <p>${done?'Concluída':money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:14px;flex-direction:column;gap:2px"><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</span></div>`}).join('');
+    return `<div class="up item1 ${done?'done':''}"><div><h4>${$t(a.n)}</h4><p>${$t(a.d)}</p><div class="prog"><i style="width:${Math.min(100,Math.max(0,c)/m*100)}%"></i></div>
+      <p>${done?$t('Concluída'):money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:14px;flex-direction:column;gap:2px"><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</span></div>`}).join('');
   $('colList').innerHTML=h;show('vCol');drawPreviews()}
 function drawPreviews(){cancelAnimationFrame(colAnim);const cs=[...document.querySelectorAll('canvas.prev')];if(!cs.length)return;
   const step=tt=>{if($('vCol').hidden)return;const t=tt/1000;
@@ -2722,12 +2967,12 @@ function dailyCfg(key){let a=hashStr(key);const rn=()=>{a=a+0x6D2B79F5|0;let t=M
     ty:{fab:1+(rn()*3|0),forte:rn()*3|0,rele:1+(rn()*2|0)},mods,belts:BELTS[bk]||[],
     pers:Array.from({length:e},()=>pick(['agg','exp','def','opo','bal'])),seed:hashStr(key+'m'),homeSeed:hashStr(key+'h')}}
 function dailyScreen(){const k=dayKey(),L=dailyCfg(k),pb=save.daily.best[k];
-  $('dDate').textContent=L.n.replace('Desafio de ','Hoje, ');
-  let h=`<div><b>${L.e} inimigos · ${dLabel(L.dv)} · eliminar todos</b></div>`;
-  for(const m of L.mods)h+=`<div><span class="dot" style="background:#ffc940"></span>${MODS[m]}</div>`;
-  if(L.belts.length)h+=`<div><span class="dot" style="background:#8b7d6d"></span>Cinturões de asteroides no mapa.</div>`;
-  h+=`<div><span class="dot" style="background:#3ec6ff"></span>${pb!=null?`Seu melhor tempo hoje: ${fmt(pb)}. Jogue de novo para tentar bater.`:'Primeira vitória de hoje: +60 moedas, +8 cristais e bônus de sequência.'}</div>`;
-  h+=`<div><span class="dot" style="background:#9be15d"></span>Sequência atual: ${save.daily.streak} dia(s) · Protetores de sequência: ${save.shields||0}.</div>`;
+  $('dDate').textContent=$t('Hoje, {0}',dayText(k));
+  let h=`<div><b>${$t('{0} inimigos · {1} · eliminar todos',L.e,dLabel(L.dv))}</b></div>`;
+  for(const m of L.mods)h+=`<div><span class="dot" style="background:#ffc940"></span>${$t(MODS[m])}</div>`;
+  if(L.belts.length)h+=`<div><span class="dot" style="background:#8b7d6d"></span>${$t('Cinturões de asteroides no mapa.')}</div>`;
+  h+=`<div><span class="dot" style="background:#3ec6ff"></span>${pb!=null?$t('Seu melhor tempo hoje: {0}. Jogue de novo para tentar bater.',fmt(pb)):$t('Primeira vitória de hoje: +60 moedas, +8 cristais e bônus de sequência.')}</div>`;
+  h+=`<div><span class="dot" style="background:#9be15d"></span>${$t('Sequência atual: {0} dia(s) · Protetores de sequência: {1}.',save.daily.streak,save.shields||0)}</div>`;
   $('dInfo').innerHTML=h;show('vDaily')}
 function startDaily(){curIdx=-2;start(dailyCfg(dayKey()))}
 
@@ -2749,15 +2994,15 @@ function leagueCfg(key,weekend){
     mods:weekend?['nebula','rich']:['nebula'],belts:BELTS.F,
     e:2,pers:['exp','agg'],obj:weekend?'core':'all',goal:weekend?45:null,pl:16,dv:weekend ? .64 : .5};
 }
-const raceTime=n=>fmt(n/100)+','+String(n%100).padStart(2,'0');
+const raceTime=n=>fmt(n/100)+(isEn()?'.':',')+String(n%100).padStart(2,'0');
 function leagueScreen(){
   const l=weekTable(),peers=[...l.peers];
-  if(l.best)peers.push({name:'Você',time:l.best});
-  $('weekDate').textContent=[l.key,offsetDay(l.key,6)].map(d=>d.slice(5).split('-').reverse().join('/')).join(' a ');
-  $('leagueRules').innerHTML='<div>Dois impérios · nebulosas e asteroides · primeira vitória da semana rende 120 moedas e 10 cristais.</div>'+
-    '<div>Sábado e domingo · segure o Núcleo por 1:20 em Abundância. '+(l.weekend?'Prêmio resgatado.':'Ganhe 150 moedas e 15 cristais uma vez.')+'</div>';
+  if(l.best)peers.push({name:$t('Você'),time:l.best});
+  $('weekDate').textContent=$t('{0} a {1}',dayText(l.key,false),dayText(offsetDay(l.key,6),false));
+  $('leagueRules').innerHTML='<div>'+$t('Dois impérios · nebulosas e asteroides · primeira vitória da semana rende 120 moedas e 10 cristais.')+'</div>'+
+    '<div>'+$t('Sábado e domingo · segure o Núcleo por 1:20 em Abundância. {0}',l.weekend?'Prêmio resgatado.':'Ganhe 150 moedas e 15 cristais uma vez.')+'</div>';
   $('weekendGo').hidden=!isWeekend();
-  $('leagueRows').innerHTML=peers.sort((a,b)=>a.time-b.time).map((a,i)=>`<div><span>${i+1}. ${esc(a.name)}</span><b>${raceTime(a.time)}</b></div>`).join('')||'Vença uma partida da liga para registrar seu tempo.';
+  $('leagueRows').innerHTML=peers.sort((a,b)=>a.time-b.time).map((a,i)=>`<div><span>${i+1}. ${esc(a.name)}</span><b>${raceTime(a.time)}</b></div>`).join('')||$t('Vença uma partida da liga para registrar seu tempo.');
   $('shareTime').disabled=!l.best;
   $('scoreMsg').textContent='';$('scoreCode').value='';
   show('vLeague');
@@ -2769,21 +3014,21 @@ function startLeague(weekend){
 $('hLeague').onclick=$('eLeague').onclick=leagueScreen;
 $('leagueGo').onclick=()=>startLeague(false);
 $('weekendGo').onclick=()=>startLeague(true);
-const validPilot=name=>/^[a-z0-9À-ÿ _.-]{1,16}$/i.test(name)&&name.toLowerCase()!=='você';
+const validPilot=name=>/^[a-z0-9À-ÿ _.-]{1,16}$/i.test(name)&&!['você','you'].includes(name.toLowerCase());
 $('shareTime').onclick=async()=>{
   const l=weekTable(),name=$('callSign').value.trim();
   if(!l.best)return leagueScreen();
-  if(!validPilot(name)){$('scoreMsg').textContent='Escolha um apelido de até 16 letras ou números.';return}
+  if(!validPilot(name)){$('scoreMsg').textContent=$t('Escolha um apelido de até 16 letras ou números.');return}
   const code=['ORB-L1',l.key,l.best,name].join('|');
   $('scoreCode').value=code;
-  try{await navigator.clipboard.writeText(code);$('scoreMsg').textContent='Tempo copiado!'}
-  catch{$('scoreCode').select();$('scoreMsg').textContent='Copie o código selecionado.'}
+  try{await navigator.clipboard.writeText(code);$('scoreMsg').textContent=$t('Tempo copiado!')}
+  catch{$('scoreCode').select();$('scoreMsg').textContent=$t('Copie o código selecionado.')}
 };
 $('addTime').onclick=()=>{
   const l=weekTable(),parts=$('scoreCode').value.trim().split('|'),[v,key,n,name]=parts;
   const time=Number(n);
   if(parts.length!==4||v!=='ORB-L1'||key!==l.key||!validPilot(name)||!Number.isInteger(time)||time<1||time>8640000){
-    $('scoreMsg').textContent='Use um código válido desta semana.';return
+    $('scoreMsg').textContent=$t('Use um código válido desta semana.');return
   }
   const prev=l.peers.find(p=>p.name===name);
   if(prev)prev.time=Math.min(prev.time,time);else l.peers.push({name,time});
@@ -2887,24 +3132,24 @@ function missionsScreen(tab){
   if($('mDailyTabB')){$('mDailyTabB').hidden=!rc;$('mDailyTabB').textContent=rc}
   if($('mAchCnt'))$('mAchCnt').textContent=`${save.ach.length}/${ACH.length}`;
   if(missTab==='ach'){
-    $('mDate').textContent=`${save.ach.length} de ${ACH.length} desbloqueadas`;
-    $('mHead').textContent='Conquistas';
-    $('mSub').textContent='Complete marcos épicos para ganhar créditos, cristais e novos títulos de Comandante.';
+    $('mDate').textContent=$t('{0} de {1} desbloqueadas',save.ach.length,ACH.length);
+    $('mHead').textContent=$t('Conquistas');
+    $('mSub').textContent=$t('Complete marcos épicos para ganhar créditos, cristais e novos títulos de Comandante.');
     $('mList').innerHTML=ACH.map(a=>{const[c,m]=a.p(),done=save.ach.includes(a.id);
-      return `<div class="up ach-row ${done?'done':''}"><span class="ach-ico"><svg width="19" height="19"><use href="#i-trophy"/></svg></span><div><h4>${a.n}</h4><p>${a.d}</p><div class="prog"><i style="width:${Math.min(100,Math.max(0,c)/m*100)}%"></i></div>
-        <p>${done?'Concluída':money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:13.5px;flex-direction:column;gap:2px"><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</span></div>`}).join('');
+      return `<div class="up ach-row ${done?'done':''}"><span class="ach-ico"><svg width="19" height="19"><use href="#i-trophy"/></svg></span><div><h4>${$t(a.n)}</h4><p>${$t(a.d)}</p><div class="prog"><i style="width:${Math.min(100,Math.max(0,c)/m*100)}%"></i></div>
+        <p>${done?$t('Concluída'):money(Math.max(0,Math.min(c,m)))+' / '+money(m)}</p></div><span class="bal" style="font-size:13.5px;flex-direction:column;gap:2px"><span>+${money(a.r)}${COIN}</span>${a.g?`<span style="color:#c7a4ff">+${a.g}${GEM}</span>`:''}</span></div>`}).join('');
     $('mChest').hidden=true;
   }else{
-    $('mDate').textContent='Hoje, '+key.split('-').reverse().join('/');
-    $('mHead').textContent='Missões diárias';
-    $('mSub').textContent='Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).';
+    $('mDate').textContent=$t('Hoje, {0}',dayText(key));
+    $('mHead').textContent=$t('Missões diárias');
+    $('mSub').textContent=$t('Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).');
     $('mList').innerHTML=ms.map((m,i)=>{
       const curV=Math.floor(dm.prog[m.k]||0),done=curV>=m.goal,cl=dm.claimed.includes(i);
-      return `<div class="up item1 ${cl?'done':''}"><div><h4>${m.n}</h4><div class="prog"><i style="width:${Math.min(100,curV/m.goal*100)}%"></i></div><p>${Math.min(curV,m.goal)} / ${m.goal}</p></div>
-        <button data-mi="${i}" class="${done&&!cl?'go':''}" ${cl||!done?'disabled':''}>${cl?'Resgatada':COIN+m.r}</button></div>`;
+      return `<div class="up item1 ${cl?'done':''}"><div><h4>${$t(m.n)}</h4><div class="prog"><i style="width:${Math.min(100,curV/m.goal*100)}%"></i></div><p>${Math.min(curV,m.goal)} / ${m.goal}</p></div>
+        <button data-mi="${i}" class="${done&&!cl?'go':''}" ${cl||!done?'disabled':''}>${cl?$t('Resgatada'):COIN+m.r}</button></div>`;
     }).join('');
     const chBtn=$('mChest'),chTxt=$('mChestTxt');chBtn.hidden=false;chBtn.disabled=!!dm.chest||dm.claimed.length<3;
-    const lbl=dm.chest?'Baú Orbital já aberto hoje':dm.claimed.length<3?`Complete as 3 missões (${dm.claimed.length}/3)`:'Abrir Baú Orbital (+120 moedas · +10💎)';
+    const lbl=dm.chest?$t('Baú Orbital já aberto hoje'):dm.claimed.length<3?$t('Complete as 3 missões ({0}/3)',dm.claimed.length):$t('Abrir Baú Orbital (+120 moedas · +10💎)');
     if(chTxt)chTxt.textContent=lbl;else chBtn.textContent=lbl;
   }
   show('vMissions');
@@ -2914,8 +3159,8 @@ function openChestAnim(coins=120,gems=10){
   clearTimeout(chestT1);clearTimeout(chestT2);
   const st=$('chestStage'),sp=$('chestSparks'),lt=$('chestLoot'),bt=$('chestClose'),ms=$('chestMsg');
   st.classList.remove('shaking','open');lt.classList.remove('in');sp.innerHTML='';
-  lt.innerHTML=`<span class="loot-pill"><svg class="coin"><use href="#coin"/></svg>+${money(coins)}</span><span class="loot-pill gem"><svg class="coin"><use href="#gem"/></svg>+${money(gems)} Cristais</span>`;
-  ms.textContent='Destravando o selo estelar…';bt.disabled=true;bt.textContent='Abrindo…';
+  lt.innerHTML=`<span class="loot-pill"><svg class="coin"><use href="#coin"/></svg>+${money(coins)}</span><span class="loot-pill gem"><svg class="coin"><use href="#gem"/></svg>${$t('+{0} Cristais',money(gems))}</span>`;
+  ms.textContent=$t('Destravando o selo estelar…');bt.disabled=true;bt.textContent=$t('Abrindo…');
   show('vChest');void st.offsetWidth;st.classList.add('shaking');sfx('upgrade');buzz('tap');
   chestT1=setTimeout(()=>{
     st.classList.remove('shaking');st.classList.add('open');sfx('chest');buzz('win');
@@ -2927,9 +3172,9 @@ function openChestAnim(coins=120,gems=10){
       const sz=(3+Math.random()*5.5).toFixed(1)+'px',dur=(.75+Math.random()*.55).toFixed(2)+'s',dl=(Math.random()*.18).toFixed(2)+'s';
       h+=`<i style="--dx:${dx};--dy:${dy};--sz:${sz};--dur:${dur};--dl:${dl};--sc:${cols[i%cols.length]}"></i>`;
     }
-    sp.innerHTML=h;ms.textContent='Tesouro galáctico desbloqueado!';
+    sp.innerHTML=h;ms.textContent=$t('Tesouro galáctico desbloqueado!');
   },660);
-  chestT2=setTimeout(()=>{lt.classList.add('in');bt.disabled=false;bt.textContent='Coletar!'},960);
+  chestT2=setTimeout(()=>{lt.classList.add('in');bt.disabled=false;bt.textContent=$t('Coletar!')},960);
 }
 $('chestClose').onclick=()=>{clearTimeout(chestT1);clearTimeout(chestT2);missionsScreen('daily')};
 $('mTabs').onclick=e=>{const b=e.target.closest('button[data-mt]');if(b)missionsScreen(b.dataset.mt)};
@@ -2939,55 +3184,55 @@ function loginScreen(){
   const st=loginStatus(dayKey());
   $('lList').innerHTML=st.rewards.map((rw,i)=>{
     const d=i+1,past=d<=st.day&&!(st.day===7&&!st.claimedToday),curr=!st.claimedToday&&d===st.nextDay;
-    return `<div class="up item1 ${past?'done':''}" style="${curr?'--edge:#ffc940':''}"><div><h4>Dia ${d}${d===7?' · Prêmio Especial':''}</h4>
-      <p>+${rw.c} moedas${rw.g?` · +${rw.g} cristais`:''}${rw.sh?' · +1 Protetor de Sequência':''}</p></div>
-      <span class="bal" style="font-size:13px">${past?'OK':curr?'HOJE':'—'}</span></div>`;
+    return `<div class="up item1 ${past?'done':''}" style="${curr?'--edge:#ffc940':''}"><div><h4>${$t(d===7?'Dia {0} · Prêmio Especial':'Dia {0}',d)}</h4>
+      <p>${$t('+{0} moedas',rw.c)}${rw.g?' · '+$t('+{0} cristais',rw.g):''}${rw.sh?' · '+$t('+1 Protetor de Sequência'):''}</p></div>
+      <span class="bal" style="font-size:13px">${past?'OK':curr?$t('HOJE'):'—'}</span></div>`;
   }).join('');
-  const btn=$('lClaim');btn.disabled=st.claimedToday;btn.textContent=st.claimedToday?'Recompensa de hoje resgatada':`Resgatar Dia ${st.nextDay}`;
+  const btn=$('lClaim');btn.disabled=st.claimedToday;btn.textContent=st.claimedToday?$t('Recompensa de hoje resgatada'):$t('Resgatar Dia {0}',st.nextDay);
   show('vLogin');
 }
 $('lClaim').onclick=()=>{if(claimLoginDay())loginScreen()};
 function resetProgress(){
-  if(!confirm('Tem certeza que deseja zerar moedas, pesquisas, fases e conquistas para começar do zero?'))return;
-  if(!confirm('Última confirmação: o progresso salvo neste aparelho será apagado. Continuar?'))return;
-  restoring=true;try{localStorage.removeItem('orbita2')}catch(e){}location.reload();
+  if(!confirm($t('Tem certeza que deseja zerar moedas, pesquisas, fases e conquistas para começar do zero?')))return;
+  if(!confirm($t('Última confirmação: o progresso salvo neste aparelho será apagado. Continuar?')))return;
+  restoring=true;try{localStorage.removeItem('orbita2');if(save.lang)localStorage.setItem('orbita2',JSON.stringify({lang:save.lang}))/* só o idioma sobrevive */}catch(e){}location.reload();
 }
 
 /* ===== sobrevivência ===== */
-function survScreen(){$('sInfo').innerHTML=`<div><b>Recorde: ${save.surv.wave?`onda ${save.surv.wave} em ${fmt(save.surv.time)}`:'nenhum ainda'}</b></div>
-  <div><span class="dot" style="background:#ff9f43"></span>A seta indica de onde virá a próxima onda. Os intervalos ficam menores a cada ataque.</div>
-  <div><span class="dot" style="background:#ffc940"></span>Cada onda resistida rende moedas; elas são somadas no fim.</div>
-  <div><span class="dot" style="background:#3ec6ff"></span>Piratas saqueiam: o planeta tomado vira neutro, e você pode reconquistá-lo.</div>
-  <div><span class="dot" style="background:#9be15d"></span>Cada partida sorteia um mapa vivo diferente.</div>`;show('vSurv')}
+function survScreen(){$('sInfo').innerHTML=`<div><b>${$t('Recorde: {0}',save.surv.wave?['onda {0} em {1}',save.surv.wave,fmt(save.surv.time)]:'nenhum ainda')}</b></div>
+  <div><span class="dot" style="background:#ff9f43"></span>${$t('A seta indica de onde virá a próxima onda. Os intervalos ficam menores a cada ataque.')}</div>
+  <div><span class="dot" style="background:#ffc940"></span>${$t('Cada onda resistida rende moedas; elas são somadas no fim.')}</div>
+  <div><span class="dot" style="background:#3ec6ff"></span>${$t('Piratas saqueiam: o planeta tomado vira neutro, e você pode reconquistá-lo.')}</div>
+  <div><span class="dot" style="background:#9be15d"></span>${$t('Cada partida sorteia um mapa vivo diferente.')}</div>`;show('vSurv')}
 function startSurv(){curIdx=-3;start({kind:'surv',mapK:1.3,n:'Sobrevivência',e:0,dv:.5,pl:15,neu:1,obj:'surv',ty:{fab:2,forte:3,rele:1},
   mods:[LIVE[Math.random()*LIVE.length|0],...(Math.random()<.5?['rebels']:[])],belts:[],seed:Math.random()*1e9|0})}
 
 /* ===== recordes ===== */
 function records(){const st=SS(),bestN=Object.keys(save.best).length;
   const days=Object.keys(save.daily.best).sort().reverse().slice(0,7);
-  $('recList').innerHTML=`<h4>Campanha</h4>
-    <div><span>Missões concluídas</span><b>${Math.min(save.unl,105)} / 105</b></div>
-    <div><span>Estrelas</span><b>${starSum()} / ${LV.length*3}</b></div>
-    <div><span>Chefes derrotados</span><b>${st.bosses.length} / 7</b></div>
-    <div><span>Missões com tempo recorde salvo</span><b>${bestN}</b></div>
-    <h4>Sobrevivência</h4>
-    <div><span>Melhor onda</span><b>${save.surv.wave||'—'}</b></div>
-    <div><span>Tempo dessa partida</span><b>${save.surv.wave?fmt(save.surv.time):'—'}</b></div>
-    <h4>Desafio diário</h4>
-    <div><span>Sequência atual</span><b>${save.daily.streak} dia(s)</b></div>
-    <div><span>Desafios vencidos</span><b>${st.dailyWins}</b></div>
-    ${days.map(d=>`<div><span>${esc(d.split('-').reverse().join('/'))}</span><b>${fmt(save.daily.best[d])}</b></div>`).join('')}
-    <h4>Geral</h4>
-    <div><span>Vitórias</span><b>${st.wins}</b></div>
-    <div><span>Planetas conquistados</span><b>${money(st.caps)}</b></div>
-    <div><span>Vitórias sem perder planetas</span><b>${st.perfect}</b></div>
-    <div><span>Habilidades usadas</span><b>${Object.values(st.abil).reduce((a,b)=>a+b,0)}</b></div>
-    <div><span>Conquistas</span><b>${save.ach.length} / ${ACH.length}</b></div>`;
+  $('recList').innerHTML=`<h4>${$t('Campanha')}</h4>
+    <div><span>${$t('Missões concluídas')}</span><b>${Math.min(save.unl,105)} / 105</b></div>
+    <div><span>${$t('Estrelas')}</span><b>${starSum()} / ${LV.length*3}</b></div>
+    <div><span>${$t('Chefes derrotados')}</span><b>${st.bosses.length} / 7</b></div>
+    <div><span>${$t('Missões com tempo recorde salvo')}</span><b>${bestN}</b></div>
+    <h4>${$t('Sobrevivência')}</h4>
+    <div><span>${$t('Melhor onda')}</span><b>${save.surv.wave||'—'}</b></div>
+    <div><span>${$t('Tempo dessa partida')}</span><b>${save.surv.wave?fmt(save.surv.time):'—'}</b></div>
+    <h4>${$t('Desafio diário')}</h4>
+    <div><span>${$t('Sequência atual')}</span><b>${$t('{0} dia(s)',save.daily.streak)}</b></div>
+    <div><span>${$t('Desafios vencidos')}</span><b>${st.dailyWins}</b></div>
+    ${days.map(d=>`<div><span>${dayText(d)}</span><b>${fmt(save.daily.best[d])}</b></div>`).join('')}
+    <h4>${$t('Geral')}</h4>
+    <div><span>${$t('Vitórias')}</span><b>${st.wins}</b></div>
+    <div><span>${$t('Planetas conquistados')}</span><b>${money(st.caps)}</b></div>
+    <div><span>${$t('Vitórias sem perder planetas')}</span><b>${st.perfect}</b></div>
+    <div><span>${$t('Habilidades usadas')}</span><b>${Object.values(st.abil).reduce((a,b)=>a+b,0)}</b></div>
+    <div><span>${$t('Conquistas')}</span><b>${save.ach.length} / ${ACH.length}</b></div>`;
   show('vRec')}
 
 /* mapa de fundo no menu */
 resize();cur={e:3,ai:1};gen({e:3,pl:14,neu:1,ty:{fab:2,forte:2,rele:2},seed:42});cur=null;
-home();requestAnimationFrame(loop);
+applyLang();home();requestAnimationFrame(loop);
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

@@ -14,6 +14,12 @@ Para instalar no iPhone: abra o endereço do GitHub Pages no Safari, toque em Co
 - Para comparar tempos na Liga, vença a partida semanal, escolha um apelido e copie o resultado. Um amigo pode colá-lo no ranking local da mesma semana. O jogo guarda os 20 melhores tempos de amigos por apelido. Os códigos não passam por verificação online e não rendem prêmios ao importador.
 - O progresso continua salvo no navegador. Em Ajustes, use **Copiar meu backup** para transferir os dados ou guardar uma cópia. O código da Liga compartilha apenas apelido, semana e tempo. Guarde o backup completo em local privado.
 
+## Idiomas
+
+O jogo abre em português. Em **Ajustes → Idioma · Language** dá para trocar para inglês na hora; a escolha fica salva no aparelho e vai junto no backup.
+
+No código, o português é o texto-fonte: `$t('frase')` procura a versão em inglês no dicionário `EN`, no início do script. Toda frase nova que aparece na tela precisa de uma linha em `EN`; o grupo `language` de `tools/test_orbita.py` acusa as que faltarem.
+
 ## Verificação
 
 Na raiz do repositório, execute os testes de regras com Node.js ou JavaScriptCore e os testes de navegador com Playwright para Python e Chromium.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Comprehensive JavaScriptCore & static verification suite for Órbita."""
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -282,7 +283,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v15'" in sw or 'V="orbita-v15"' in sw, "sw.js must be orbita-v15"
+    assert "V='orbita-v16'" in sw or 'V="orbita-v16"' in sw, "sw.js must be orbita-v16"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
@@ -531,13 +532,48 @@ print('EMPEROR_BOSS_OK banners=' + banners.length);
     assert 'EMPEROR_BOSS_OK' in run_jsc(emp_code)
 
 
+def test_language(html: str, js: str) -> None:
+    """Every sentence shown by the game needs an English line with the same placeholders."""
+    m_en = re.search(r'const EN=\{[\s\S]*?\n\};', js)
+    assert m_en, 'Missing EN dictionary'
+    lit = r"'((?:[^'\\\n]|\\.)*)'"
+    code = js.replace(m_en.group(0), '')
+    used = set()
+    for call in (r'\$t\(', r'\bsay\(', r'\bbanner\(', r'\btxt:', r'\blabel='):
+        used.update(re.findall(call + lit, code))
+    # Both sides of a ternary and the text fields of the data tables.
+    for args in re.findall(r'(?:\$t|\bsay|\bbanner)\(([^;\n]*)', code):
+        used.update(re.findall(r'[?:]' + lit, args))
+    used.update(re.findall(r'[{,](?:n|d|t|x|wait|txt):' + lit, code))
+    # Boss briefings use the boss description, never the level text; daily names are internal.
+    used = {u for u in used if re.search(r'[A-Za-zÀ-ÿ]{2}', u) and '<' not in u and not re.fullmatch(r'[a-z]{1,8}', u)}
+    used -= {'Imperador supremo', 'A aliança final: três impérios contra você. Conquiste a galáxia.',
+             'O fim do primeiro setor. Use tudo o que aprendeu.', 'Desafio de ', 'Guarda do Núcleo'}
+    body = re.sub(r'<(script|style|svg)[\s\S]*?</\1>', '<x>', html[html.index('<body>'):])
+    body = re.sub(r'<span class="set-opt" id="optLang"[\s\S]*?</span>', '', body)
+    texts = [t.strip() for t in re.findall(r'>([^<>]+)<', body)]
+    texts += re.findall(r'(?:aria-label|placeholder)="([^"]+)"', body)
+    used.update(t for t in texts if re.search(r'[A-Za-zÀ-ÿ]{2}', t)
+                and t not in ('Órbita', 'ÓRBITA', 'Idioma · Language'))
+    out = run_jsc(m_en.group(0) + f"""
+const used={json.dumps(sorted(used), ensure_ascii=False)}.map(s=>s.replace(/\\\\'/g,"'"));
+const ph=s=>(s.match(/\\{{\\d\\}}/g)||[]).sort().join();
+const miss=used.filter(s=>!EN[s]);
+if(miss.length)throw new Error('Sem inglês: '+miss.join(' | '));
+for(const k in EN)if(ph(k)!==ph(EN[k]))throw new Error('Marcadores diferentes: '+k);
+print('LANGUAGE_OK '+used.length);
+""")
+    assert 'LANGUAGE_OK' in out
+    assert "d.lang==='pt'||d.lang==='en'" in js, 'cleanSave must validate the language'
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--group', default='all')
     args = ap.parse_args()
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     js = extract_main_script(html)
-    groups = ['economy', 'energy', 'visual', 'retention', 'difficulty', 'pwa'] if args.group == 'all' else args.group.split(',')
+    groups = ['economy', 'energy', 'visual', 'retention', 'difficulty', 'pwa', 'language'] if args.group == 'all' else args.group.split(',')
     mapping = {
         'economy': test_economy,
         'energy': test_energy,
@@ -545,6 +581,7 @@ def main() -> int:
         'retention': test_retention,
         'difficulty': test_difficulty,
         'pwa': test_pwa,
+        'language': test_language,
     }
     for g in groups:
         mapping[g](html, js)

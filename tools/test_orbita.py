@@ -283,7 +283,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v22'" in sw or 'V="orbita-v22"' in sw, "sw.js must be orbita-v22"
+    assert "V='orbita-v23'" in sw or 'V="orbita-v23"' in sw, "sw.js must be orbita-v23"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'

@@ -98,6 +98,12 @@ window.regress = () => {
     save.menu=[];save.coins=0;save.unl=save.stats.wins=0;home();ok(vis()===0&&!$('hSet').hidden,'menu for a new player');
     save.unl=1;home();ok(vis()===2,'menu after the first win');save.unl=3;home();ok(vis()===5,'full menu');
     save.unl=0;save.menu=['hCol'];home();ok(!$('hCol').hidden,'opened tile vanished');save.unl=u;save.stats.wins=w;save.coins=c;save.menu=m;home()}
+  /* conjuntos: preço com desconto, compra das peças que faltam e uso das três */
+  {const o=JSON.stringify(save.owned),e={...save.eq},g=save.gems;for(const S of SETS)for(const k of SET_T)ok(itemsOf(k).some(i=>i.k===S[k]),'set piece missing '+S.n);
+    save.gems=151;collection('set');const b=()=>document.querySelector('[data-setk="0"]');ok(setPrice(SETS[0])===152&&b().disabled,'set price');
+    save.gems=152;collection('set');b().click();ok(save.gems<152&&SET_T.every(k=>save.eq[k]===SETS[0][k]&&save.owned[k].includes(SETS[0][k])),'set purchase');
+    for(const k in ART)for(const u of[0,.3,.99]){ART[k].f(X,20,u)}for(const k in HULL)HULL[k].f(X,9,'#3ec6ff',.4);for(const k in WAKE)WAKE[k](X,9,1.7);
+    ok(cleanSave(JSON.parse(JSON.stringify(save))).eq.planet==='azulejo','skin survives the save');save.owned=JSON.parse(o);save.eq=e;save.gems=g;home()}
   /* etiquetas de frota: a soma se mantém e nenhuma cobre o número de um planeta */
   {brief(51);$('bStart').click();tick(20);draw(0);const n=l=>l.reduce((s,f)=>s+f.n,0),g=fleetLabels(12,16);
     ok(n(g)===n(fleets),'fleet labels lost troops');home()}

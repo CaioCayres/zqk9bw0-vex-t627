@@ -93,6 +93,14 @@ window.regress = () => {
     ok(c.loot||c.en>1||mine.join()!==[speedOf(me,1),capAs(me,1),armorAs(me,1),rateAs(me,1)].join(),'no effect '+c.k);
     startDaily();ok(cm===CM0,'daily commander');startLeague(false);ok(cm===CM0,'league commander')}
   save.cmd='';home();
+  /* o menu cresce com as vitórias e nunca some para quem já abriu */
+  {const u=save.unl,w=save.stats.wins,c=save.coins,m=save.menu,vis=()=>MENU.filter(k=>!$(k).hidden).length;
+    save.menu=[];save.coins=0;save.unl=save.stats.wins=0;home();ok(vis()===0&&!$('hSet').hidden,'menu for a new player');
+    save.unl=1;home();ok(vis()===2,'menu after the first win');save.unl=3;home();ok(vis()===5,'full menu');
+    save.unl=0;save.menu=['hCol'];home();ok(!$('hCol').hidden,'opened tile vanished');save.unl=u;save.stats.wins=w;save.coins=c;save.menu=m;home()}
+  /* etiquetas de frota: a soma se mantém e nenhuma cobre o número de um planeta */
+  {brief(51);$('bStart').click();tick(20);draw(0);const n=l=>l.reduce((s,f)=>s+f.n,0),g=fleetLabels(12,16);
+    ok(n(g)===n(fleets),'fleet labels lost troops');home()}
   /* sair do app pausa a partida */
   brief(20);$('bStart').click();Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
   document.dispatchEvent(new Event('visibilitychange'));ok(paused&&!$('vPause').hidden,'no auto pause');home();

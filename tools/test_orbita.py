@@ -283,12 +283,12 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v21'" in sw or 'V="orbita-v21"' in sw, "sw.js must be orbita-v21"
+    assert "V='orbita-v22'" in sw or 'V="orbita-v22"' in sw, "sw.js must be orbita-v22"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
     )
-    # Verify redesigned menu structure: Jogar -> Modos de Jogo, Conquistas w/ trophy inside Missões, Configurações consolidated
+    # Verify redesigned menu structure: Jogar -> Modos de Jogo, Conquistas w/ trophy inside Missões, Ajustes consolidated
     m_home = re.search(r'<div class="ov" id="vHome">([\s\S]*?)</div></div>\s*<div class="ov" id="vPlay"', html)
     assert m_home, 'vHome must be followed by vPlay (Modos de Jogo)'
     assert 'id="hPlay"' in m_home.group(1), 'vHome must have primary Jogar button (#hPlay)'
@@ -303,8 +303,8 @@ def test_pwa(html: str, js: str) -> None:
         'vMissions must include Conquistas tab with trophy icon (#i-trophy)'
     )
     m_set = re.search(r'<div class="ov" id="vSet"[\s\S]*?</div></div>\s*<div class="ov" id="vRec"', html)
-    assert m_set and '<h2>Configurações</h2>' in m_set.group(0) and 'id="optDefF"' in m_set.group(0) and 'id="setTut"' in m_set.group(0) and 'id="setReset"' in m_set.group(0), (
-        'vSet must be titled Configurações and consolidate audio, speed, control defaults, tutorial, backup, and reset'
+    assert m_set and '<h2>Ajustes</h2>' in m_set.group(0) and 'id="optDefF"' in m_set.group(0) and 'id="setTut"' in m_set.group(0) and 'id="setReset"' in m_set.group(0), (
+        'vSet must be titled Ajustes and consolidate audio, speed, control defaults, tutorial, backup, and reset'
     )
     assert 'c.addAll(CORE)' in sw, 'sw.js install must be atomic c.addAll(CORE)'
     m_csp = re.search(r'http-equiv="Content-Security-Policy"\s+content="([^"]+)"', html)

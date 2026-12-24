@@ -114,6 +114,38 @@ window.regress = () => {
 };
 """
 
+PEEK = """window.peek=()=>({view:VIEWS.find(v=>!$(v).hidden)||'',running,paused,frac,mode,targeting});
+window.setup=()=>{save.tut={0:1,1:1,2:1};save.unl=5;brief(4)};window.fill=()=>{energy=ENERGY_MAX};"""
+
+def keyboard(page):
+    """PC: real key presses drive the same buttons the player can touch."""
+    page.set_viewport_size({"width":1366,"height":768})
+    def key(k,**want):
+        page.keyboard.press(k)
+        state=page.evaluate("peek()")
+        for name,value in want.items():
+            assert state[name]==value,(k,name,state)
+    key("Enter",running=True);key("Escape",view="vPause")
+    page.locator("#pMenu").click()
+    page.evaluate("setup()")
+    key("Escape",view="vLevels");key("Escape",view="vPlay");key("Escape",view="vHome")
+    page.evaluate("setup()")
+    key("Enter",running=True,paused=False,view="")
+    page.evaluate("fill()")
+    key("1",targeting="shield");key("Escape",targeting=None,paused=False)
+    key("2",targeting="shock");key("2",targeting=None);key("3",targeting="freeze");key("3",targeting=None)
+    key("q",frac=1);key("q",frac=.5);key("e",mode=1);key("q",frac=.5);key("e",mode=0)
+    key("Space",paused=True,view="vPause");key("q",frac=.5);key("Space",paused=False,view="")
+    key("Escape",paused=True);key("Escape",paused=False)
+    page.locator("#bPause").click()
+    key("Space",paused=False,view="")
+    # a button that kept the focus after a click must not swallow the pause key
+    page.locator("#ab-shield").click();key("Space",paused=True,view="vPause");key("Enter",paused=False)
+    page.keyboard.press("Escape");page.locator("#pMenu").click();page.locator("#hSet").click()
+    page.locator("#bkTxt").click();page.keyboard.type("q 1 e");key("Enter",view="vSet")
+    assert page.locator("#bkTxt").input_value()=="q 1 e\n"
+    key("Escape",view="vSet");key("Escape",view="vHome")
+
 def check():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
@@ -144,8 +176,10 @@ def check():
         page=new_page(SOURCE.replace(marker,'home();'+TEST))
         count=page.evaluate("regress()")
         assert count==1680
+        page.close()
+        keyboard(new_page(SOURCE.replace(marker,PEEK+marker)))
         assert not errors,errors
-        print(f'[PASS] {count} maps, 6 viewports, combat, routes, objectives, bosses, modes and saves')
+        print(f'[PASS] {count} maps, 6 viewports, combat, routes, objectives, bosses, modes, saves and keyboard')
         browser.close()
 
 if __name__ == '__main__':

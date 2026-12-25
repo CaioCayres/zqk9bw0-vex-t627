@@ -283,7 +283,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v25'" in sw or 'V="orbita-v25"' in sw, "sw.js must be orbita-v25"
+    assert "V='orbita-v26'" in sw or 'V="orbita-v26"' in sw, "sw.js must be orbita-v26"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
@@ -564,7 +564,7 @@ def test_language(html: str, js: str) -> None:
     texts = [t.strip() for t in re.findall(r'>([^<>]+)<', body)]
     texts += re.findall(r'(?:aria-label|placeholder)="([^"]+)"', body)
     used.update(t for t in texts if re.search(r'[A-Za-zÀ-ÿ]{2}', t)
-                and t not in ('Órbita', 'ÓRBITA', 'rbita', 'Idioma · Language'))
+                and t not in ('Órbita', 'ÓRBITA', 'rbita', 'Language · Idioma'))
     out = run_jsc(m_en.group(0) + f"""
 const used={json.dumps(sorted(used), ensure_ascii=False)}.map(s=>s.replace(/\\\\'/g,"'"));
 const ph=s=>(s.match(/\\{{\\d\\}}/g)||[]).sort().join();

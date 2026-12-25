@@ -8,7 +8,7 @@ URL = "https://orbita.test/"
 SOURCE = (ROOT / 'index.html').read_text(encoding="utf-8")
 # The in-memory fixture has access to the game scope. No debug commands in production.
 TEST = r"""
-window.regress = () => {
+window.regress = () => {save.lang='pt';applyLang();
   const ok=(v,m)=>{if(!v)throw Error(m)};
   const tick=n=>{for(let i=0;i<n*20&&running&&!paused;i++)update(.05)};
   const board=()=>JSON.stringify(planets.map(p=>[p.x,p.y,p.k,p.o,p.t]));
@@ -146,6 +146,21 @@ def keyboard(page):
     assert page.locator("#bkTxt").input_value()=="q 1 e\n"
     key("Escape",view="vSet");key("Escape",view="vHome")
 
+def language(new_page):
+    """English is the default; a save from before that change stays in Portuguese."""
+    page=new_page(SOURCE)
+    play=lambda p:p.locator("#primaryText").inner_text().lower()
+    assert page.evaluate("document.documentElement.lang")=="en" and play(page)=="start training",play(page)
+    page.locator("#hLang").click()
+    assert page.evaluate("document.documentElement.lang")=="pt-BR" and play(page)=="começar treinamento"
+    page.reload();assert play(page)=="começar treinamento"
+    page.locator("#hLang").click();page.reload();assert play(page)=="start training"
+    for old,want in (({"unl":3,"ecoV":3},"pt-BR"),({"unl":3,"ecoV":3,"lang":"en"},"en")):
+        page.evaluate("d=>{window.dispatchEvent(new Event('x'));Storage.prototype.setItem.call(localStorage,'orbita2',JSON.stringify(d));Storage.prototype.setItem=()=>{}}",old)
+        page.reload();assert page.evaluate("document.documentElement.lang")==want,(old,want)
+        assert not page.locator("#hLang").is_visible()
+    page.close()
+
 def check():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
@@ -177,9 +192,10 @@ def check():
         count=page.evaluate("regress()")
         assert count==1680
         page.close()
+        language(new_page)
         keyboard(new_page(SOURCE.replace(marker,PEEK+marker)))
         assert not errors,errors
-        print(f'[PASS] {count} maps, 6 viewports, combat, routes, objectives, bosses, modes, saves and keyboard')
+        print(f'[PASS] {count} maps, 6 viewports, combat, routes, objectives, bosses, modes, saves, languages and keyboard')
         browser.close()
 
 if __name__ == '__main__':

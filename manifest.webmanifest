@@ -1,14 +1,14 @@
 {
-  "name": "Órbita — conquista",
+  "name": "Órbita — conquer the galaxy",
   "short_name": "Órbita",
-  "description": "Conquiste a galáxia planeta por planeta.",
+  "description": "Conquer the galaxy, planet by planet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#060a1c",
   "theme_color": "#060a1c",
-  "lang": "pt-BR",
+  "lang": "en",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},

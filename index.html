@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Órbita</title>
-<meta name="description" content="Jogo de estratégia espacial: arraste para enviar frotas e conquiste a galáxia. Grátis, no PC e no celular.">
+<meta name="description" content="Space strategy game: drag to send your fleets and conquer the galaxy. Free, on PC and mobile.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Órbita — conquiste a galáxia">
-<meta property="og:description" content="Jogo de estratégia espacial: arraste para enviar frotas e conquiste a galáxia. Grátis, no PC e no celular.">
+<meta property="og:title" content="Órbita — conquer the galaxy">
+<meta property="og:description" content="Space strategy game: drag to send your fleets and conquer the galaxy. Free, on PC and mobile.">
 <meta property="og:url" content="https://caiocayres.github.io/zqk9bw0-vex-t627/">
 <meta property="og:image" content="https://caiocayres.github.io/zqk9bw0-vex-t627/link.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="pt_BR">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#060a1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -162,6 +163,9 @@ canvas.prev{width:72px;height:48px;margin-left:-4px;display:block}
 .play-btn small{display:block;line-height:1.25;font-size:14.5px;margin-top:2px}
 .play-btn .p-arr{font-size:0;width:14px;height:14px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
 #otherModes{margin-top:10px}
+.boot .ov,.boot .app{visibility:hidden}
+.hfoot{position:relative;z-index:1;display:flex;justify-content:center;gap:8px;margin-top:8px}.hfoot:not(:has(>:not([hidden]))){display:none}
+.hfoot>*{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;background:none;border:0;box-shadow:none;color:#a9b6d3;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.hfoot>[hidden]{display:none}.hfoot>:hover{color:#eaf2ff}
 .tile-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:14px}
 .tile{flex:0 0 calc((100% - 12px)/3);min-width:0;position:relative;min-height:62px;padding:6px 2px;flex-direction:column;gap:4px;background:none;border-radius:18px}
 .tile .t-ico{display:grid;color:var(--ink)}
@@ -316,7 +320,7 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
   #vHome .hero-wrap{flex:none;min-height:0;position:static;margin-bottom:34px}
   .hero{width:var(--hw);right:calc(var(--hw)*.2);top:calc(50% - var(--hw)*.341);bottom:auto}
   .logo-title{width:min(27vw,calc(360px*var(--k)))}
-  #vHome .card>:is(.play-btn,.big,.tile-grid){width:min(38vw,calc(460px*var(--k)))}
+  #vHome .card>:is(.play-btn,.big,.tile-grid,.hfoot){width:min(38vw,calc(460px*var(--k)))}
   .play-btn{min-height:calc(86px*var(--k));padding:12px 30px 12px 36px}.play-btn b{font-size:calc(31px*var(--k))}.play-btn small{font-size:calc(17px*var(--k))}
   .tile-grid{margin-top:22px;gap:8px 6px}.tile{min-height:calc(80px*var(--k))}.tile .t-ico svg{width:calc(28px*var(--k));height:calc(28px*var(--k))}.tile .t-txt b{font-size:calc(17.5px*var(--k))}
   /* telas largas */
@@ -468,6 +472,7 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
       <span class="t-txt"><b>Ajustes</b><small>Som, jogo e dados</small></span>
     </button>
   </div>
+  <div class="hfoot"><button id="hLang" hidden></button><button data-fb hidden>Dar opinião</button></div>
 </div></div>
 
 <div class="ov" id="vPlay" hidden><div class="card">
@@ -685,9 +690,9 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
 <div class="ov" id="vSet" hidden><div class="card">
   <div class="kick">Sistemas da Nave</div>
   <h2>Ajustes</h2>
-  <div class="lbl">Idioma · Language</div>
+  <div class="lbl">Language · Idioma</div>
   <div class="info set">
-    <div><span class="set-opt" id="optLang" style="width:100%"><button data-v="pt" lang="pt-BR" style="flex:1">Português</button><button data-v="en" lang="en" style="flex:1">English</button></span></div>
+    <div><span class="set-opt" id="optLang" style="width:100%"><button data-v="en" lang="en" style="flex:1">English</button><button data-v="pt" lang="pt-BR" style="flex:1">Português (BR)</button></span></div>
   </div>
   <div class="lbl">Áudio e Háptica</div>
   <div class="info set">
@@ -721,7 +726,7 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
     <div class="row" style="margin:0"><button id="bkCopy">Copiar meu backup</button><button id="bkLoad">Restaurar</button></div>
     <p id="bkMsg" style="margin:0;font-size:13px;color:var(--gold)"></p>
   </div>
-  <div class="stack"><button class="big go" id="setTut">Refazer tutorial</button><button class="big" id="setReset" style="--edge:rgba(255,84,112,.6);color:#ff9ab0">Resetar progresso</button><button class="big" data-back>Voltar</button></div>
+  <div class="stack"><button class="big" data-fb hidden>Dar opinião</button><button class="big go" id="setTut">Refazer tutorial</button><button class="big" id="setReset" style="--edge:rgba(255,84,112,.6);color:#ff9ab0">Resetar progresso</button><button class="big" data-back>Voltar</button></div>
 </div></div>
 
 <div class="ov" id="vRec" hidden><div class="card">
@@ -771,7 +776,7 @@ const C=$('c'),X=C.getContext('2d');
    em Ajustes, trocando {0}, {1}… pelos valores. Frase nova que aparece na tela precisa de uma linha em EN. */
 const EN={
 /* tela de jogo */
-'Pausar':'Pause','Missão':'Mission','Tempo':'Time','Moedas':'Coins','Tropas':'Troops','Planetas':'Planets','Domínio de tropas':'Troop dominance',
+'Dar opinião':'Give feedback','Pausar':'Pause','Missão':'Mission','Tempo':'Time','Moedas':'Coins','Tropas':'Troops','Planetas':'Planets','Domínio de tropas':'Troop dominance',
 'Postura dos inimigos':'Enemy stances','Ver mapa todo':'View whole map','Energia tática':'Tactical energy','Energia':'Energy','Habilidades':'Abilities',
 'Escudo':'Shield','Choque':'Shock','Congelar':'Freeze','Uma vez':'Once','Contínuo':'Continuous','Parar rotas':'Stop routes','grátis':'free',
 /* menu */
@@ -1081,7 +1086,9 @@ const EN={
 'Arsenal completo':'Full Arsenal','Use as 3 habilidades.':'Use all 3 abilities.','Muralha viva':'Living Wall','Chegue à onda 10 na Sobrevivência.':'Reach wave 10 in Survival.','Inquebrável':'Unbreakable','Chegue à onda 25 na Sobrevivência.':'Reach wave 25 in Survival.','Vença um desafio diário.':'Win a daily challenge.','Constância':'Consistency','Vença o desafio diário 3 dias seguidos.':'Win the daily challenge 3 days in a row.',
 'Guardião do Núcleo':'Core Guardian','Vença 3 missões do Núcleo.':'Win 3 Core missions.','Olhos na névoa':'Eyes in the Fog','Vença uma partida com Névoa.':'Win a match with Fog.','Estilo próprio':'Personal Style','Compre uma skin na Coleção.':'Buy a skin in the Collection.','Magnata':'Tycoon','Junte 5.000 moedas ao mesmo tempo.':'Hold 5,000 coins at once.','Cientista':'Scientist','Leve todas as pesquisas ao nível máximo.':'Take all research to the maximum level.'
 };
-const isEn=()=>save.lang==='en';
+const isEn=()=>save.lang!=='pt';
+/* formulário de opinião de cada idioma; vazio = o botão não aparece */
+const FEEDBACK={en:'',pt:''};
 function $t(s,...a){
   if(Array.isArray(s))return $t(...s);
   const q=isEn()&&EN[s]||s;
@@ -1101,6 +1108,9 @@ function applyLang(){
     for(const at of['aria-label','placeholder'])document.querySelectorAll('['+at+']').forEach(e=>{const k=e.getAttribute(at);if(EN[k])fixedText.push(()=>e.setAttribute(at,$t(k)))})}
   document.documentElement.lang=isEn()?'en':'pt-BR';
   for(const f of fixedText)f();
+  document.documentElement.classList.remove('boot');
+  const fb=FEEDBACK[isEn()?'en':'pt'];document.querySelectorAll('[data-fb]').forEach(b=>{b.hidden=!fb;b.onclick=()=>open(fb,'_blank','noopener,noreferrer')});
+  $('hLang').textContent=isEn()?'Português (BR)':'English';
   document.querySelectorAll('#optLang button').forEach(b=>{const on=(b.dataset.v==='en')===isEn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 const COL=['#7d8699','#3ec6ff','#ff5470','#b07cff','#9be15d','#ff9f43'];
 const FACTION=['','◆','▲','●','■','✦'];
@@ -1314,6 +1324,8 @@ function migrateEconomy(s){
 let save={unl:0,stars:[],bonus:0,ts:.45,tsv:2,up:{prod:0,spd:0,def:0,start:0,cap:0,nav:0},e:2,d:1,skx:1,gems:0,shields:0,ecoV:3};
 let hadStored=false;
 try{const raw=localStorage.getItem('orbita2');if(raw){hadStored=true;const s=cleanSave(JSON.parse(raw));Object.assign(save,s);if(s.ecoV==null)save.ecoV=0;save.up=Object.assign({prod:0,spd:0,def:0,start:0,cap:0,nav:0},s.up)}}catch(e){}
+/* o jogo abre em inglês; quem já jogava antes dessa mudança continua em português */
+if(!save.lang)save.lang=hadStored?'pt':'en';
 save.stats=Object.assign({wins:0,caps:0,bosses:[],abil:{},maxWave:0,coreWins:0,fogWins:0,perfect:0,dailyWins:0,maxCoins:0},save.stats||{});
 save.owned=Object.assign({ship:['std'],planet:['none'],trail:['std']},save.owned||{});
 save.eq=Object.assign({ship:'std',planet:'none',trail:'std',title:''},save.eq||{});
@@ -2983,7 +2995,7 @@ function menuTiles(){const n=Math.max(save.unl,SS().wins),o={};
 function home(){advanced=false;up=save.up;if(tut)tutEnd(false);running=false;paused=false;cur=null;AU.mood='calm';targeting=null;world={};cm=CM0;winUI(false);$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
   $('hTitle').textContent=$t('Comandante · {0}',titleText());
   const intro=!save.unl&&!save.tut[0];
-  $('otherModes').hidden=!intro;
+  $('otherModes').hidden=!intro;$('hLang').hidden=!intro;
   $('primaryText').textContent=$t(intro?'Começar treinamento':'JOGAR');
   const dailyNew=!intro&&save.daily.best[dayKey()]==null;
   if($('hDailyB'))$('hDailyB').hidden=!dailyNew;
@@ -3289,7 +3301,9 @@ function setUI(){document.querySelectorAll('[data-set]').forEach(b=>{const on=!!
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;save[k]=save[k]?0:1;store();audioInit();applyVol();setUI();
   if(k==='vib'&&save.vib)buzz('capture');if(k==='snd'&&save.snd)setTimeout(()=>sfx('ok'),30)});
 document.querySelectorAll('[data-vol]').forEach(r=>{r.oninput=()=>{save[r.dataset.vol]=+r.value/100;applyVol()};r.onchange=()=>{store();sfx('coin',0)}});
-$('optLang').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.lang=b.dataset.v;store();applyLang();setUI();$('bkMsg').textContent=''};
+const setLang=v=>{save.lang=v;store();applyLang()};
+$('optLang').onclick=e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.v);setUI();$('bkMsg').textContent=''};
+$('hLang').onclick=()=>{setLang(isEn()?'pt':'en');home()};
 function settings(){setUI();$('bkMsg').textContent='';$('bkTxt').value='';show('vSet')}
 /* backup: o save inteiro vira um código de texto que dá para copiar e colar */
 const bkCode=()=>'ORB1-'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
@@ -3298,7 +3312,7 @@ $('bkCopy').onclick=async()=>{const c=bkCode();$('bkTxt').value=c;
   catch(e){$('bkTxt').select();$('bkMsg').textContent=$t('Não consegui copiar sozinho: o código está no campo acima, selecione e copie.')}};
 $('bkLoad').onclick=()=>{const v=$('bkTxt').value.trim();
   try{if(!v.startsWith('ORB1-'))throw 0;if(v.length>20000)throw 0;const raw=JSON.parse(decodeURIComponent(escape(atob(v.slice(5))))),d=cleanSave(raw);if(typeof d.coins!=='number')throw 0;
-    if(d.ecoV==null)d.ecoV=0;migrateEconomy(d);
+    if(d.ecoV==null)d.ecoV=0;if(!d.lang)d.lang=save.lang;migrateEconomy(d);
     restoring=true;localStorage.setItem('orbita2',JSON.stringify(d));$('bkMsg').textContent=$t('Backup restaurado! Recarregando…');setTimeout(()=>location.reload(),700)}
   catch(e){$('bkMsg').textContent=$t('Código inválido. Confira se copiou ele inteiro, começando com ORB1-.')}};
 function redoTutorial(){advanced=false;save.tut={};save.sec=0;store();curIdx=0;brief(0)}

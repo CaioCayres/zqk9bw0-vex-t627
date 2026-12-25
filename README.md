@@ -16,7 +16,7 @@ Para instalar no iPhone: abra o endereço do GitHub Pages no Safari, toque em Co
 
 ## Idiomas
 
-O jogo abre em português. Em **Ajustes → Idioma · Language** dá para trocar para inglês na hora; a escolha fica salva no aparelho e vai junto no backup.
+O jogo abre em inglês. Na primeira tela ou em **Settings → Language · Idioma** dá para trocar para português do Brasil na hora; a escolha fica salva no aparelho e vai junto no backup.
 
 No código, o português é o texto-fonte: `$t('frase')` procura a versão em inglês no dicionário `EN`, no início do script. Toda frase nova que aparece na tela precisa de uma linha em `EN`; o grupo `language` de `tools/test_orbita.py` acusa as que faltarem.
 

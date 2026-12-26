@@ -1405,7 +1405,10 @@ const LANGS={en:{dict:EN,tag:'en',loc:'en-US'},es:{dict:ES,tag:'es-419',loc:'es-
 const lang=()=>LANGS[save.lang]||LANGS.en;
 const isEn=()=>lang()===LANGS.en;
 /* formulário de opinião de cada idioma; sem o do idioma, usa o inglês; os dois vazios = o botão não aparece */
-const FEEDBACK={en:'',es:'',pt:''};
+const FEEDBACK={
+  en:'https://docs.google.com/forms/d/e/1FAIpQLSdQYf8R09rR6BmfLM7IukX6Ml2wk5j3_K30udv1fSDcD3qmlA/viewform',
+  es:'',
+  pt:'https://docs.google.com/forms/d/e/1FAIpQLSes4eJa7FjFa1IHkG7VJviFtXrahrY8QqecX9FZjwpnDIpRow/viewform'};
 function $t(s,...a){
   if(Array.isArray(s))return $t(...s);
   const q=lang().dict[s]||s;

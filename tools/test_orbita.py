@@ -283,7 +283,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v26'" in sw or 'V="orbita-v26"' in sw, "sw.js must be orbita-v26"
+    assert "V='orbita-v27'" in sw or 'V="orbita-v27"' in sw, "sw.js must be orbita-v27"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'
@@ -542,11 +542,13 @@ print('EMPEROR_BOSS_OK banners=' + banners.length);
 
 
 def test_language(html: str, js: str) -> None:
-    """Every sentence shown by the game needs an English line with the same placeholders."""
+    """Every sentence shown by the game needs an English and a Spanish line with the same placeholders."""
     m_en = re.search(r'const EN=\{[\s\S]*?\n\};', js)
     assert m_en, 'Missing EN dictionary'
+    m_es = re.search(r'const ES=\{[\s\S]*?\n\};', js)
+    assert m_es, 'Missing ES dictionary'
     lit = r"'((?:[^'\\\n]|\\.)*)'"
-    code = js.replace(m_en.group(0), '')
+    code = js.replace(m_en.group(0), '').replace(m_es.group(0), '')
     used = set()
     for call in (r'\$t\(', r'\bsay\(', r'\bbanner\(', r'\btxt:', r'\blabel='):
         used.update(re.findall(call + lit, code))
@@ -561,20 +563,23 @@ def test_language(html: str, js: str) -> None:
              'O fim do primeiro setor. Use tudo o que aprendeu.', 'Desafio de ', 'Guarda do Núcleo'}
     body = re.sub(r'<(script|style|svg)[\s\S]*?</\1>', '<x>', html[html.index('<body>'):])
     body = re.sub(r'<span class="set-opt" id="optLang"[\s\S]*?</span>', '', body)
+    body = re.sub(r'<button data-lang=[^>]*>[^<]*</button>', '', body)
     texts = [t.strip() for t in re.findall(r'>([^<>]+)<', body)]
     texts += re.findall(r'(?:aria-label|placeholder)="([^"]+)"', body)
     used.update(t for t in texts if re.search(r'[A-Za-zÀ-ÿ]{2}', t)
                 and t not in ('Órbita', 'ÓRBITA', 'rbita', 'Language · Idioma'))
-    out = run_jsc(m_en.group(0) + f"""
+    out = run_jsc(m_en.group(0) + m_es.group(0) + f"""
 const used={json.dumps(sorted(used), ensure_ascii=False)}.map(s=>s.replace(/\\\\'/g,"'"));
 const ph=s=>(s.match(/\\{{\\d\\}}/g)||[]).sort().join();
 const miss=used.filter(s=>!EN[s]);
 if(miss.length)throw new Error('Sem inglês: '+miss.join(' | '));
-for(const k in EN)if(ph(k)!==ph(EN[k]))throw new Error('Marcadores diferentes: '+k);
+for(const[n,D]of[['EN',EN],['ES',ES]])for(const k in D)if(ph(k)!==ph(D[k]))throw new Error('Marcadores diferentes em '+n+': '+k);
+const a=Object.keys(EN),b=Object.keys(ES),dif=a.filter(k=>!ES[k]).concat(b.filter(k=>!EN[k]));
+if(dif.length)throw new Error('Só em um dos idiomas: '+dif.join(' | '));
 print('LANGUAGE_OK '+used.length);
 """)
     assert 'LANGUAGE_OK' in out
-    assert "d.lang==='pt'||d.lang==='en'" in js, 'cleanSave must validate the language'
+    assert "['en','es','pt'].includes(d.lang)" in js, 'cleanSave must validate the language'
 
 
 def main() -> int:

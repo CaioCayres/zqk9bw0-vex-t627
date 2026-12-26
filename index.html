@@ -15,6 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_LA">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#060a1c">
@@ -164,7 +165,7 @@ canvas.prev{width:72px;height:48px;margin-left:-4px;display:block}
 .play-btn .p-arr{font-size:0;width:14px;height:14px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg)}
 #otherModes{margin-top:10px}
 .boot .ov,.boot .app{visibility:hidden}
-.hfoot{position:relative;z-index:1;display:flex;justify-content:center;gap:8px;margin-top:8px}.hfoot:not(:has(>:not([hidden]))){display:none}
+.hfoot{position:relative;z-index:1;display:flex;justify-content:center;flex-wrap:wrap;gap:0 8px;margin-top:8px}.hfoot:not(:has(>:not([hidden]))){display:none}
 .hfoot>*{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;background:none;border:0;box-shadow:none;color:#a9b6d3;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}.hfoot>[hidden]{display:none}.hfoot>:hover{color:#eaf2ff}
 .tile-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:14px}
 .tile{flex:0 0 calc((100% - 12px)/3);min-width:0;position:relative;min-height:62px;padding:6px 2px;flex-direction:column;gap:4px;background:none;border-radius:18px}
@@ -472,7 +473,7 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
       <span class="t-txt"><b>Ajustes</b><small>Som, jogo e dados</small></span>
     </button>
   </div>
-  <div class="hfoot"><button id="hLang" hidden></button><button data-fb hidden>Dar opinião</button></div>
+  <div class="hfoot"><button data-lang="en" lang="en" hidden>English</button><button data-lang="es" lang="es-419" hidden>Español</button><button data-lang="pt" lang="pt-BR" hidden>Português (BR)</button><button data-fb hidden>Dar opinião</button></div>
 </div></div>
 
 <div class="ov" id="vPlay" hidden><div class="card">
@@ -692,7 +693,7 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
   <h2>Ajustes</h2>
   <div class="lbl">Language · Idioma</div>
   <div class="info set">
-    <div><span class="set-opt" id="optLang" style="width:100%"><button data-v="en" lang="en" style="flex:1">English</button><button data-v="pt" lang="pt-BR" style="flex:1">Português (BR)</button></span></div>
+    <div><span class="set-opt" id="optLang" style="width:100%"><button data-v="en" lang="en" style="flex:1 1 auto;white-space:nowrap">English</button><button data-v="es" lang="es-419" style="flex:1 1 auto;white-space:nowrap">Español</button><button data-v="pt" lang="pt-BR" style="flex:1 1 auto;white-space:nowrap">Português (BR)</button></span></div>
   </div>
   <div class="lbl">Áudio e Háptica</div>
   <div class="info set">
@@ -773,7 +774,7 @@ const $=id=>document.getElementById(id);
 const C=$('c'),X=C.getContext('2d');
 /* ===== idiomas =====
    O português é o texto-fonte: cada frase do jogo é a própria chave. $t() devolve a versão no idioma escolhido
-   em Ajustes, trocando {0}, {1}… pelos valores. Frase nova que aparece na tela precisa de uma linha em EN. */
+   em Ajustes, trocando {0}, {1}… pelos valores. Frase nova que aparece na tela precisa de uma linha em EN e outra em ES. */
 const EN={
 /* tela de jogo */
 'Dar opinião':'Give feedback','Pausar':'Pause','Missão':'Mission','Tempo':'Time','Moedas':'Coins','Tropas':'Troops','Planetas':'Planets','Domínio de tropas':'Troop dominance',
@@ -1086,17 +1087,333 @@ const EN={
 'Arsenal completo':'Full Arsenal','Use as 3 habilidades.':'Use all 3 abilities.','Muralha viva':'Living Wall','Chegue à onda 10 na Sobrevivência.':'Reach wave 10 in Survival.','Inquebrável':'Unbreakable','Chegue à onda 25 na Sobrevivência.':'Reach wave 25 in Survival.','Vença um desafio diário.':'Win a daily challenge.','Constância':'Consistency','Vença o desafio diário 3 dias seguidos.':'Win the daily challenge 3 days in a row.',
 'Guardião do Núcleo':'Core Guardian','Vença 3 missões do Núcleo.':'Win 3 Core missions.','Olhos na névoa':'Eyes in the Fog','Vença uma partida com Névoa.':'Win a match with Fog.','Estilo próprio':'Personal Style','Compre uma skin na Coleção.':'Buy a skin in the Collection.','Magnata':'Tycoon','Junte 5.000 moedas ao mesmo tempo.':'Hold 5,000 coins at once.','Cientista':'Scientist','Leve todas as pesquisas ao nível máximo.':'Take all research to the maximum level.'
 };
-const isEn=()=>save.lang!=='pt';
-/* formulário de opinião de cada idioma; vazio = o botão não aparece */
-const FEEDBACK={en:'',pt:''};
+/* espanhol da América Latina: mesmas chaves e mesma ordem do EN */
+const ES={
+/* tela de jogo */
+'Dar opinião':'Dar opinión','Pausar':'Pausar','Missão':'Misión','Tempo':'Tiempo','Moedas':'Monedas','Tropas':'Tropas','Planetas':'Planetas','Domínio de tropas':'Dominio de tropas',
+'Postura dos inimigos':'Postura de los enemigos','Ver mapa todo':'Ver todo el mapa','Energia tática':'Energía táctica','Energia':'Energía','Habilidades':'Habilidades',
+'Escudo':'Escudo','Choque':'Choque','Congelar':'Congelar','Uma vez':'Una vez','Contínuo':'Continuo','Parar rotas':'Detener rutas','grátis':'gratis',
+/* menu */
+'Comandante · Recruta':'Comandante · Recluta','Comandante · {0}':'Comandante · {0}','Comando Estelar':'Comando Estelar','JOGAR':'JUGAR','Escolha o modo de batalha':'Elige el modo de batalla',
+'novo':'nuevo','Outros modos':'Otros modos','Missões':'Misiones','Diárias e Troféus':'Diarias y trofeos','Login 7d':'Bono 7 días','Prêmios diários':'Premios diarios',
+'Pesquisa':'Investigación','Melhore seus combatentes':'Mejora a tus combatientes','Coleção':'Colección','Naves e planetas':'Naves y planetas','Recordes':'Récords',
+'Diário de bordo':'Bitácora','Ajustes':'Ajustes','Som, jogo e dados':'Sonido, juego y datos','Começar treinamento':'Comenzar entrenamiento',
+'Primeiro contato · missão 1':'Primer contacto · misión 1','Setor {0} · Missão {1}/{2} · {3}★':'Sector {0} · Misión {1}/{2} · {3}★',
+/* modos */
+'Central de Operações':'Central de Operaciones','Modos de Jogo':'Modos de juego','Selecione sua próxima missão na galáxia.':'Elige tu próxima misión en la galaxia.',
+'Campanha':'Campaña','7 setores · 105 missões e chefes':'7 sectores · 105 misiones y jefes','Desafio Diário':'Desafío diario','Desafio diário':'Desafío diario',
+'Um mapa novo por dia · bônus de sequência':'Un mapa nuevo por día · bono de racha','Liga semanal':'Liga semanal','Ranking entre amigos':'Clasificación entre amigos',
+'Sobrevivência':'Supervivencia','Ondas infinitas de piratas':'Oleadas infinitas de piratas','Escaramuça':'Escaramuza','Simulação livre · personalize mapa e IA':'Simulación libre · personaliza mapa e IA',
+'Voltar':'Volver','Operação de fim de semana ativa':'Operación de fin de semana activa','Compare tempos com amigos':'Compara tiempos con amigos',
+'{0} · Missão {1}/{2} · {3}★':'{0} · Misión {1}/{2} · {3}★','Concluído hoje ({0}) · Sequência: {1}d':'Completado hoy ({0}) · Racha: {1}d','Novo mapa hoje · Sequência: {0}d':'Mapa nuevo hoy · Racha: {0}d',
+'Recorde: onda {0} ({1})':'Récord: oleada {0} ({1})','{0} inimigo(s) · {1} · mapa livre':'Enemigos: {0} · {1} · mapa libre',
+/* campanha */
+'Rota estelar':'Ruta estelar','de':'de','estrelas':'estrellas','Voltar à campanha original':'Volver a la campaña original','Jogar campanha avançada':'Jugar la campaña avanzada',
+'Avançada · {0}':'Avanzada · {0}','bloqueada':'bloqueada','Começar':'Comenzar',
+'Setor Inicial':'Sector Inicial','Fronteira':'Frontera','Nebulosa Carmesim':'Nebulosa Carmesí','Fronteira Gelada':'Frontera Helada','Abismo':'Abismo','Coroa Estelar':'Corona Estelar','Trono Galáctico':'Trono Galáctico',
+'Os estaleiros de Íris silenciaram. Reabra o corredor de suprimentos antes que o Colosso termine sua salva.':'Los astilleros de Iris quedaron en silencio. Reabre el corredor de suministros antes de que el Coloso termine su salva.',
+'A primeira salva foi só um aviso.':'La primera salva fue solo un aviso.','A forja pulsa antes de disparar. Guarde energia para congelar a capital.':'La forja pulsa antes de disparar. Guarda energía para congelar la capital.','Brasa':'Brasa',
+'Um comboio desapareceu na fronteira. Cada sinal que escapa do bloqueio alimenta a rede de Aegis.':'Un convoy desapareció en la frontera. Cada señal que escapa del bloqueo alimenta la red de Aegis.',
+'Uma muralha cai. A rede permanece.':'Una muralla cae. La red permanece.','Derrube os escudos com Choque e faça suas frotas chegarem juntas.':'Derriba los escudos con Choque y haz que tus flotas lleguen juntas.','Égide':'Aegis',
+'Sinais vermelhos se multiplicam dentro das nuvens. Tome os relés antes que o Enxame feche a passagem.':'Señales rojas se multiplican dentro de las nubes. Toma los relés antes de que el Enjambre cierre el paso.',
+'Enquanto você mira uma nave, dez já partiram.':'Mientras apuntas a una nave, diez ya despegaron.','As nuvens atrasam sua frota. Defenda a frente com fortalezas e Escudo.':'Las nubes retrasan tu flota. Defiende el frente con fortalezas y Escudo.','Enxame':'Enjambre',
+'Os vigias do gelo detectaram rastros sem naves. Siga os clarões para localizar os postos do Fantasma.':'Los vigías del hielo detectaron estelas sin naves. Sigue los destellos para ubicar los puestos del Fantasma.',
+'Você viu a partida. Não verá a chegada.':'Viste la partida. No verás la llegada.','Deixe reservas nas fronteiras. O Fantasma teleporta reforços.':'Deja reservas en las fronteras. El Fantasma teletransporta refuerzos.','Miragem':'Espejismo',
+'O último farol do Abismo está perdendo energia. Ataque à distância para manter a frota fora do dreno.':'El último faro del Abismo está perdiendo energía. Ataca a distancia para mantener tu flota fuera del drenaje.',
+'Cada nave sua vai alimentar a minha estrela.':'Cada nave tuya alimentará mi estrella.','Use relés para atacar de longe. Proteja os vizinhos do Vampiro com Escudo.':'Usa relés para atacar de lejos. Protege a los vecinos del Vampiro con Escudo.','Eclipse':'Eclipse',
+'As bases da Coroa crescem de novo após cada queda. Encontre a capital da Hidra antes de atacar seus postos.':'Las bases de la Corona vuelven a crecer tras cada caída. Encuentra la capital de la Hidra antes de atacar sus puestos.',
+'Arranque uma cabeça e a Coroa me devolverá duas.':'Arranca una cabeza y la Corona me devolverá dos.','Congele a capital antes das conquistas para bloquear a regeneração.':'Congela la capital antes de cada conquista para bloquear la regeneración.','Regente':'Regente',
+'O caminho até o trono está aberto. Atravesse as muralhas dos generais e force o Imperador a revelar a Guarda Real.':'El camino al trono está abierto. Atraviesa las murallas de los generales y obliga al Emperador a revelar la Guardia Real.',
+'Meu último decreto já leva o nome do seu planeta.':'Mi último decreto ya lleva el nombre de tu planeta.','Quebre a defesa da capital em etapas. Reserve um Escudo para o Decreto Orbital.':'Quiebra la defensa de la capital por etapas. Reserva un Escudo para el Decreto Orbital.','Coroa':'Corona',
+/* missões feitas à mão */
+'Primeiro contato':'Primer contacto','Missão introdutória: aprenda a enviar tropas, conquistar planetas e vencer seu primeiro inimigo.':'Misión introductoria: aprende a enviar tropas, conquistar planetas y vencer a tu primer enemigo.',
+'Treinamento: rotas':'Entrenamiento: rutas','Controle 7 planetas. Aprenda a contornar asteroides e a abastecer a frente com rotas contínuas.':'Controla 7 planetas. Aprende a rodear asteroides y a abastecer el frente con rutas continuas.',
+'Treinamento: táticas':'Entrenamiento: tácticas','Treinamento: painel de comando, inimigos que pensam, nebulosas, habilidades e ataques combinados.':'Entrenamiento: panel de mando, enemigos que piensan, nebulosas, habilidades y ataques combinados.',
+'Linha de defesa':'Línea de defensa','Dois inimigos agressivos. Aguente até o cronômetro zerar. Fortalezas recebem só 60% do dano.':'Dos enemigos agresivos. Resiste hasta que el cronómetro llegue a cero. Las fortalezas reciben solo el 60% del daño.',
+'Caçada':'Cacería','Elimine o Vermelho. O Violeta pode ficar pra depois.':'Elimina al Rojo. El Violeta puede quedar para después.',
+'Relés':'Relés','Naves que saem de um relé voam 70% mais rápido. Use para ataques surpresa.':'Las naves que salen de un relé vuelan 70% más rápido. Úsalos para ataques sorpresa.',
+'Blitz':'Blitz','Vença antes do cronômetro zerar. Rotas contínuas ajudam a manter a pressão.':'Vence antes de que el cronómetro llegue a cero. Las rutas continuas ayudan a mantener la presión.',
+'Duas frentes':'Dos frentes','Dois inimigos espertos. Deixe que eles se enfraqueçam entre si.':'Dos enemigos astutos. Deja que se debiliten entre sí.',
+'Cerco':'Asedio','Todos contra você. Sobreviva até o cronômetro zerar com pelo menos um planeta.':'Todos contra ti. Sobrevive hasta que el cronómetro llegue a cero con al menos un planeta.',
+'Domínio':'Dominio','Controle 13 planetas ao mesmo tempo contra dois expansionistas.':'Controla 13 planetas al mismo tiempo contra dos expansionistas.',
+'Fortalezas':'Fortalezas','Inimigos defensivos num mapa cheio de fortalezas. Junte forças antes de atacar.':'Enemigos defensivos en un mapa lleno de fortalezas. Reúne fuerzas antes de atacar.',
+'Cabeça da serpente':'Cabeza de la serpiente','Elimine o Violeta, que está entrincheirado.':'Elimina al Violeta, que está atrincherado.',
+'Contra o relógio':'Contrarreloj','Inimigos muito fortes e pouco tempo para vencer.':'Enemigos muy fuertes y poco tiempo para vencer.',
+'Tempestade':'Tempestad','Três impérios famintos. Sobreviva ao primeiro impacto e contra-ataque.':'Tres imperios hambrientos. Sobrevive al primer impacto y contraataca.',
+'Aliança sombria':'Alianza sombría','Vermelho e Violeta fizeram um pacto: não se atacam e vêm os dois atrás de você.':'El Rojo y el Violeta hicieron un pacto: no se atacan y los dos vienen por ti.',
+'O Núcleo':'El Núcleo','Um planeta gigante no centro do mapa. Tome o Núcleo e segure até a barra encher.':'Un planeta gigante en el centro del mapa. Toma el Núcleo y mantenlo hasta llenar la barra.',
+'Cabeça de ponte':'Cabeza de puente','Os inimigos já ocupam territórios ao redor das bases. Abra caminho.':'Los enemigos ya ocupan territorios alrededor de sus bases. Ábrete paso.',
+'Muralha dupla':'Muralla doble','Duas muralhas de asteroides dividem o mapa. Controle 12 planetas ao mesmo tempo.':'Dos murallas de asteroides dividen el mapa. Controla 12 planetas al mismo tiempo.',
+'Pacto de sangue':'Pacto de sangre','Os três impérios se aliaram contra você. Sobreviva até o cronômetro zerar.':'Los tres imperios se aliaron contra ti. Sobrevive hasta que el cronómetro llegue a cero.',
+'Caça ao Verde':'A la caza del Verde','O Verde se esconde atrás das barreiras. Elimine-o.':'El Verde se esconde detrás de las barreras. Elimínalo.',
+'Núcleo disputado':'Núcleo disputado','Três impérios de olho no Núcleo. Chegue primeiro e aguente.':'Tres imperios tienen la mira en el Núcleo. Llega primero y resiste.',
+'Blitz relâmpago':'Blitz relámpago','Pouco tempo e muito espaço. Use os relés para cruzar o mapa.':'Poco tiempo y mucho espacio. Usa los relés para cruzar el mapa.',
+'Desvantagem':'Desventaja','Os inimigos começam com vários planetas a mais. Recupere o terreno.':'Los enemigos empiezan con varios planetas de más. Recupera el terreno.',
+'Labirinto':'Laberinto','Muralhas de asteroides cortam o mapa. Planeje cada rota.':'Murallas de asteroides cortan el mapa. Planea cada ruta.',
+'Tríade':'Tríada','A aliança quer o Núcleo. Tome-o debaixo do nariz deles.':'La alianza quiere el Núcleo. Tómalo en sus narices.',
+'Cidadela':'Ciudadela','O Violeta se fechou numa rede de fortalezas. Quebre a cidadela.':'El Violeta se encerró en una red de fortalezas. Rompe la ciudadela.',
+'Último relé':'Último relé','Um mapa cheio de relés e pouco tempo. Velocidade é tudo.':'Un mapa lleno de relés y poco tiempo. La velocidad lo es todo.',
+'Cerco final':'Asedio final','Aliança total e territórios inimigos já tomados. Sobreviva.':'Alianza total y territorios enemigos ya tomados. Sobrevive.',
+/* missões geradas: "Farol de Kepler" etc. */
+'{0} de {1}':'{0} de {1}','Farol':'Faro','Fenda':'Grieta','Portal':'Portal','Colmeia':'Colmena','Espiral':'Espiral','Vigília':'Vigilia','Maré':'Marea','Prisma':'Prisma','Tormenta':'Tormenta','Bastião':'Bastión','Sentinela':'Centinela',
+'Cometa':'Cometa','Vórtice':'Vórtice','Âncora':'Ancla','Véu':'Velo','Eco':'Eco','Forja':'Forja','Ninho':'Nido','Muralha':'Muralla','Lança':'Lanza','Cripta':'Cripta',
+'Órion':'Orión','Perseu':'Perseo','Andrômeda':'Andrómeda','Cassiopeia':'Casiopea','Fênix':'Fénix',
+'Elimine todos antes do cronômetro zerar.':'Elimina a todos antes de que el cronómetro llegue a cero.','Elimine todos os impérios do setor.':'Elimina a todos los imperios del sector.',
+'Elimine o Vermelho — ele é a ameaça principal aqui.':'Elimina al Rojo: es la amenaza principal aquí.','Elimine o Violeta — ele é a ameaça principal aqui.':'Elimina al Violeta: es la amenaza principal aquí.','Elimine o Verde — ele é a ameaça principal aqui.':'Elimina al Verde: es la amenaza principal aquí.',
+'Controle {0} planetas ao mesmo tempo.':'Controla {0} planetas al mismo tiempo.','Sobreviva até o cronômetro zerar com pelo menos um planeta.':'Sobrevive hasta que el cronómetro llegue a cero con al menos un planeta.',
+'Tome o Núcleo no centro do mapa e segure até a barra encher.':'Toma el Núcleo en el centro del mapa y mantenlo hasta llenar la barra.',
+/* chefes */
+'Forja do Colosso':'Forja del Coloso','Bastião de Aegis':'Bastión de Aegis','Colmeia Carmesim':'Colmena Carmesí','Véu Espectral':'Velo Espectral','Fenda Sanguínea':'Grieta Sangrienta','Ninho da Hidra':'Nido de la Hidra','Trono do Imperador':'Trono del Emperador',
+'Colosso Carmesim':'Coloso Carmesí','Aegis':'Aegis','Enxameador':'Enjambrador','Fantasma':'Fantasma','Vampiro Estelar':'Vampiro Estelar','Hidra':'Hidra','Imperador':'Emperador',
+'Capital gigante blindada (−15% dano) com produção 2× e Salva Titânica periódica.':'Capital gigante blindada (−15% de daño) con producción 2× y una Salva Titánica periódica.',
+'Escudos regenerativos em rede e Pulso Égide; quebre o escudo ou use Choque para travá-lo por 6s.':'Escudos regenerativos en red y Pulso Aegis; rompe el escudo o usa Choque para anularlo por 6s.',
+'Frotas +50% rápidas, IA 2×, resiste a nebulosas e entra em Frenesi de Enxame periódico.':'Flotas 50% más rápidas, IA 2×, resiste las nebulosas y entra en Frenesí de Enjambre periódico.',
+'Tropas ocultas (?), frotas semi-invisíveis e Salto Espectral que teleporta reforços.':'Tropas ocultas (?), flotas semiinvisibles y un Salto Espectral que teletransporta refuerzos.',
+'Suga tropas vizinhas, rouba 25% das baixas em combate e dispara Eclipse Sanguíneo (dreno 2×).':'Drena las tropas vecinas, roba el 25% de las bajas en combate y lanza un Eclipse Sangriento (drenaje 2×).',
+'Cada planeta perdido envia +20 tropas à Capital e ela brota 2 cabeças se encurralada (Congelar bloqueia!).':'Cada planeta perdido envía +20 tropas a la Capital, y le brotan 2 cabezas si está acorralada (¡Congelar lo bloquea!).',
+'Batalha em 3 fases: dois generais aliados, cidadela com escudo regenerativo, dreno estelar e Decreto Orbital.':'Batalla en 3 fases: dos generales aliados, ciudadela con escudo regenerativo, drenaje estelar y Decreto Orbital.',
+/* impérios e posturas */
+'Você':'Tú','Vermelho':'Rojo','Violeta':'Violeta','Verde':'Verde','Piratas':'Piratas',
+'Equilibrado':'Equilibrado','Agressivo':'Agresivo','Expansionista':'Expansionista','Defensivo':'Defensivo','Oportunista':'Oportunista',
+'Agressivo — vem pra cima de você':'Agresivo — viene directo por ti','Expansionista — pega os neutros rápido':'Expansionista — toma los neutrales rápido','Defensivo — reforça e segura posição':'Defensivo — refuerza y mantiene su posición','Oportunista — ataca planetas enfraquecidos':'Oportunista — ataca planetas debilitados',
+'ainda há muitos neutros':'aún quedan muchos neutrales','perdeu planetas':'perdió planetas','está sob ataque':'está bajo ataque','você está dominando':'estás dominando','está na liderança':'va a la cabeza','o mapa fechou':'el mapa se cerró','há planetas enfraquecidos':'hay planetas debilitados','cenário equilibrado':'partida pareja',
+'IA · produção {0} · velocidade {1} · alcance {2} · dano recebido {3} · capacidade {4}':'IA · producción {0} · velocidad {1} · alcance {2} · daño recibido {3} · capacidad {4}',
+'Fácil':'Fácil','Normal':'Normal','Difícil':'Difícil','Insano':'Demencial',
+/* modificadores */
+'Névoa — você só vê as tropas de planetas ao alcance dos seus.':'Niebla — solo ves las tropas de los planetas al alcance de los tuyos.','Escassez — todos produzem 30% menos.':'Escasez — todos producen 30% menos.',
+'Abundância — todos produzem 40% mais.':'Abundancia — todos producen 40% más.','Gigantes — poucos planetas, todos enormes.':'Gigantes — pocos planetas, todos enormes.','Enxame — muitos planetas pequenos.':'Enjambre — muchos planetas pequeños.',
+'Rebeldes — planetas neutros também produzem tropas.':'Rebeldes — los planetas neutrales también producen tropas.','Desfalque — você começa com menos tropas.':'En desventaja — empiezas con menos tropas.',
+'Órbitas — um anel de planetas gira em volta do centro; distâncias e rotas mudam com o tempo.':'Órbitas — un anillo de planetas gira alrededor del centro; las distancias y rutas cambian con el tiempo.',
+'Cometas — de tempos em tempos um cometa cruza o mapa e corta pela metade as frotas que atinge.':'Cometas — cada cierto tiempo un cometa cruza el mapa y reduce a la mitad las flotas que golpea.',
+'Buraco negro — frotas que passam perto são puxadas e perdem tropas; perto do centro, somem.':'Agujero negro — las flotas que pasan cerca son atraídas y pierden tropas; cerca del centro, desaparecen.',
+'Nebulosa — frotas dentro da nuvem voam com menos da metade da velocidade.':'Nebulosa — las flotas dentro de la nube vuelan a menos de la mitad de su velocidad.',
+'Tempestade solar — de tempos em tempos ninguém consegue enviar tropas por alguns segundos.':'Tormenta solar — cada cierto tiempo nadie puede enviar tropas por unos segundos.',
+'Revoltas — planetas de qualquer império podem se rebelar e virar neutros.':'Revueltas — los planetas de cualquier imperio pueden rebelarse y volverse neutrales.','Piratas — frotas piratas surgem das bordas e saqueiam o planeta mais fraco.':'Piratas — flotas piratas surgen de los bordes y saquean el planeta más débil.',
+'Núcleo — planeta gigante no centro, produz 50% a mais e é mais resistente':'Núcleo — planeta gigante en el centro, produce 50% más y es más resistente','Fábrica — produz quase o dobro':'Fábrica — produce casi el doble','Fortaleza — recebe só 60% do dano':'Fortaleza — recibe solo el 60% del daño','Relé — naves saem 70% mais rápido':'Relé — las naves salen 70% más rápido',
+/* preparação da missão */
+'{0} · missão {1} de {2} · {3} · força {4}%':'{0} · misión {1} de {2} · {3} · fuerza {4}%',
+'Objetivo: tomar o Núcleo e segurar por {0}':'Objetivo: tomar el Núcleo y mantenerlo por {0}','Sobreviva por {0}.':'Sobrevive por {0}.',
+'Objetivo: {0}':'Objetivo: {0}','eliminar todos':'eliminar a todos','eliminar o {0}':'eliminar al {0}','controlar {0} planetas':'controlar {0} planetas',' em até {0}':' en menos de {0}',
+'Chefe: {0}':'Jefe: {0}','Pintura exclusiva · {0}.':'Pintura exclusiva · {0}.','Nova rota, IA reforçada e planetas neutros mais resistentes.':'Nueva ruta, IA reforzada y planetas neutrales más resistentes.','Seu recorde nesta missão: {0}':'Tu récord en esta misión: {0}',
+'Habilidades (embaixo do mapa) usam Energia Tática recarregada durante a partida: Escudo protege um planeta seu, Choque derruba tropas de um alvo e Congelar trava um planeta inimigo.':'Las habilidades (debajo del mapa) usan Energía Táctica, que se recarga durante la partida: Escudo protege un planeta tuyo, Choque derriba tropas de un objetivo y Congelar paraliza un planeta enemigo.',
+'{0} começa {1}':'{0} empieza {1}','Planetas maiores produzem tropas um pouco mais rápido, guardam mais naves e alcançam mais longe.':'Los planetas más grandes producen tropas un poco más rápido, guardan más naves y llegan más lejos.',
+'Cada planeta tem um alcance (o anel ao arrastar). Depois do anel interno a frota perde tropas na viagem, até 30%. Relés alcançam mais longe e não perdem nada.':'Cada planeta tiene un alcance (el anillo al arrastrar). Pasado el anillo interno, la flota pierde tropas en el viaje, hasta un 30%. Los relés llegan más lejos y no pierden nada.',
+'Os inimigos mantêm a mesma estratégia nesta missão.':'Los enemigos mantienen la misma estrategia en esta misión.','Os inimigos leem a partida e podem mudar de estratégia — ou manter, se estiver dando certo.':'Los enemigos leen la partida y pueden cambiar de estrategia, o mantenerla si les está funcionando.',
+'Aliança: os inimigos não se atacam — todos vêm atrás de você.':'Alianza: los enemigos no se atacan entre sí; todos vienen por ti.','Mapa grande ({0}%): faça pinça para zoom e arraste no espaço vazio para mover a câmera.':'Mapa grande ({0}%): pellizca para hacer zoom y arrastra en el espacio vacío para mover la cámara.',
+'Cada inimigo já começa com {0} planetas extras.':'Planetas extra con los que empieza cada enemigo: {0}.','Uma frota de cerco virá pela borda. Expanda ou use Escudo quando ela se aproximar.':'Una flota de asedio vendrá por el borde. Expándete o usa Escudo cuando se acerque.',
+'Inimigos de elite: coordenam ataques com vários planetas e podem usar um escudo de emergência de tempos em tempos.':'Enemigos de élite: coordinan ataques desde varios planetas y pueden usar un escudo de emergencia cada cierto tiempo.',
+'Cinturão de asteroides — bloqueia envios que cruzem por ele. Contorne pelas passagens.':'Cinturón de asteroides — bloquea los envíos que lo crucen. Rodéalo por los pasos.',
+'Você já fez este treinamento. Para ver as explicações de novo, use "Refazer tutorial" em Ajustes.':'Ya hiciste este entrenamiento. Para ver las explicaciones de nuevo, usa "Repetir tutorial" en Ajustes.','Esta missão tem um tutorial guiado, passo a passo.':'Esta misión tiene un tutorial guiado, paso a paso.',
+/* escaramuça */
+'Simulação livre':'Simulación libre','Mapa aleatório com todos os tipos de planeta. Vitórias e conquistas rendem moedas — mais nas dificuldades altas.':'Mapa aleatorio con todos los tipos de planeta. Las victorias y capturas dan monedas, más en las dificultades altas.',
+'Inimigos':'Enemigos','Dificuldade':'Dificultad','Tamanho do mapa (use pinça para zoom)':'Tamaño del mapa (pellizca para hacer zoom)','Grande':'Grande','Gigante':'Gigante','Surpresas (mapas vivos e eventos)':'Sorpresas (mapas vivos y eventos)','Ligadas':'Activadas','Desligadas':'Desactivadas','Jogar':'Jugar',
+/* pesquisa */
+'Laboratório':'Laboratorio','Saldo':'Saldo','Pesquisas valem na campanha, na sobrevivência e na escaramuça.':'Las investigaciones valen en la campaña, la supervivencia y la escaramuza.','Reembolsar tudo (80%)':'Reembolsar todo (80%)',
+'Produção':'Producción','+5% tropas por segundo':'+5% de tropas por segundo','Propulsores':'Propulsores','+4% velocidade das suas naves':'+4% de velocidad de tus naves','Blindagem':'Blindaje','−3% de dano nos seus planetas':'−3% de daño en tus planetas','Reservas':'Reservas','+3 tropas no planeta inicial':'+3 tropas en el planeta inicial',
+'Hangares':'Hangares','+6% capacidade dos planetas':'+6% de capacidad de los planetas','Navegação':'Navegación','+4% alcance dos seus planetas':'+4% de alcance de tus planetas','Nv.{0}/10':'Nv.{0}/10','Máx.':'Máx.','Reembolsar pesquisas por {0} moedas (80% do valor gasto)?':'¿Reembolsar las investigaciones por {0} monedas (80% de lo gastado)?',
+/* fim de partida */
+'Relatório de missão':'Informe de misión','Ver detalhes':'Ver detalles','Ver inimigos':'Ver enemigos','Força da IA':'Fuerza de la IA','Encerrar com vitória':'Terminar con victoria','Conquista: {0}':'Logro: {0}','Melhorar na Pesquisa':'Mejorar en Investigación',
+'Dica: contra o relógio, ataque cedo e use rotas contínuas para não parar de enviar tropas.':'Consejo: contra el reloj, ataca temprano y usa rutas continuas para no dejar de enviar tropas.',
+'Congele a Capital para travar a produção 2× e a Salva Titânica.':'Congela la Capital para frenar la producción 2× y la Salva Titánica.',
+'Use ataques sincronizados ou Choque para quebrar o escudo por 6s.':'Usa ataques sincronizados o Choque para romper el escudo por 6s.',
+'Segure Fortes na linha de frente e use Escudo no Frenesi.':'Mantén Fortalezas en la línea del frente y usa Escudo durante el Frenesí.',
+'Observe os clarões de partida e mantenha fronteiras guarnecidas.':'Observa los destellos de despegue y mantén tus fronteras protegidas.',
+'Atire de longe via Relés; planetas com Escudo ou Congelados travam o dreno.':'Ataca de lejos con los Relés; los planetas con Escudo o Congelados frenan el drenaje.',
+'Congele a Capital da Hidra para bloquear o reforço de +20 tropas e o brotamento.':'Congela la Capital de la Hidra para bloquear el refuerzo de +20 tropas y las cabezas nuevas.',
+'Use Escudo ou evacue quando um planeta for marcado pelo Decreto Orbital.':'Usa Escudo o evacúa cuando el Decreto Orbital marque un planeta.',
+'Reforço inicial: sua base começa com +{0} tropas.':'Refuerzo inicial: tu base empieza con +{0} tropas.',
+'Não usar habilidades':'No usar habilidades',
+'Perder no máximo {0} planetas':'Perder {0} planetas como máximo',
+'Evoluir planetas {0} vezes':'Mejorar planetas {0} veces',
+'Não usar rotas contínuas':'No usar rutas continuas',
+'Abater {0} naves no caminho':'Derribar {0} naves en el camino',
+'Não perder nenhum planeta':'No perder ningún planeta',
+'Usar {0} habilidades diferentes':'Usar {0} habilidades diferentes',
+'Vencer a missão':'Vencer la misión',
+'Vencer em até {0}':'Vencer en menos de {0}',
+'Metas novas ({0})':'Metas nuevas ({0})',
+'Melhorias: {0}':'Mejoras: {0}',
+'Linha de montagem':'Línea de montaje',
+'Produção +15%.':'Producción +15%.',
+'Motores de dobra':'Motores de curvatura',
+'Suas naves voam 16% mais rápido.':'Tus naves vuelan 16% más rápido.',
+'Couraça':'Coraza',
+'Seus planetas recebem 12% menos dano.':'Tus planetas reciben 12% menos daño.',
+'Hangares extras':'Hangares extra',
+'Capacidade dos planetas +18%.':'Capacidad de los planetas +18%.',
+'Reator tático':'Reactor táctico',
+'A energia recarrega 50% mais rápido.':'La energía se recarga 50% más rápido.',
+'Reforços':'Refuerzos',
+'+20 tropas agora em cada planeta seu.':'+20 tropas ahora en cada planeta tuyo.',
+'Engenharia':'Ingeniería',
+'Evolui de graça até 2 planetas seus.':'Mejora gratis hasta 2 planetas tuyos.',
+'Anexação':'Anexión',
+'O planeta neutro mais próximo passa para o seu lado.':'El planeta neutral más cercano se pasa a tu lado.',
+'Cúpula':'Cúpula',
+'Escudo em todos os seus planetas por 20 s.':'Escudo en todos tus planetas por 20 s.',
+'Onda {0} resistida':'Oleada {0} resistida',
+'Melhoria ativa: {0}':'Mejora activa: {0}',
+'A cada 3 ondas resistidas, escolha 1 de 3 melhorias para esta partida.':'Cada 3 oleadas resistidas, elige 1 de 3 mejoras para esta partida.',
+'Escolha uma melhoria':'Elige una mejora',
+'Vale até o fim desta partida.':'Vale hasta el final de esta partida.',
+'Padrão':'Estándar',
+'A chama original dos motores.':'La llama original de los motores.',
+'Conjuntos':'Conjuntos','Brasil azul':'Brasil azul','Azulejo na superfície, araras na frota.':'Azulejos en la superficie, guacamayos en la flota.','Mar aberto':'Mar abierto','A onda quebra e as mantas seguem a espuma.':'La ola rompe y las mantas siguen la espuma.',
+'Jardim de papel':'Jardín de papel','Um lótus aberto cercado de tsurus.':'Un loto abierto rodeado de grullas de papel.','Navegantes':'Navegantes','Caravelas que seguem o mapa das estrelas.':'Carabelas que siguen el mapa de las estrellas.','As peças também são vendidas separadas nas outras abas.':'Las piezas también se venden por separado en las otras pestañas.',
+'Azulejo':'Azulejo','Ladrilhos pintados que giram com o planeta.':'Losetas pintadas que giran con el planeta.','Grande onda':'Gran ola','Uma gravura viva: o mar quebra sem parar.':'Un grabado vivo: el mar rompe sin parar.','Lótus':'Loto','Pétalas que respiram em volta do planeta.':'Pétalos que respiran alrededor del planeta.',
+'Astrolábio':'Astrolabio','Anéis de latão giram sobre um mapa do céu.':'Anillos de latón giran sobre un mapa del cielo.','Vitral':'Vitral','Uma rosácea acesa pela luz que passa.':'Un rosetón encendido por la luz que lo atraviesa.','Lago de carpas':'Estanque de carpas','Duas carpas nadam em círculo sob as folhas.':'Dos carpas nadan en círculo bajo las hojas.',
+'Arara-azul':'Guacamayo azul','Bate as asas e leva o dourado na cauda.':'Bate las alas y lleva el dorado en la cola.','Manta':'Manta','Uma arraia que plana entre as estrelas.':'Una raya que planea entre las estrellas.','Tsuru':'Grulla','Uma dobradura de papel que aprendeu a voar.':'Un pliegue de papel que aprendió a volar.','Caravela solar':'Carabela solar','Três velas cheias de luz.':'Tres velas llenas de luz.',
+'Penas':'Plumas','Penas azuis e douradas que caem devagar.':'Plumas azules y doradas que caen despacio.','Espuma':'Espuma','Uma esteira branca que se abre atrás da nave.':'Una estela blanca que se abre detrás de la nave.','Pétalas':'Pétalos','Pétalas soltas girando no vento solar.':'Pétalos sueltos girando en el viento solar.','Constelação':'Constelación','Estrelas que se ligam pelo caminho.':'Estrellas que se unen por el camino.',
+'Rastro de íons':'Estela de iones',
+'Chama azul, longa e fria.':'Llama azul, larga y fría.',
+'Rastro de plasma':'Estela de plasma',
+'Verde intenso, como energia pura.':'Verde intenso, como energía pura.',
+'Rastro rubi':'Estela rubí',
+'A marca de quem caça chefes.':'La marca de quien caza jefes.',
+'Rastro prismático':'Estela prismática',
+'Todas as cores, sempre mudando.':'Todos los colores, siempre cambiando.',
+'{0} estrelas na campanha':'{0} estrellas en la campaña',
+'Onda {0} na Sobrevivência':'Oleada {0} en Supervivencia',
+'{0} chefes derrotados':'{0} jefes derrotados',
+'{0} desafios diários vencidos':'{0} desafíos diarios ganados',
+'{0} missões na campanha avançada':'{0} misiones en la campaña avanzada',
+'Horizonte de eventos':'Horizonte de sucesos',
+'Sombra profunda com um anel de luz.':'Sombra profunda con un anillo de luz.',
+'Nebulosa viva':'Nebulosa viva',
+'Cores que giram devagar sob a superfície.':'Colores que giran despacio bajo la superficie.',
+'Rastros':'Estelas',
+'Vega':'Vega',
+'Lira':'Lira',
+'Corvo':'Cuervo',
+'Velocista':'Velocista','Guardião':'Guardián',
+'Estrategista':'Estratega',
+'Saqueador':'Saqueador',
+'Naves 15% mais rápidas':'Naves 15% más rápidas',
+'Planetas guardam 15% menos tropas':'Los planetas guardan 15% menos tropas',
+'Planetas recebem 15% menos dano':'Los planetas reciben 15% menos daño',
+'Naves 12% mais lentas':'Naves 12% más lentas',
+'Energia recarrega 50% mais rápido e começa em 45':'La energía se recarga 50% más rápido y empieza en 45',
+'Produção 4% menor':'Producción 4% menor',
+'Ganha +6 tropas ao tomar planeta inimigo e +2 ao tomar neutro':'Gana +6 tropas al tomar un planeta enemigo y +2 al tomar uno neutral',
+'Planetas recebem 15% mais dano':'Los planetas reciben 15% más daño',
+'{0} no comando':'{0} al mando',
+'Comandante: {0}':'Comandante: {0}',
+'Comandante':'Comandante',
+'Comandantes':'Comandantes',
+'Nenhum':'Ninguno',
+'Trocar':'Cambiar',
+'Ponte de comando':'Puente de mando',
+'Cada um tem uma vantagem e um custo. O Desafio diário e a Liga jogam sem comandante.':'Cada uno tiene una ventaja y un costo. El Desafío diario y la Liga se juegan sin comandante.',
+'Vença a missão {0} para liberar':'Vence la misión {0} para desbloquear',
+'Sem vantagem e sem custo.':'Sin ventaja y sin costo.',
+'Novo comandante: {0}':'Nuevo comandante: {0}',
+'Dica: {0}':'Consejo: {0}','Dica: logo no começo, tome os neutros com menos tropas perto do seu planeta.':'Consejo: apenas empieces, toma los neutrales con menos tropas cerca de tu planeta.',
+'Dica: guarde energia para usar Escudo quando a frota de cerco aparecer.':'Consejo: guarda energía para usar Escudo cuando aparezca la flota de asedio.',
+'Dica: sobraram {0} de energia. Escudo, Choque e Congelar podem virar a partida.':'Consejo: te sobraron {0} de energía. Escudo, Choque y Congelar pueden dar vuelta la partida.',
+'Dica: toque duas vezes em um planeta seu para evoluir. Ele produz e guarda mais tropas.':'Consejo: toca dos veces un planeta tuyo para mejorarlo. Produce y guarda más tropas.',
+'Dica: você perdeu {0} planetas. Reforce a frente antes de atacar e não esvazie tudo de uma vez.':'Consejo: perdiste {0} planetas. Refuerza el frente antes de atacar y no lo vacíes todo de una vez.',
+'Abrir laboratório':'Abrir laboratorio','Ver classificação':'Ver clasificación','Novo mapa':'Mapa nuevo','Dobrar moedas (2× vídeo)':'Duplicar monedas (2× video)','Continuar até dominar tudo':'Seguir hasta dominarlo todo','Próxima missão':'Próxima misión','Jogar de novo':'Jugar de nuevo','Menu':'Menú','Repetir mapa':'Repetir mapa',
+'Planetas conquistados':'Planetas conquistados','Perdidos em combate':'Perdidos en combate','Maior território':'Mayor territorio','Naves enviadas':'Naves enviadas','Abates em trânsito':'Derribos en tránsito',
+'Vitória!':'¡Victoria!','Derrota':'Derrota','Fim da linha':'Fin del camino','Fim da partida':'Fin de la partida','Galáxia dominada!':'¡Galaxia dominada!','Partida encerrada':'Partida terminada',
+'Vitória':'Victoria','Estrelas ({0})':'Estrellas ({0})','Primeira vez':'Primera vez','Bônus do setor':'Bono del sector','Campanha avançada':'Campaña avanzada','Coroa do Imperador':'Corona del Emperador','Sem perder planetas':'Sin perder planetas','Ondas e capturas':'Oleadas y capturas',
+'Operação concluída':'Operación completada','Estreia na liga':'Debut en la liga','Desafio do dia':'Desafío del día','Sequência de {0} dia(s)':'Racha de {0} día(s)','Sequência de {0} dia(s) (protegida!)':'Racha de {0} día(s) (¡protegida!)','Vitória · {0}':'Victoria · {0}','Capturas na partida':'Capturas en la partida',
+'Conquistas extras':'Capturas extra','Domínio total':'Dominio total','Cristais Estelares':'Cristales Estelares','Total':'Total','Dobrar moedas (+{0})':'Duplicar monedas (+{0})','Recompensa dobrada!':'¡Recompensa duplicada!',
+'Você chegou à onda {0} em {1}.':'Llegaste a la oleada {0} en {1}.','Novo recorde!':'¡Nuevo récord!','Recorde: onda {0}.':'Récord: oleada {0}.','Tempo {0}.':'Tiempo {0}.','Recorde: {0}.':'Récord: {0}.','Semana encerrada.':'Semana terminada.','Novo recorde da semana!':'¡Nuevo récord de la semana!','Novo recorde do dia!':'¡Nuevo récord del día!','Seu melhor hoje: {0}.':'Tu mejor tiempo hoy: {0}.',
+'Seus planetas caíram.':'Tus planetas cayeron.','O tempo acabou.':'Se acabó el tiempo.','Dica: tome os neutros pequenos e as fábricas primeiro.':'Consejo: toma primero los neutrales pequeños y las fábricas.',
+'Pintura {0} disponível no Hangar.':'Pintura {0} disponible en el Hangar.','A galáxia está livre!':'¡La galaxia es libre!','Campanha avançada liberada!':'¡Campaña avanzada desbloqueada!','Tempo total {0}.':'Tiempo total {0}.','Seus planetas caíram, mas a vitória da missão continua garantida.':'Tus planetas cayeron, pero la victoria de la misión sigue asegurada.',
+/* missões diárias e baú */
+'Hoje':'Hoy','Hoje, {0}':'Hoy, {0}','Diárias':'Diarias','Conquistas':'Logros','Complete as 3 missões do dia para abrir o Baú Orbital (+120 moedas e +10 cristais).':'Completa las 3 misiones del día para abrir el Cofre Orbital (+120 monedas y +10 cristales).',
+'Abrir Baú Orbital':'Abrir Cofre Orbital','Recompensa Galáctica':'Recompensa Galáctica','Baú Orbital':'Cofre Orbital','+10 Cristais':'+10 Cristales','+{0} Cristais':'+{0} Cristales','Energia estelar liberada!':'¡Energía estelar liberada!','Abrindo…':'Abriendo…','Destravando o selo estelar…':'Rompiendo el sello estelar…','Tesouro galáctico desbloqueado!':'¡Tesoro galáctico desbloqueado!','Coletar!':'¡Recoger!',
+'{0} de {1} desbloqueadas':'{0} de {1} desbloqueados','Complete marcos épicos para ganhar moedas, cristais e novos títulos de Comandante.':'Completa hitos épicos para ganar monedas, cristales y nuevos títulos de Comandante.','Concluída':'Completada','Missões diárias':'Misiones diarias','Resgatada':'Reclamada',
+'Baú Orbital já aberto hoje':'Ya abriste el Cofre Orbital hoy','Complete as 3 missões ({0}/3)':'Completa las 3 misiones ({0}/3)','Abrir Baú Orbital (+120 moedas · +10💎)':'Abrir Cofre Orbital (+120 monedas · +10💎)',
+'Conquistar 12 planetas':'Conquistar 12 planetas','Destruir 30 naves em combate':'Destruir 30 naves en combate','Usar 3 habilidades táticas':'Usar 3 habilidades tácticas','Evoluir 4 planetas':'Mejorar 4 planetas','Vencer 1 partida':'Ganar 1 partida',
+/* login */
+'Recompensa diária':'Recompensa diaria','Login 7 dias':'Bono de 7 días','Entre todo dia para resgatar moedas, cristais e um Protetor de Sequência no 7º dia.':'Entra todos los días para reclamar monedas, cristales y un Protector de racha el 7.º día.','Resgatar hoje':'Reclamar hoy',
+'Dia {0}':'Día {0}','Dia {0} · Prêmio Especial':'Día {0} · Premio especial','+{0} moedas':'+{0} monedas','+{0} cristais':'+{0} cristales','+1 Protetor de Sequência':'+1 Protector de racha','HOJE':'HOY','Recompensa de hoje resgatada':'Recompensa de hoy reclamada','Resgatar Dia {0}':'Reclamar Día {0}',
+/* desafio diário */
+'Mesma arena para todos, velocidade média e sem pesquisas. A primeira vitória do dia vale moedas extras, e vencer em dias seguidos aumenta a sequência.':'La misma arena para todos, velocidad media y sin investigaciones. La primera victoria del día da monedas extra, y ganar en días seguidos aumenta tu racha.',
+'Jogar o desafio':'Jugar el desafío','{0} inimigos · {1} · eliminar todos':'{0} enemigos · {1} · eliminar a todos','Cinturões de asteroides no mapa.':'Cinturones de asteroides en el mapa.','Seu melhor tempo hoje: {0}. Jogue de novo para tentar bater.':'Tu mejor tiempo hoy: {0}. Juega de nuevo para intentar superarlo.',
+'Primeira vitória de hoje: +60 moedas, +8 cristais e bônus de sequência.':'Primera victoria de hoy: +60 monedas, +8 cristales y bono de racha.','Sequência atual: {0} dia(s) · Protetores de sequência: {1}.':'Racha actual: {0} día(s) · Protectores de racha: {1}.',
+/* liga */
+'Elimine os impérios no menor tempo. Mesma arena para todos, velocidade média e sem pesquisas.':'Elimina a los imperios en el menor tiempo. La misma arena para todos, velocidad media y sin investigaciones.','Disputar a liga':'Competir en la liga','Operação de fim de semana':'Operación de fin de semana',
+'Classificação local, sem verificação online. Troque códigos com amigos da mesma semana.':'Clasificación local, sin verificación en línea. Intercambia códigos con amigos de la misma semana.','Seu apelido':'Tu apodo','Copiar meu tempo':'Copiar mi tiempo','Código de resultado':'Código de resultado','Cole um código da liga':'Pega un código de la liga','Adicionar tempo de amigo':'Agregar tiempo de un amigo',
+'{0} a {1}':'{0} al {1}','Dois impérios · nebulosas e asteroides · primeira vitória da semana rende 120 moedas e 10 cristais.':'Dos imperios · nebulosas y asteroides · la primera victoria de la semana da 120 monedas y 10 cristales.','Sábado e domingo · segure o Núcleo por 1:20 em Abundância. {0}':'Sábado y domingo · mantén el Núcleo por 1:20 en Abundancia. {0}',
+'Prêmio resgatado.':'Premio reclamado.','Ganhe 150 moedas e 15 cristais uma vez.':'Gana 150 monedas y 15 cristales una vez.','Vença uma partida da liga para registrar seu tempo.':'Gana una partida de la liga para registrar tu tiempo.','Escolha um apelido de até 16 letras ou números.':'Elige un apodo de hasta 16 letras o números.',
+'Tempo copiado!':'¡Tiempo copiado!','Copie o código selecionado.':'Copia el código seleccionado.','Use um código válido desta semana.':'Usa un código válido de esta semana.',
+/* sobrevivência */
+'Modo infinito':'Modo infinito','Você contra ondas de piratas cada vez maiores. Cada onda resistida rende moedas. Até onde você aguenta?':'Tú contra oleadas de piratas cada vez más grandes. Cada oleada resistida da monedas. ¿Hasta dónde aguantas?',
+'Recorde: {0}':'Récord: {0}','onda {0} em {1}':'oleada {0} en {1}','nenhum ainda':'ninguno todavía','A seta indica de onde virá a próxima onda. Os intervalos ficam menores a cada ataque.':'La flecha indica de dónde vendrá la próxima oleada. Los intervalos se acortan con cada ataque.',
+'Cada onda resistida rende moedas; elas são somadas no fim.':'Cada oleada resistida da monedas; se suman al final.','Piratas saqueiam: o planeta tomado vira neutro, e você pode reconquistá-lo.':'Los piratas saquean: el planeta tomado se vuelve neutral y puedes reconquistarlo.','Cada partida sorteia um mapa vivo diferente.':'Cada partida sortea un mapa vivo diferente.',
+/* coleção */
+'Hangar':'Hangar','Naves':'Naves','Títulos':'Títulos','Visuais sem bônus de combate. Use cristais ou vença chefes para liberar pinturas.':'Solo cambian el aspecto, sin bono de combate. Usa cristales o vence a jefes para desbloquear pinturas.',
+'Flecha':'Flecha','O caça padrão da frota.':'El caza estándar de la flota.','Delta':'Delta','Asa larga, perfil agressivo.':'Alas anchas, perfil agresivo.','Agulha':'Aguja','Fina e veloz como um raio.':'Fina y veloz como un rayo.','Disco':'Disco','O clássico cruzador orbital.':'El clásico crucero orbital.',
+'Cristal':'Cristal','Casco facetado que reflete a luz.':'Casco facetado que refleja la luz.','Asas curvas de ave de fogo.':'Alas curvas de ave de fuego.','Frota Khar\'zul':'Flota Khar\'zul','Prestígio: casco angular de assalto carmesim.':'Prestigio: casco angular de asalto carmesí.','Frota Zelari':'Flota Zelari','Prestígio: asas psíquicas cristalinas.':'Prestigio: alas psíquicas cristalinas.',
+'Frota Xylar':'Flota Xylar','Prestígio: caça biomecânico do enxame.':'Prestigio: caza biomecánico del enjambre.','Frota Corsária':'Flota Corsaria','Prestígio: gunship sucateira de elite.':'Prestigio: cañonera de élite hecha de chatarra.',
+'Original':'Original','A superfície natural de cada planeta.':'La superficie natural de cada planeta.','Grade neon':'Cuadrícula neón','Linhas de luz girando sobre o planeta.':'Líneas de luz que giran sobre el planeta.','Anel dourado':'Anillo dorado','Um anel brilhante com faíscas.':'Un anillo brillante con chispas.','Holograma':'Holograma','Projeção com linhas de varredura.':'Proyección con líneas de escaneo.',
+'Aurora':'Aurora','Luzes polares dançando no topo.':'Luces polares que bailan en lo alto.','Coroa solar':'Corona solar','Labaredas em volta do planeta.':'Llamaradas alrededor del planeta.','Troféu de {0}.':'Trofeo: {0}.','Em uso':'En uso','Usar':'Usar','Setor {0}':'Sector {0}',
+'Protetor de Sequência ({0})':'Protector de racha ({0})','Salva automaticamente sua sequência do Desafio Diário se você perder 1 dia.':'Salva automáticamente tu racha del Desafío diario si pierdes 1 día.','Recruta':'Recluta','Título inicial.':'Título inicial.','Cada conquista libera um título novo. {0} de {1} liberados.':'Cada logro desbloquea un título nuevo. {0} de {1} desbloqueados.',
+/* ajustes */
+'Teclado':'Teclado','Pausar ou continuar':'Pausar o continuar','Espaço':'Espacio','Enter':'Enter','Esc':'Esc','Usar habilidades':'Usar habilidades','Enviar 50% ou 100%':'Enviar 50% o 100%','Envio único ou contínuo':'Envío único o continuo','Confirmar e voltar nos menus':'Confirmar y volver en los menús',
+'Sistemas da Nave':'Sistemas de la Nave','Áudio e Háptica':'Audio y vibración','Efeitos sonoros':'Efectos de sonido','Volume dos efeitos':'Volumen de los efectos','Música':'Música','Volume da música':'Volumen de la música','Vibração':'Vibración','Jogabilidade e Controles':'Jugabilidad y controles',
+'Reduzir efeitos':'Reducir efectos','Velocidade':'Velocidad','Lenta':'Lenta','Média':'Media','Rápida':'Rápida','Envio padrão':'Envío predeterminado','Modo padrão':'Modo predeterminado','1× vez':'1 vez','Dados e Backup':'Datos y copia de seguridad',
+'Copie o código e guarde num lugar seguro. Se trocar de aparelho, cole aqui para recuperar moedas, missões, skins e conquistas.':'Copia el código y guárdalo en un lugar seguro. Si cambias de dispositivo, pégalo aquí para recuperar monedas, misiones, aspectos y logros.',
+'Código de backup':'Código de copia de seguridad','Cole aqui um código de backup':'Pega aquí un código de copia de seguridad','Copiar meu backup':'Copiar mi código','Restaurar':'Restaurar','Refazer tutorial':'Repetir tutorial','Resetar progresso':'Borrar progreso',
+'Ligado':'Activado','Desligado':'Desactivado','ligado':'activado','desligado':'desactivado','Este navegador não permite vibração pela web (o iPhone, por exemplo, não permite). A vibração vai funcionar quando o jogo for empacotado como app.':'Este navegador no permite la vibración en la web (el iPhone, por ejemplo, no la permite). La vibración funcionará cuando el juego sea una app.',
+'Código copiado! Guarde num lugar seguro.':'¡Código copiado! Guárdalo en un lugar seguro.','Não consegui copiar sozinho: o código está no campo acima, selecione e copie.':'No pude copiarlo automáticamente: el código está en el campo de arriba, selecciónalo y cópialo.','Backup restaurado! Recarregando…':'¡Progreso restaurado! Recargando…','Código inválido. Confira se copiou ele inteiro, começando com ORB1-.':'Código inválido. Revisa que lo hayas copiado completo, empezando por ORB1-.',
+'Tem certeza que deseja zerar moedas, pesquisas, fases e conquistas para começar do zero?':'¿Seguro que quieres borrar monedas, investigaciones, niveles y logros para empezar de cero?','Última confirmação: o progresso salvo neste aparelho será apagado. Continuar?':'Última confirmación: se borrará el progreso guardado en este dispositivo. ¿Continuar?',
+/* recordes */
+'Os recordes ficam salvos neste aparelho.':'Los récords se guardan en este dispositivo.','Missões concluídas':'Misiones completadas','Estrelas':'Estrellas','Chefes derrotados':'Jefes derrotados','Missões com tempo recorde salvo':'Misiones con tiempo récord guardado','Melhor onda':'Mejor oleada','Tempo dessa partida':'Tiempo de esa partida','Sequência atual':'Racha actual','{0} dia(s)':'{0} día(s)',
+'Desafios vencidos':'Desafíos ganados','Geral':'General','Vitórias':'Victorias','Vitórias sem perder planetas':'Victorias sin perder planetas','Habilidades usadas':'Habilidades usadas',
+/* pausa */
+'Sistemas em espera':'Sistemas en espera','Pausado':'En pausa','Som':'Sonido','Velocidade do jogo':'Velocidad del juego','Continuar':'Continuar','Reiniciar':'Reiniciar','Sair para o menu':'Salir al menú',' · Velocidade média fixa':' · Velocidad media fija',
+/* objetivo, avisos e textos no mapa */
+'Dominar o restante':'Dominar el resto','Onda {0} {1} {2}':'Oleada {0} {1} {2}','Eliminar todos':'Eliminar a todos','Eliminar {0}':'Eliminar al {0}','{0}/{1} planetas':'{0}/{1} planetas','Núcleo {0}%':'Núcleo {0}%','Sobreviver até zerar':'Resistir hasta el cero','Recorde: onda {0}':'Récord: oleada {0}',
+'Faltam {0} tropas para evoluir':'Faltan {0} tropas para mejorar','Planeta evoluído para o nível {0}':'Planeta mejorado al nivel {0}','Planeta evoluído para o nível {0} (máximo)':'Planeta mejorado al nivel {0} (máximo)','Nível máximo':'Nivel máximo','Toque de novo: evoluir ▲ {0}':'Toca de nuevo: mejorar ▲ {0}',
+'Cometa à vista!':'¡Cometa a la vista!','Um dos seus planetas se revoltou!':'¡Uno de tus planetas se rebeló!','Revolta num planeta do {0}!':'¡Revuelta en un planeta del {0}!','Onda {0}: piratas chegando!':'Oleada {0}: ¡llegan los piratas!','Piratas atacando!':'¡Los piratas atacan!','Um cometa atingiu sua frota!':'¡Un cometa golpeó tu flota!',
+'A tempestade passou':'La tormenta pasó','Tempestade solar! Envios bloqueados':'¡Tormenta solar! Envíos bloqueados','Tempestade solar se aproximando…':'Se acerca una tormenta solar…','Onda {0} resistida! +{1} moedas{2}':'¡Oleada {0} resistida! +{1} monedas{2}',
+'Colosso prepara Salva Titânica!':'¡El Coloso prepara la Salva Titánica!','Pulso Égide! Escudos reforçados!':'¡Pulso Aegis! ¡Escudos reforzados!','Frenesi de Enxame! Frotas aceleradas!':'¡Frenesí de Enjambre! ¡Flotas aceleradas!','O Fantasma deslocou suas tropas nas sombras!':'¡El Fantasma movió sus tropas entre las sombras!','Eclipse Sanguíneo! Dreno dobrado por 6s!':'¡Eclipse Sangriento! ¡Drenaje doble por 6s!','Duas cabeças brotam da Hidra!':'¡A la Hidra le brotan dos cabezas!',
+'Fase 2 · Sobrecarga imperial':'Fase 2 · Sobrecarga imperial','Fase 3 · Guarda Real':'Fase 3 · Guardia Real','Decreto Orbital! Proteja ou evacue o planeta marcado!':'¡Decreto Orbital! ¡Protege o evacúa el planeta marcado!','A Hidra se regenera (+20)!':'¡La Hidra se regenera (+20)!','Cerco! Proteja o alvo com Escudo':'¡Asedio! Protege el objetivo con Escudo',
+'Bloqueado!':'¡Bloqueado!','Escudo quebrado!':'¡Escudo roto!','Regen bloqueada!':'¡Regen. bloqueada!','Conquistado!':'¡Conquistado!','Escudo!':'¡Escudo!','Congelado!':'¡Congelado!',
+'{0} ativou um escudo de emergência!':'¡{0} activó un escudo de emergencia!','Combate no caminho!':'¡Combate en el camino!','Rota em espera até o alvo voltar ao alcance':'Ruta en espera hasta que el objetivo vuelva a estar al alcance','Uma frota foi engolida pelo buraco negro!':'¡Un agujero negro se tragó una flota!',
+'tempestade: envios bloqueados':'tormenta: envíos bloqueados','bloqueado por asteroides':'bloqueado por asteroides','fora de alcance':'fuera de alcance','atravessa o buraco negro: grandes perdas':'cruza el agujero negro: grandes pérdidas','perde {0}% na viagem':'pierde {0}% en el viaje',' · nebulosa':' · nebulosa','passa pela nebulosa (mais lenta)':'cruza la nebulosa (más lenta)','sem perdas':'sin pérdidas',
+'Tempestade solar — envios bloqueados por alguns segundos':'Tormenta solar — envíos bloqueados por unos segundos','Bloqueado por asteroides — contorne pelas passagens':'Bloqueado por asteroides — rodéalos por los pasos','Fora de alcance — conquiste planetas mais perto':'Fuera de alcance — conquista planetas más cercanos',
+'Rota dividindo entre {0} planetas':'Ruta dividida entre {0} planetas','Rota contínua criada':'Ruta continua creada','Rota removida':'Ruta eliminada',
+'{0} recarregando':'{0} se está recargando','Energia insuficiente ({0}/{1})':'Energía insuficiente ({0}/{1})','{0}: toque em um planeta seu':'{0}: toca un planeta tuyo','{0}: toque em um planeta que não é seu':'{0}: toca un planeta que no sea tuyo','{0}: toque em um planeta inimigo':'{0}: toca un planeta enemigo',
+'Seu planeta fica imune a ataques por 12 s.':'Tu planeta queda inmune a los ataques por 12 s.','Um raio tira 35% das tropas de um planeta que não é seu.':'Un rayo elimina el 35% de las tropas de un planeta que no es tuyo.','Planeta inimigo para de produzir e de enviar por 15 s.':'Un planeta enemigo deja de producir y de enviar por 15 s.',
+'Escolha um planeta seu':'Elige un planeta tuyo','Escolha um planeta que não seja seu':'Elige un planeta que no sea tuyo','Escolha um planeta de um império inimigo':'Elige un planeta de un imperio enemigo',
+/* tutorial */
+'Recolher instruções':'Ocultar instrucciones','Ver instruções':'Ver instrucciones','Tutorial · passo {0} de {1}':'Tutorial · paso {0} de {1}','Faça a ação para continuar':'Haz la acción para continuar','Avançar mesmo assim':'Avanzar de todos modos','Pular tutorial':'Saltar tutorial',
+'Sua primeira conquista':'Tu primera conquista','Você comanda os planetas azuis. Arraste do seu planeta até o planeta cinza destacado para conquistar.':'Tú comandas los planetas azules. Arrastra desde tu planeta hasta el planeta gris resaltado para conquistarlo.','Boa! Suas naves estão a caminho.':'¡Bien! Tus naves van en camino.',
+'Expanda rápido':'Expándete rápido','Planetas maiores produzem mais tropas. Conquiste mais 2 planetas neutros. Você pode partir de qualquer planeta azul.':'Los planetas más grandes producen más tropas. Conquista 2 planetas neutrales más. Puedes salir desde cualquier planeta azul.','Conquistados: {0} de 2':'Conquistados: {0} de 2',
+'Ataque em grupo':'Ataque en grupo','Use 50% ou 100% abaixo. Dica: passe o dedo por vários planetas seus antes de soltar no inimigo.':'Usa 50% o 100% abajo. Consejo: pasa el dedo por varios planetas tuyos antes de soltar sobre el enemigo.','Elimine o inimigo':'Elimina al enemigo','O vermelho acordou! Tome todos os planetas dele para vencer.':'¡El Rojo despertó! Toma todos sus planetas para ganar.',
+'Alcance e perdas':'Alcance y pérdidas','Toque no seu planeta para ver o alcance: no anel amarelo a viagem é segura; além dele perde até 30%.':'Toca tu planeta para ver su alcance: dentro del anillo amarillo el viaje es seguro; más allá pierdes hasta un 30%.',
+'Asteroides e planetas especiais':'Asteroides y planetas especiales','Asteroides bloqueiam envios. Fábricas (tracejado) produzem quase 2×, Fortalezas (hexágono) tomam 60% do dano e Relés (anel) disparam 70% mais rápido sem perdas.':'Los asteroides bloquean los envíos. Las Fábricas (línea punteada) producen casi 2×, las Fortalezas (hexágono) reciben el 60% del daño y los Relés (anillo) lanzan 70% más rápido y sin pérdidas.',
+'Evoluir planetas':'Mejorar planetas','Toque 2× no mesmo planeta seu para evoluir (+40% produção e +35% capacidade por nível).':'Toca 2 veces el mismo planeta tuyo para mejorarlo (+40% de producción y +35% de capacidad por nivel).','Rotas contínuas':'Rutas continuas','Ative "Contínuo" e arraste do seu planeta até o alvo para enviar tropas automaticamente.':'Activa "Continuo" y arrastra desde tu planeta hasta el objetivo para enviar tropas automáticamente.',
+'Objetivo':'Objetivo','Controle 7 planetas ao mesmo tempo para vencer. O inimigo começa agora!':'Controla 7 planetas al mismo tiempo para ganar. ¡El enemigo empieza ahora!',
+'Energia Tática e Habilidades':'Energía Táctica y habilidades','Cada botão enche com Energia durante a partida, sem gastar moedas. Azul está pronto. Toque em "Choque" e depois no planeta vermelho.':'Cada botón se llena de Energía durante la partida, sin gastar monedas. Azul significa listo. Toca "Choque" y luego el planeta rojo.',
+'Conquiste um segundo planeta':'Conquista un segundo planeta','Arraste do azul para o planeta cinza marcado. Com duas bases, você pode combinar ataques.':'Arrastra desde el azul hasta el planeta gris marcado. Con dos bases puedes combinar ataques.','Estilingue':'Honda gravitacional','Arraste passando por outro planeta seu antes de soltar no alvo. Todos atacam juntos, e quem contorna um planeta seu acelera e vai mais longe.':'Arrastra pasando por otro planeta tuyo antes de soltar en el objetivo. Todos atacan juntos, y las flotas que rodean un planeta tuyo aceleran y llegan más lejos.','Arraste passando por um planeta seu: a frota contorna ele, acelera e vai mais longe.':'Arrastra pasando por un planeta tuyo: la flota lo rodea, acelera y llega más lejos.','Terminar com 40% dos planetas':'Terminar con el 40% de los planetas','estilingue: 60% mais rápido':'honda: 60% más rápido','estilingue duplo: 2× mais rápido':'honda doble: 2× más rápido',
+'Combate e câmera':'Combate y cámara','Frotas inimigas que se cruzam lutam no espaço. Em mapas grandes, faça pinça para zoom e arraste no vazio. Elimine o inimigo!':'Las flotas enemigas que se cruzan luchan en el espacio. En mapas grandes, pellizca para hacer zoom y arrastra en el vacío. ¡Elimina al enemigo!',
+/* conquistas */
+'Conquista desbloqueada':'Logro desbloqueado','Primeiro passo':'Primer paso','Vença uma partida.':'Gana una partida.','Veterano':'Veterano','Vença 10 partidas.':'Gana 10 partidas.','Lenda viva':'Leyenda viva','Vença 50 partidas.':'Gana 50 partidas.','Conquistador':'Conquistador','Conquiste 50 planetas.':'Conquista 50 planetas.','Devorador de mundos':'Devorador de mundos','Conquiste 300 planetas.':'Conquista 300 planetas.',
+'Evolução':'Evolución','Evolua planetas 25 vezes.':'Mejora planetas 25 veces.','Duelo no vácuo':'Duelo en el vacío','Destrua 300 naves inimigas em combate no caminho.':'Destruye 300 naves enemigas en combate en el camino.','Intocável':'Intocable','Vença sem perder nenhum planeta.':'Gana sin perder ningún planeta.','Estrelado':'Lluvia de estrellas','Tenha 3 estrelas em 15 missões.':'Consigue 3 estrellas en 15 misiones.',
+'Setor conquistado':'Sector conquistado','Feche o Setor Inicial derrotando o primeiro chefe.':'Completa el Sector Inicial derrotando al primer jefe.','Senhor da galáxia':'Señor de la galaxia','Complete as 105 missões da campanha.':'Completa las 105 misiones de la campaña.','Matador de chefes':'Matajefes','Derrote um chefe de setor.':'Derrota a un jefe de sector.','Caçador de lendas':'Cazador de leyendas','Derrote os 7 chefes.':'Derrota a los 7 jefes.',
+'Arsenal completo':'Arsenal completo','Use as 3 habilidades.':'Usa las 3 habilidades.','Muralha viva':'Muralla viva','Chegue à onda 10 na Sobrevivência.':'Llega a la oleada 10 en Supervivencia.','Inquebrável':'Inquebrantable','Chegue à onda 25 na Sobrevivência.':'Llega a la oleada 25 en Supervivencia.','Vença um desafio diário.':'Gana un desafío diario.','Constância':'Constancia','Vença o desafio diário 3 dias seguidos.':'Gana el desafío diario 3 días seguidos.',
+'Guardião do Núcleo':'Guardián del Núcleo','Vença 3 missões do Núcleo.':'Gana 3 misiones del Núcleo.','Olhos na névoa':'Ojos en la niebla','Vença uma partida com Névoa.':'Gana una partida con Niebla.','Estilo próprio':'Estilo propio','Compre uma skin na Coleção.':'Compra un aspecto en la Colección.','Magnata':'Magnate','Junte 5.000 moedas ao mesmo tempo.':'Junta 5,000 monedas al mismo tiempo.','Cientista':'Científico','Leve todas as pesquisas ao nível máximo.':'Lleva todas las investigaciones al nivel máximo.'
+};
+/* pt não tem dicionário: as chaves já são o texto */
+const LANGS={en:{dict:EN,tag:'en',loc:'en-US'},es:{dict:ES,tag:'es-419',loc:'es-MX'},pt:{dict:{},tag:'pt-BR',loc:'pt-BR'}};
+const lang=()=>LANGS[save.lang]||LANGS.en;
+const isEn=()=>lang()===LANGS.en;
+/* formulário de opinião de cada idioma; sem o do idioma, usa o inglês; os dois vazios = o botão não aparece */
+const FEEDBACK={en:'',es:'',pt:''};
 function $t(s,...a){
   if(Array.isArray(s))return $t(...s);
-  const q=isEn()&&EN[s]||s;
+  const q=lang().dict[s]||s;
   return a.length?q.replace(/\{(\d)\}/g,(_,i)=>typeof a[i]==='number'?a[i]:$t(a[i])):q}
 /* nome da missão: os gerados seguem "Farol de Kepler", traduzidos parte por parte */
 const levelName=n=>{const m=!EN[n]&&/^(\S+) de (\S+)$/.exec(n);return m?$t('{0} de {1}',m[1],m[2]):$t(n)};
 const levelText=s=>{const m=/^Controle (\d+) planetas ao mesmo tempo\.$/.exec(s);return m?$t('Controle {0} planetas ao mesmo tempo.',+m[1]):$t(s)};
-/* data AAAA-MM-DD: 22/12/2026 em português, Dec 22, 2026 em inglês */
+/* data AAAA-MM-DD: 22/12/2026 em português e espanhol, Dec 22, 2026 em inglês */
 const dayText=(iso,year=true)=>{if(!isEn())return(year?iso:iso.slice(5)).split('-').reverse().join('/');
   const[y,m,d]=iso.split('-');return'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]+' '+(+d)+(year?', '+y:'')};
 /* textos fixos do HTML: guarda o original em português uma vez e reescreve a cada troca de idioma */
@@ -1106,12 +1423,11 @@ function applyLang(){
     const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     for(let n;n=w.nextNode();){const v=n.nodeValue,k=v.trim();if(EN[k])fixedText.push(()=>{n.nodeValue=v.replace(k,()=>$t(k))})}
     for(const at of['aria-label','placeholder'])document.querySelectorAll('['+at+']').forEach(e=>{const k=e.getAttribute(at);if(EN[k])fixedText.push(()=>e.setAttribute(at,$t(k)))})}
-  document.documentElement.lang=isEn()?'en':'pt-BR';
+  document.documentElement.lang=lang().tag;
   for(const f of fixedText)f();
   document.documentElement.classList.remove('boot');
-  const fb=FEEDBACK[isEn()?'en':'pt'];document.querySelectorAll('[data-fb]').forEach(b=>{b.hidden=!fb;b.onclick=()=>open(fb,'_blank','noopener,noreferrer')});
-  $('hLang').textContent=isEn()?'Português (BR)':'English';
-  document.querySelectorAll('#optLang button').forEach(b=>{const on=(b.dataset.v==='en')===isEn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+  const fb=FEEDBACK[save.lang]||FEEDBACK.en;document.querySelectorAll('[data-fb]').forEach(b=>{b.hidden=!fb;b.onclick=()=>open(fb,'_blank','noopener,noreferrer')});
+  document.querySelectorAll('#optLang button').forEach(b=>{const on=lang()===LANGS[b.dataset.v];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 const COL=['#7d8699','#3ec6ff','#ff5470','#b07cff','#9be15d','#ff9f43'];
 const FACTION=['','◆','▲','●','■','✦'];
 const NAME=['','Você','Vermelho','Violeta','Verde','Piratas'];
@@ -1273,7 +1589,7 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const o={};
   for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['lowFx',0,1],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
   if(id(d.cmd))o.cmd=d.cmd;
-  if(d.lang==='pt'||d.lang==='en')o.lang=d.lang;
+  if(['en','es','pt'].includes(d.lang))o.lang=d.lang;
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
   if(Array.isArray(d.goals))o.goals=d.goals.slice(0,105).map(v=>Math.floor(num(v,0,7)??0));
   if(Array.isArray(d.menu))o.menu=['hMiss','hLogin','hRes','hCol','hRec','sets'].filter(k=>d.menu.includes(k));
@@ -1355,7 +1671,7 @@ if(typeof save.coins!=='number'){
   const old=starSum()+(save.bonus||0)-UPS.reduce((a,u)=>a+up[u.k]*(up[u.k]+1)/2,0);
   save.coins=Math.max(0,old)*40;save.ecoV=3;store()}
 else if(hadStored&&migrateEconomy(save)){store()}
-const money=n=>Math.round(n).toLocaleString(isEn()?'en-US':'pt-BR');
+const money=n=>Math.round(n).toLocaleString(lang().loc);
 let report;
 let matchCoins=0,matchCapCoins=0,matchGems=0,elR=0,gT=0;
 
@@ -2995,7 +3311,7 @@ function menuTiles(){const n=Math.max(save.unl,SS().wins),o={};
 function home(){advanced=false;up=save.up;if(tut)tutEnd(false);running=false;paused=false;cur=null;AU.mood='calm';targeting=null;world={};cm=CM0;winUI(false);$('ais').innerHTML='';$('obj').textContent='Órbita';$('clock').textContent='0:00';$('hPts').textContent=money(save.coins);if($('hGems'))$('hGems').textContent=money(save.gems||0);
   $('hTitle').textContent=$t('Comandante · {0}',titleText());
   const intro=!save.unl&&!save.tut[0];
-  $('otherModes').hidden=!intro;$('hLang').hidden=!intro;
+  $('otherModes').hidden=!intro;document.querySelectorAll('[data-lang]').forEach(b=>b.hidden=!intro||lang()===LANGS[b.dataset.lang]);
   $('primaryText').textContent=$t(intro?'Começar treinamento':'JOGAR');
   const dailyNew=!intro&&save.daily.best[dayKey()]==null;
   if($('hDailyB'))$('hDailyB').hidden=!dailyNew;
@@ -3303,7 +3619,7 @@ document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.data
 document.querySelectorAll('[data-vol]').forEach(r=>{r.oninput=()=>{save[r.dataset.vol]=+r.value/100;applyVol()};r.onchange=()=>{store();sfx('coin',0)}});
 const setLang=v=>{save.lang=v;store();applyLang()};
 $('optLang').onclick=e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.v);setUI();$('bkMsg').textContent=''};
-$('hLang').onclick=()=>{setLang(isEn()?'pt':'en');home()};
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);home()});
 function settings(){setUI();$('bkMsg').textContent='';$('bkTxt').value='';show('vSet')}
 /* backup: o save inteiro vira um código de texto que dá para copiar e colar */
 const bkCode=()=>'ORB1-'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));
@@ -3601,7 +3917,7 @@ function leagueCfg(key,weekend){
     mods:weekend?['nebula','rich']:['nebula'],belts:BELTS.F,
     e:2,pers:['exp','agg'],obj:weekend?'core':'all',goal:weekend?45:null,pl:16,dv:weekend ? .64 : .5};
 }
-const raceTime=n=>fmt(n/100)+(isEn()?'.':',')+String(n%100).padStart(2,'0');
+const raceTime=n=>fmt(n/100)+(save.lang==='pt'?',':'.')+String(n%100).padStart(2,'0');
 function leagueScreen(){
   const l=weekTable(),peers=[...l.peers];
   if(l.best)peers.push({name:$t('Você'),time:l.best});
@@ -3621,7 +3937,7 @@ function startLeague(weekend){
 $('hLeague').onclick=$('eLeague').onclick=leagueScreen;
 $('leagueGo').onclick=()=>startLeague(false);
 $('weekendGo').onclick=()=>startLeague(true);
-const validPilot=name=>/^[a-z0-9À-ÿ _.-]{1,16}$/i.test(name)&&!['você','you'].includes(name.toLowerCase());
+const validPilot=name=>/^[a-z0-9À-ÿ _.-]{1,16}$/i.test(name)&&!['você','you','tú'].includes(name.toLowerCase());
 $('shareTime').onclick=async()=>{
   const l=weekTable(),name=$('callSign').value.trim();
   if(!l.best)return leagueScreen();

@@ -151,14 +151,19 @@ def language(new_page):
     page=new_page(SOURCE)
     play=lambda p:p.locator("#primaryText").inner_text().lower()
     assert page.evaluate("document.documentElement.lang")=="en" and play(page)=="start training",play(page)
-    page.locator("#hLang").click()
+    pick=lambda l:page.locator(f"[data-lang={l}]").click()
+    assert not page.locator("[data-lang=en]").is_visible()
+    pick("es")
+    assert page.evaluate("document.documentElement.lang")=="es-419" and play(page)=="comenzar entrenamiento",play(page)
+    page.reload();assert play(page)=="comenzar entrenamiento"
+    pick("pt")
     assert page.evaluate("document.documentElement.lang")=="pt-BR" and play(page)=="começar treinamento"
     page.reload();assert play(page)=="começar treinamento"
-    page.locator("#hLang").click();page.reload();assert play(page)=="start training"
-    for old,want in (({"unl":3,"ecoV":3},"pt-BR"),({"unl":3,"ecoV":3,"lang":"en"},"en")):
+    pick("en");page.reload();assert play(page)=="start training"
+    for old,want in (({"unl":3,"ecoV":3},"pt-BR"),({"unl":3,"ecoV":3,"lang":"en"},"en"),({"unl":3,"ecoV":3,"lang":"es"},"es-419"),({"unl":3,"ecoV":3,"lang":"xx"},"pt-BR")):
         page.evaluate("d=>{window.dispatchEvent(new Event('x'));Storage.prototype.setItem.call(localStorage,'orbita2',JSON.stringify(d));Storage.prototype.setItem=()=>{}}",old)
         page.reload();assert page.evaluate("document.documentElement.lang")==want,(old,want)
-        assert not page.locator("#hLang").is_visible()
+        assert page.locator("[data-lang]:visible").count()==0
     page.close()
 
 def check():

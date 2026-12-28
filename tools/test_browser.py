@@ -146,6 +146,60 @@ def keyboard(page):
     assert page.locator("#bkTxt").input_value()=="q 1 e\n"
     key("Escape",view="vSet");key("Escape",view="vHome")
 
+CLICK = """window.lab=(k=1)=>{save.tut={0:1,1:1,2:1};save.unl=40;save.coins=0;brief(k===1?4:40);$('bStart').click();cur.aiOff=true;const h=homeP();h.t=500;draw(0);
+  return at2(h)};
+window.me=()=>at2(homeP());window.prep=lv=>{const h=homeP();h.t=500;if(lv!=null)h.lv=lv};window.noFleets=()=>{fleets.length=0};window.goHome=()=>home();
+window.target=()=>at2(planets.filter(p=>p.o!==1&&inReach(homeP(),p)&&!blocked(homeP(),p))[0]);window.zoomIn=()=>{camHome(ZMAX);return at2(homeP())};
+window.setLang=l=>{save.lang=l;applyLang()};
+window.at2=p=>{const q=toScr(px(p),py(p)),r=C.getBoundingClientRect();return{x:q.x+r.left,y:q.y+r.top,r:rad(p)*cam.z}};
+window.st=()=>{draw(0);const r=C.getBoundingClientRect(),u=upBox&&toScr(upBox.x,upBox.y);
+  return{sel:!!tapSel,lv:homeP().lv||0,fleets:fleets.length,ox:cam.ox,box:u&&{x:u.x+r.left,y:u.y+r.top,w:upBox.w*cam.z,h:upBox.h*cam.z}}};
+window.empty=()=>{const r=C.getBoundingClientRect();for(let y=60;y<VH-60;y+=8)for(let x=60;x<VW-60;x+=8)
+  if(planets.every(p=>{const q=toScr(px(p),py(p));return Math.hypot(q.x-x,q.y-y)>rad(p)*cam.z+45})&&!(upBox&&Math.hypot(toScr(upBox.x,upBox.y).x-x,toScr(upBox.x,upBox.y).y-y)<140))return{x:x+r.left,y:y+r.top}};
+window.wins=(coins,lvls)=>{save.coins=coins;for(const u of UPS)save.up[u.k]=lvls;brief(5);$('bStart').click();end(true);const b=$('eResearch');return{hidden:b.hidden,txt:b.textContent}};"""
+
+def clicks(page):
+    """Upgrade button, clearing the selection on empty space, and mouse precision."""
+    for w,h in [(1366,768),(1920,1080),(390,844),(320,568),(844,390)]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("lab()");page.wait_for_timeout(500);home=page.evaluate("me()");m=page.mouse;st=lambda:page.evaluate("st()")
+        m.click(home["x"],home["y"]);s=st()
+        assert s["sel"] and s["box"] and s["box"]["h"]>=34,(w,s)
+        b=s["box"];assert b["x"]-b["w"]/2>=0 and b["x"]+b["w"]/2<=w,(w,b)
+        m.click(b["x"],b["y"]);s=st();assert s["lv"]==1 and not s["fleets"],(w,s)
+        # tapping the planet twice keeps working, with a finger too
+        page.evaluate("prep()");page.touchscreen.tap(home["x"],home["y"]);assert st()["sel"]
+        b=st()["box"];page.touchscreen.tap(b["x"],b["y"]);assert st()["lv"]==2
+        page.evaluate("prep(0)");m.click(home["x"],home["y"]);m.click(home["x"],home["y"]);assert st()["lv"]==1
+        # empty space: a still click, a click that slips, a drag on a map that cannot move
+        for dx in (0,14,60):
+            m.click(home["x"],home["y"]);assert st()["sel"],(w,dx)
+            e=page.evaluate("empty()");assert e,w
+            m.move(e["x"],e["y"]);m.down();m.move(e["x"]+dx,e["y"],steps=4);m.up()
+            assert not st()["sel"],(w,dx)
+        assert not st()["fleets"]
+        # drag still sends troops
+        t=page.evaluate("target()")
+        m.move(home["x"],home["y"]);m.down();m.move(t["x"],t["y"],steps=8);m.up();assert st()["fleets"]==1,w
+        # mouse just outside a planet is empty space; the finger keeps its slack
+        page.evaluate("noFleets()");x,y=home["x"],home["y"]+max(home["r"]+9,20)
+        m.click(x,y);assert not st()["sel"],w
+        if y<h-2 and home["r"]+9<home["r"]+14:page.touchscreen.tap(x,y);assert st()["sel"],w
+        page.evaluate("goHome()")
+    # a real drag of a big map keeps the selection
+    page.set_viewport_size({"width":390,"height":844});page.evaluate("lab(2)");page.wait_for_timeout(500)
+    home=page.evaluate("zoomIn()");page.mouse.click(home["x"],home["y"]);a=page.evaluate("st()");assert a["sel"]
+    e=page.evaluate("empty()");m.move(e["x"],e["y"]);m.down()
+    dx=-150 if e["x"]>195 else 150
+    m.move(e["x"]+dx,e["y"]+100,steps=6);m.move(e["x"]-dx,e["y"]-100,steps=6);page.wait_for_timeout(450);m.up()
+    b=page.evaluate("st()");assert b["ox"]!=a["ox"] and b["sel"],(a,b)
+    page.evaluate("goHome()")
+    # research reminder after a win
+    for lang,word in (("pt","melhorar"),("en","Upgrade available"),("es","mejorar")):
+        page.evaluate("l=>setLang(l)",lang)
+        r=page.evaluate("wins(500,0)");assert not r["hidden"] and word in r["txt"],r
+    assert page.evaluate("wins(9e5,10)")["hidden"]
+
 def language(new_page):
     """English is the default; a save from before that change stays in Portuguese."""
     page=new_page(SOURCE)
@@ -197,6 +251,7 @@ def check():
         count=page.evaluate("regress()")
         assert count==1680
         page.close()
+        page=new_page(SOURCE.replace(marker,'home();'+CLICK));clicks(page);page.close()
         language(new_page)
         keyboard(new_page(SOURCE.replace(marker,PEEK+marker)))
         assert not errors,errors

@@ -1700,7 +1700,9 @@ const RU=(()=>{const N=256,o=new Float32Array(N*N),rn=rng(2027);let lo=9,hi=0;
       for(let x=0;x<N;x++){const i=x/q|0,a=x/q-i,fa=a*a*(3-2*a),k=(i+1)%c,m=g[r0+i]+(g[r0+k]-g[r0+i])*fa,n=g[r1+i]+(g[r1+k]-g[r1+i])*fa;o[y*N+x]+=am*(m+(n-m)*fb)}}}
   for(const v of o){if(v<lo)lo=v;if(v>hi)hi=v}
   return o.map(v=>(v-lo)/(hi-lo))})();
-function ruido(x,y){const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,x0=i&255,x1=i+1&255,y0=(j&255)<<8,y1=(j+1&255)<<8,m=RU[y0|x0]+(RU[y0|x1]-RU[y0|x0])*a,n=RU[y1|x0]+(RU[y1|x1]-RU[y1|x0])*a;return m+(n-m)*b}
+function ruido(x,y,M=RU){const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,x0=i&255,x1=i+1&255,y0=(j&255)<<8,y1=(j+1&255)<<8,m=M[y0|x0]+(M[y0|x1]-M[y0|x0])*a,n=M[y1|x0]+(M[y1|x1]-M[y1|x0])*a;return m+(n-m)*b}
+/* grão fino em mosaico, em torno de zero para não mudar a cor do dono: também calculado uma vez */
+const GR=(()=>{const a=Float32Array.from({length:65536},rng(88));return a.map((v,i)=>(v*2+a[i&65280|i+1&255]+a[i+256&65535])/4-.5)})();
 const rampa=(v,a,b)=>{v=(v-a)/(b-a);return v<=0?0:v>=1?1:v*v*(3-2*v)};
 
 let DPR=1,tw=[];
@@ -2677,6 +2679,8 @@ const halo=c=>haloC[c]||(haloC[c]=spr(160,g=>{const q=g.createRadialGradient(0,0
 function aro(c){if(aroC[c])return aroC[c];const l=X.createLinearGradient(-.68,-.73,.68,.73);l.addColorStop(0,'#fff');l.addColorStop(.22,c);l.addColorStop(1,hexA(c,.55));return aroC[c]=l}
 /* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono, quanto entra da sua segunda cor (TE[1]) e a altura do chão em raios (TE[2]) */
 const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26]},TE=[0,0,0];
+/* grão de cada tipo: quanto corre na horizontal e na vertical (pouco = risco comprido), força na cor e no relevo */
+const GRAO={gas:[.14,1.7,.44,0],tempestade:[.14,1.7,.44,0],rocha:[1.7,1.7,.34,.01],oceano:[1.7,1.7,.3,.008],lava:[1.7,1.7,.3,.009],gelo:[.3,1.7,.26,.006],deserto:[2.1,2.1,.4,.005]};
 function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),linha=(n,l)=>{const d=1-Math.abs(n-.5)/l;return d>0?d:0};
   if(k==='gas'||k==='tempestade'){const n=52+rn()*40,sx=rn()*.9-.45,sy=rn()*.7-.25,olho=k==='tempestade';
     return(x,y)=>{let e=0,d=0;if(olho){const a=(x-sx)/.42,b=(y-sy)/.24;d=a*a+b*b;e=d<2.4?1-d/2.4:0;if(e){const g=e*e*4.5,c=Math.cos(g),s=Math.sin(g);x=sx+(a*c-b*s)*.42;y=sy+(a*s+b*c)*.24}}
@@ -2688,16 +2692,18 @@ function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),l
   if(k==='oceano'){const nv=.5+rn()*.09;
     return(x,y)=>{const w=N(x*30+60,y*30)*26,h=N(x*48+w,y*48+w),t=rampa(h,nv,nv+.035),nu=rampa(N(x*30+150+w,y*90+30),.44,.66)*.74,f=N(x*120,y*120)-.5;TE[1]=(1-t)*(1-nu)*.34;TE[2]=t*(.03+(h-nv)*.3+f*.07)*(1-nu)+nu*.07;
       const s=-.34*(1-t)+(h-nv)*.9*(1-t)+t*(.12+f*.5)+.3*linha(.5+(h-nv)*4,.12);return s+(.9-s)*nu}}
-  if(k==='lava')return(x,y)=>{const w=N(x*36+40,y*36)*40,n=N(x*58+w,y*58+w),f=linha(n,.03),g=linha(n,.1),f2=linha(N(x*110+99,y*110+w),.028)*.45;TE[1]=Math.min(.95,Math.max(f*1.35,f2)+g*g*.14);const q=N(x*90,y*90);TE[2]=q*.1-.05*Math.max(g,f2);return-.5+q*.42};
+  if(k==='lava')return(x,y)=>{const w=N(x*36+40,y*36)*40,n=N(x*58+w,y*58+w),f=linha(n,.03),g=linha(n,.1),f2=linha(N(x*110+99,y*110+w),.028)*.45;TE[1]=Math.min(.95,Math.max(f*1.3,f2)+g*g*.1);const q=N(x*90,y*90);TE[2]=q*.1-.05*Math.max(g,f2);return-.5+q*.42};
   if(k==='gelo')return(x,y)=>{const h=N(x*46,y*46),w=h*30,c=rampa(Math.abs(y)+(h-.5)*.5,.62,.74),v=linha(N(x*62+w,y*40+w+80),.05),f=N(x*120,y*120)-.5;TE[1]=(1-c)*Math.min(.6,v*1.1+rampa(h,.5,.8)*.16);TE[2]=c*.05+h*.14+f*.05-v*(1-c)*.05;
     const s=.16+(h-.5)*.4+f*.24;return s+(.84-s)*c};
   return(x,y)=>{const w=N(x*40,y*40)-.5,l=N(x*34+120,y*34+60);const v=linha(N(x*50+30,y*26+w*50),.045);const q=Math.sin((y+w*.6)*26+x*4)*(1-.8*rampa(l,.45,.65));TE[1]=.22*rampa(l,.48,.72)+.3*v;TE[2]=w*.14+q*.011-v*.045;return w*.9+q*.1+.08-v*.2}}
 /* pinta o terreno numa esfera de raio R (pixels): borda comprimida, lado escuro macio e atmosfera fina.
-   A altura é comparada com a do ponto vizinho no lado da luz: quem sobe de costas para ela escurece, quem encara clareia */
-function esfera(g,w,R,c,T,tc=[0,0,0]){const o=g.createImageData(w,w),d=o.data,h=w/2,H=new Float32Array(w*w),pa=Math.max(1,Math.round(R/26)),n=parseInt(c.slice(1),16),C=[n>>16&255,n>>8&255,n&255],[sx,sy,sz]=SOL,
+   A altura é comparada com a do ponto vizinho no lado da luz: quem sobe de costas para ela escurece, quem encara clareia.
+   O grão some perto do número, na borda, nos planetas pequenos e onde entra a segunda cor (água, lava, fendas) */
+function esfera(g,w,R,c,T,tc=[0,0,0],G=GRAO.rocha){const r0=R/DPR,gp=rampa(r0,7,20),o=g.createImageData(w,w),d=o.data,h=w/2,H=new Float32Array(w*w),pa=Math.max(1,Math.round(R/26)),n=parseInt(c.slice(1),16),C=[n>>16&255,n>>8&255,n&255],[sx,sy,sz]=SOL,
     tom=e=>e<170?e:170+85*(e-170)/(e-85);/* segura o branco: o claro não estoura */
   for(let y=0;y<w;y++){const v=(y+.5-h)/R;for(let x=0;x<w;x++){const u=(x+.5-h)/R,q2=u*u+v*v,al=(1-Math.sqrt(q2))*R+.5;if(al<=0)continue;
-    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;const e=Math.max(-.8,Math.min(.85,T(u*k,v*k))),m=TE[1],hv=H[i0-pa*w-pa]||0,hh=H[i0]=TE[2]+1,
+    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;const e0=T(u*k,v*k),m=TE[1],gr=m<.33?ruido(u*k*r0*G[0],v*k*r0*G[1],GR)*gp*(1-3*m)*(.5+.5*rampa(q2,0,.5))*Math.min(1,z*1.8):0,
+      e=Math.max(-.8,Math.min(.85,e0+gr*G[2])),hv=H[i0-pa*w-pa]||0,hh=H[i0]=TE[2]+1+gr*G[3],
       ds=u*sx+v*sy+z*sz,re=hv?Math.max(-.42,Math.min(.34,(hh-hv)*R/pa*.5)):0,dt=ds+re*.8;
     let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b)*(1+re*.4),d2=ds>0?ds*ds:0,d4=d2*d2,s=d4*d4*d2*40;
     for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom((a+(tc[i]-a)*m)*f+p*1.2*b+s)}
@@ -2718,7 +2724,7 @@ function skin(p){
   const R0=rad(p),chefe=ehChefe(p),key=p.o+'|'+Math.round(R0)+chefe;
   if(p.sk&&p.sk.key===key)return p.sk.c;
   const c=document.createElement('canvas');c.width=c.height=Math.ceil(R0*2*DPR)+2;
-  esfera(c.getContext('2d'),c.width,R0*DPR,COL[p.o],terreno(p.skin,rng(p.seed)),TINTA[p.skin]);
+  esfera(c.getContext('2d'),c.width,R0*DPR,COL[p.o],terreno(p.skin,rng(p.seed)),TINTA[p.skin],GRAO[p.skin]);
   const an=!chefe&&temAnel(p);
   p.sk={key,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an)anel(q,R,p.tilt,true)})};
   return p.sk.c;

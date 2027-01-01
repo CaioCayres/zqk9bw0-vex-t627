@@ -1809,12 +1809,12 @@ let manchaC=null;
 function rock(g,x,y,s,rn,c){const n=9,rot=rn()*6,q=rn()*256,ac=.68+rn()*.32,ca=Math.cos(rot),sa=Math.sin(rot);g.beginPath();
   for(let i=0;i<n;i++){const a=i*6.283/n,u=Math.cos(a),v=Math.sin(a),r=s*(.55+.5*ruido(q+u*26,q+v*26)+rn()*.34),X0=u*r,Y0=v*r*ac;g[i?'lineTo':'moveTo'](x+X0*ca-Y0*sa,y+X0*sa+Y0*ca)}g.closePath();
   const gr=g.createLinearGradient(x-s,y-s,x+s,y+s);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);
-  g.fillStyle=gr;g.fill();g.save();g.translate(q,q*1.7);g.scale(.4,.4);g.fillStyle=manchaC;g.fill();g.restore();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=.8;g.stroke();
+  g.fillStyle=gr;g.fill();g.save();g.translate(q,q*1.7);g.scale(.4,.4);g.fillStyle=manchaC;g.fill();g.restore();const bo=g.createLinearGradient(x-s*.7,y-s*.7,x+s*.7,y+s*.7);bo.addColorStop(0,'rgba(255,246,228,.6)');bo.addColorStop(.45,'rgba(0,0,0,.25)');bo.addColorStop(1,'rgba(0,0,0,.6)');g.strokeStyle=bo;g.lineWidth=.8;g.stroke();
   if(s>S*.009)for(let i=0;i<2;i++){const r=s*(.14+rn()*.14),a=rn()*6.28,X0=x+Math.cos(a)*s*.38,Y0=y+Math.sin(a)*s*.32;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(X0,Y0,r,0,7);g.fill();
     g.strokeStyle=c[0];g.globalAlpha=.45;g.lineWidth=.7;g.beginPath();g.arc(X0,Y0,r,.1,1.6);g.stroke();g.globalAlpha=1}}
 function renderBelts(){if(!belts.length||!W){beltC=null;return}
   const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.scale(DPR,DPR);
-  if(!manchaC){const m=document.createElement('canvas');m.width=m.height=256;const q=m.getContext('2d'),im=q.createImageData(256,256);RU.forEach((v,i)=>im.data[i*4+3]=rampa(v,.42,.72)*85);q.putImageData(im,0,0);manchaC=g.createPattern(m,'repeat')}
+  if(!manchaC){const m=document.createElement('canvas');m.width=m.height=256;const q=m.getContext('2d'),im=q.createImageData(256,256);RU.forEach((v,i)=>{const e=RU[(i+3*256+3)&65535]-v;im.data.fill(e>0?255:0,i*4,i*4+3);im.data[i*4+3]=Math.min(150,Math.abs(e)*(e>0?520:900))});q.putImageData(im,0,0);manchaC=g.createPattern(m,'repeat')}
   const rn=rng((cur&&cur.seed||0)+777),tp=rn()*4|0;
   const T=thick();g.lineCap='round';
   for(const b of belts){const[x1,y1,x2,y2]=bpx(b),L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
@@ -2675,29 +2675,31 @@ const halo=c=>haloC[c]||(haloC[c]=spr(160,g=>{const q=g.createRadialGradient(0,0
   q.addColorStop(0,hexA(c,.9));q.addColorStop(.1,hexA(c,.5));q.addColorStop(.38,hexA(c,.16));q.addColorStop(1,hexA(c,0));g.fillStyle=q;g.fillRect(-80,-80,160,160);
   const l=g.createLinearGradient(-50,-54,50,54);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,.5)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(-80,-80,160,160)}));
 function aro(c){if(aroC[c])return aroC[c];const l=X.createLinearGradient(-.68,-.73,.68,.73);l.addColorStop(0,'#fff');l.addColorStop(.22,c);l.addColorStop(1,hexA(c,.55));return aroC[c]=l}
-/* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono e quanto entra da sua segunda cor (TE[1]) */
-const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26]},TE=[0,0];
+/* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono quanto entra da sua segunda cor (TE[1]) e a altura do chão em raios (TE[2]) */
+const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26]},TE=[0,0,0];
 function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),linha=(n,l)=>{const d=1-Math.abs(n-.5)/l;return d>0?d:0};
   if(k==='gas'||k==='tempestade'){const n=52+rn()*40,sx=rn()*.9-.45,sy=rn()*.7-.25,olho=k==='tempestade';
     return(x,y)=>{let e=0,d=0;if(olho){const a=(x-sx)/.42,b=(y-sy)/.24;d=a*a+b*b;e=d<2.4?1-d/2.4:0;if(e){const g=e*e*4.5,c=Math.cos(g),s=Math.sin(g);x=sx+(a*c-b*s)*.42;y=sy+(a*s+b*c)*.24}}
       const v=y+(N(x*44,y*44)-.5)*.26;const b=N(x*9+70,v*n);let s=(rampa(b,.32,.68)-.5)*.72+(b-.5)*.5+(N(x*30,v*210)-.5)*.55;
-      if(e)s=s*(1-e*.6)+.62*e*linha(.5+(d-.8)*.5,.5)-.6*Math.max(0,1-d*3);return s}}
+      if(e)s=s*(1-e*.6)+.62*e*linha(.5+(d-.8)*.5,.5)-.6*Math.max(0,1-d*3);TE[2]=s*.035;return s}}
   if(k==='rocha'){const C=Array.from({length:9},(_,i)=>{const a=i*2.4+rn(),d=Math.sqrt((i+.3+rn()*.5)/9)*.95;return[Math.cos(a)*d,Math.sin(a)*d,.1+rn()*rn()*.2]});
-    return(x,y)=>{const h=N(x*50,y*50);let s=(h-.5)*.8+(N(x*150,y*150)-.5)*.34;
-      for(const[cx,cy,r]of C){const a=x-cx,b=y-cy,q=(a*a+b*b)/(r*r);if(q<1.9){const d=Math.sqrt(q)+(h-.5)*.3;s+=.4*linha(.5+(d-1)*.5,.13)-.42*rampa(1-d,.02,.3)}}return s}}
+    return(x,y)=>{const h=N(x*50,y*50),f=N(x*150,y*150)-.5;let s=(h-.5)*.6+f*.2,H=h*.2+f*.04;
+      for(const[cx,cy,r]of C){const a=x-cx,b=y-cy,q=(a*a+b*b)/(r*r);if(q<1.9){const d=Math.sqrt(q)+(h-.5)*.3;const b0=linha(.5+(d-1)*.5,.14),p=rampa(1-d,-.02,.4);s+=.16*b0-.32*p;H+=r*(.1*b0-.34*p)}}TE[2]=H;return s}}
   if(k==='oceano'){const nv=.5+rn()*.09;
-    return(x,y)=>{const w=N(x*30+60,y*30)*26,h=N(x*48+w,y*48+w),t=rampa(h,nv,nv+.035),nu=rampa(N(x*30+150+w,y*90+30),.44,.66)*.74;TE[1]=(1-t)*(1-nu)*.34;
-      const s=-.34*(1-t)+(h-nv)*.9*(1-t)+t*(.12+(N(x*120,y*120)-.5)*.75)+.3*linha(.5+(h-nv)*4,.12);return s+(.9-s)*nu}}
-  if(k==='lava')return(x,y)=>{const w=N(x*36+40,y*36)*40,n=N(x*58+w,y*58+w),f=linha(n,.03),g=linha(n,.1),f2=linha(N(x*110+99,y*110+w),.028)*.45;TE[1]=Math.min(.95,Math.max(f*1.35,f2)+g*g*.14);return-.5+N(x*90,y*90)*.5};
-  if(k==='gelo')return(x,y)=>{const h=N(x*46,y*46),w=h*30,c=rampa(Math.abs(y)+(h-.5)*.5,.62,.74);TE[1]=(1-c)*Math.min(.6,linha(N(x*62+w,y*40+w+80),.05)*1.1+rampa(h,.5,.8)*.16);
-    const s=.16+(h-.5)*.5+(N(x*120,y*120)-.5)*.4;return s+(.84-s)*c};
-  return(x,y)=>{const w=N(x*40,y*40)-.5,l=N(x*34+120,y*34+60);const v=linha(N(x*50+30,y*26+w*50),.045);TE[1]=.22*rampa(l,.48,.72)+.3*v;return w*1.1+Math.sin((y+w*.6)*26+x*4)*.2*(1-.8*rampa(l,.45,.65))+.08-v*.3}}
-/* pinta o terreno numa esfera de raio R (pixels): borda comprimida, lado escuro macio e atmosfera fina */
-function esfera(g,w,R,c,T,tc=[0,0,0]){const o=g.createImageData(w,w),d=o.data,h=w/2,n=parseInt(c.slice(1),16),C=[n>>16&255,n>>8&255,n&255],[sx,sy,sz]=SOL,
+    return(x,y)=>{const w=N(x*30+60,y*30)*26,h=N(x*48+w,y*48+w),t=rampa(h,nv,nv+.035),nu=rampa(N(x*30+150+w,y*90+30),.44,.66)*.74;f=N(x*120,y*120)-.5;TE[1]=(1-t)*(1-nu)*.34;TE[2]=t*(.03+(h-nv)*.3+f*.07)*(1-nu)+nu*.07;
+      const s=-.34*(1-t)+(h-nv)*.9*(1-t)+t*(.12+f*.5)+.3*linha(.5+(h-nv)*4,.12);return s+(.9-s)*nu}}
+  if(k==='lava')return(x,y)=>{const w=N(x*36+40,y*36)*40,n=N(x*58+w,y*58+w),f=linha(n,.03),g=linha(n,.1),f2=linha(N(x*110+99,y*110+w),.028)*.45;TE[1]=Math.min(.95,Math.max(f*1.35,f2)+g*g*.14);const q=N(x*90,y*90);TE[2]=q*.1-.05*Math.max(g,f2);return-.5+q*.42};
+  if(k==='gelo')return(x,y)=>{const h=N(x*46,y*46),w=h*30,c=rampa(Math.abs(y)+(h-.5)*.5,.62,.74);v=linha(N(x*62+w,y*40+w+80),.05),f=N(x*120,y*120)-.5;TE[1]=(1-c)*Math.min(.6,v*1.1+rampa(h,.5,.8)*.16);TE[2]=c*.05+h*.14+f*.05-v*(1-c)*.05;
+    const s=.16+(h-.5)*.4+f*.24;return s+(.84-s)*c};
+  return(x,y)=>{const w=N(x*40,y*40)-.5,l=N(x*34+120,y*34+60);const v=linha(N(x*50+30,y*26+w*50),.045);const q=Math.sin((y+w*.6)*26+x*4)*(1-.8*rampa(l,.45,.65));TE[1]=.22*rampa(l,.48,.72)+.3*v;TE[2]=w*.14+q*.011-v*.045;return w*.9+q*.1+.08-v*.2}}
+/* pinta o terreno numa esfera de raio R (pixels): borda comprimida, lado escuro macio e atmosfera fina.
+   A altura é comparada com a do ponto vizinho no lado da luz: quem sobe de costas para ela escurece, quem encara clareia */
+function esfera(g,w,R,c,T,tc=[0,0,0]){const o=g.createImageData(w,w),d=o.data,h=w/2,H=new Float32Array(w*w),pa=Math.max(1,Math.round(R/26)),n=parseInt(c.slice(1),16),C=[n>>16&255,n>>8&255,n&255],[sx,sy,sz]=SOL,
     tom=e=>e<170?e:170+85*(e-170)/(e-85);/* segura o branco: o claro não estoura */
   for(let y=0;y<w;y++){const v=(y+.5-h)/R;for(let x=0;x<w;x++){const u=(x+.5-h)/R,q2=u*u+v*v,al=(1-Math.sqrt(q2))*R+.5;if(al<=0)continue;
-    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,j=(y*w+x)*4,dt=u*sx+v*sy+z*sz;TE[1]=0;const e=Math.max(-.8,Math.min(.85,T(u*k,v*k))),m=TE[1];
-    let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b),d2=dt>0?dt*dt:0,d4=d2*d2,s=d4*d4*d2*40;
+    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;const e=Math.max(-.8,Math.min(.85,T(u*k,v*k))),m=TE[1],hv=H[i0-pa*w-pa]||0,hh=H[i0]=TE[2]+1,
+      ds=u*sx+v*sy+z*sz,re=hv?Math.max(-.42,Math.min(.34,(hh-hv)*R/pa*.5)):0,dt=ds+re*.8;
+    let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b)*(1+re*.4),d2=ds>0?ds*ds:0,d4=d2*d2,s=d4*d4*d2*40;
     for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom((a+(tc[i]-a)*m)*f+p*1.2*b+s)}
     d[j+3]=al<1?al*255:255}}
   g.putImageData(o,0,0)}
@@ -2996,7 +2998,7 @@ function hullArt(g,k,s,c){const H=HULL[k],u=g===X&&save.lowFx?.1:((performance.n
   const R=d<=14?14:d<=22?22:34,i=u*H.n|0,key=k+R+c+i,m=hullF[key]||(hullF[key]=spr(Math.ceil(R*3.5),q=>H.f(q,R,c,i/H.n))),h=m.width/2*s/R;g.drawImage(m,-h,-h,h*2,h*2)}
 /* casco com volume: a luz é fixa no mundo, então cada casco tem uma folha 4x4 com as 16 direções de voo já iluminadas.
    g já chega girado em a; no máximo uma folha nova por quadro, e até lá vale o casco simples */
-const navC={};let navNew=0;
+const navC={};let skNew=0,navNew=0;
 function nave(g,st,s,c,a){if(HULL[st])return hull(g,st,s,c);
   const d=s*(g===X?DPR*cam.z:2),R=d<=10?10:d<=18?18:d<=30?30:48,i=(Math.round(a/TAU*16)%16+16)%16,w=Math.ceil(R*3.1),k=st+c+R;let m=navC[k];
   if(!m){if(g===X&&navNew++)return hull(g,st,s,c);m=navC[k]=folha(st,c,R,w)}
@@ -3064,7 +3066,8 @@ function planetDraw(p,hi,t){
   const fl=save.lowFx?0:p.flash||0;
   const pk=p.o===1?save.eq.planet:'none',gh=r*((ehChefe(p)?2.7:2.15)+(hi?.35:0)+fl*.9);
   X.globalAlpha=Math.min(1,(p.o?.85:.4)+(hi?.15:0)+fl);X.drawImage(halo(c),x-gh,y-gh,gh*2,gh*2);X.globalAlpha=1;
-  if(ART[pk]){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}else{const k=skin(p),h=k.width/2/DPR;X.drawImage(k,x-h,y-h,h*2,h*2)}
+  /* ao abrir a fase, no máximo 8 pinturas por quadro: os outros planetas esperam lisos por um instante */
+  if(ART[pk]||!p.sk&&skNew++>7){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}else{const k=skin(p),h=k.width/2/DPR;X.drawImage(k,x-h,y-h,h*2,h*2)}
   if(pk!=='none')planetSkin(X,pk,x,y,r,ART[pk]?t+(p.seed||0)%60:t);
   if(fl>0){X.globalCompositeOperation='lighter';X.fillStyle=hexA(c,fl*.7);X.beginPath();X.arc(x,y,r,0,7);X.fill();
     X.fillStyle=`rgba(255,255,255,${fl*.35})`;X.beginPath();X.arc(x,y,r*(.6+.4*fl),0,7);X.fill();X.globalCompositeOperation='source-over'}
@@ -3179,7 +3182,7 @@ function labelsDraw(){if(!labs.length)return;const fz=Math.max(12,11*UIK()/cam.z
 function arrowTo(ax,ay,bx,by,r){const a=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(a)*(r+10),ey=by-Math.sin(a)*(r+10);
   X.beginPath();X.moveTo(ex,ey);X.lineTo(ex-Math.cos(a-.5)*11,ey-Math.sin(a-.5)*11);X.lineTo(ex-Math.cos(a+.5)*11,ey-Math.sin(a+.5)*11);X.closePath();X.fill()}
 function draw(t){
-  navNew=0;scrT();
+  navNew=skNew=0;scrT();
   if(bg)X.drawImage(bg,0,0,VW,VH);else{X.fillStyle='#070b18';X.fillRect(0,0,VW,VH)}
   X.fillStyle='#fff';for(const s of tw){X.globalAlpha=.25+.75*Math.abs(Math.sin(t*.8+s.ph));X.fillRect(s.x,s.y,s.s,s.s)}X.globalAlpha=1;
   camT();

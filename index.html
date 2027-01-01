@@ -2639,14 +2639,40 @@ function update(rdt){
 
 /* desenho */
 function shade(h,m){const n=parseInt(h.slice(1),16);return `rgb(${(n>>16&255)*m|0},${(n>>8&255)*m|0},${(n&255)*m|0})`}
+/* luz única do jogo: vem do alto à esquerda, a mesma dos cinturões e das pinturas */
+const SOL=[-.56,-.6,.57];
+/* halo e contorno de cada cor: pintados uma vez, mais fortes no lado da luz */
+const haloC={},aroC={};
+const halo=c=>haloC[c]||(haloC[c]=spr(160,g=>{const q=g.createRadialGradient(0,0,36,0,0,80);
+  q.addColorStop(0,hexA(c,.9));q.addColorStop(.1,hexA(c,.5));q.addColorStop(.38,hexA(c,.16));q.addColorStop(1,hexA(c,0));g.fillStyle=q;g.fillRect(-80,-80,160,160);
+  const l=g.createLinearGradient(-50,-54,50,54);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,.5)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(-80,-80,160,160)}));
+function aro(c){if(aroC[c])return aroC[c];const l=X.createLinearGradient(-.68,-.73,.68,.73);l.addColorStop(0,'#fff');l.addColorStop(.22,c);l.addColorStop(1,hexA(c,.55));return aroC[c]=l}
+/* enrola a textura plana g (raio R, em pixels) numa esfera: borda comprimida, lado escuro macio e atmosfera fina */
+function esfera(g,w,R,c){const a=g.getImageData(0,0,w,w).data,o=g.createImageData(w,w),d=o.data,h=w/2,n=parseInt(c.slice(1),16),ar=(n>>16&255)*1.2,ag=(n>>8&255)*1.2,ab=(n&255)*1.2,[sx,sy,sz]=SOL,
+    tom=e=>e<170?e:170+85*(e-170)/(e-85);/* segura o branco: o claro não estoura */
+  for(let y=0;y<w;y++){const v=(y+.5-h)/R;for(let x=0;x<w;x++){const u=(x+.5-h)/R,q2=u*u+v*v,q=Math.sqrt(q2),al=(1-q)*R+.5;if(al<=0)continue;
+    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=(.637+.11*q2+.253*q4*q4)*R,i=((h+v*k|0)*w+(h+u*k|0))*4,j=(y*w+x)*4,dt=u*sx+v*sy+z*sz;
+    let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b),d2=dt>0?dt*dt:0,d4=d2*d2,s=d4*d4*d2*40;
+    d[j]=tom(a[i]*f+ar*b+s);d[j+1]=tom(a[i+1]*f+ag*b+s);d[j+2]=tom(a[i+2]*f+ab*b+s);d[j+3]=al<1?al*255:255}}
+  g.putImageData(o,0,0)}
+const ehChefe=p=>!!(cur&&cur.boss&&p===planets[1]&&p.o===2);
+/* anéis só nos gigantes gasosos comuns: o relé já usa uma órbita fina como símbolo */
+const temAnel=p=>p.k==='n'&&p.r>=.045&&!(cur&&cur.boss&&p===planets[1])&&(p.skin==='gas'||p.skin==='tempestade')&&p.seed%5<3;
+/* metade de trás ou da frente do anel de poeira, com a luz caindo para o lado escuro */
+function anel(g,R,tilt,front){g.save();g.rotate(tilt);for(const[k,w,a]of[[1.36,.1,.34],[1.55,.2,.62],[1.79,.13,.4]]){
+    const l=g.createLinearGradient(-R*k,-R*.4,R*k,R*.4);l.addColorStop(0,`rgba(255,238,212,${a})`);l.addColorStop(.55,`rgba(196,176,156,${a*.8})`);l.addColorStop(1,`rgba(96,84,84,${a*.55})`);
+    g.strokeStyle=l;g.lineWidth=R*w*.62;g.beginPath();g.ellipse(0,0,R*k,R*k*.27,0,front?0:Math.PI,front?Math.PI:TAU);g.stroke()}g.restore()}
+/* coroa de espinhos facetados atrás do planeta do chefe: cada face recebe a luz conforme o lado para onde olha */
+function espinhos(g,R,c){const n=12;for(let i=0;i<n;i++){const a=i*TAU/n+.13,L=R*(i%2?1.22:1.4);for(const k of[-1,1]){const b=a+k*.17,nx=Math.cos(a+k*1.2),ny=Math.sin(a+k*1.2),l=Math.max(0,-.1+nx*SOL[0]+ny*SOL[1]);
+    g.fillStyle=shade(c,.34+1.05*l);g.beginPath();g.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.lineTo(Math.cos(b)*R*.95,Math.sin(b)*R*.95);g.closePath();g.fill()}}}
 /* skin de cada planeta: textura própria tingida pela cor do dono, guardada em cache */
 function skin(p){
-  const R0=rad(p),key=p.o+'|'+Math.round(R0);
+  const R0=rad(p),chefe=ehChefe(p),key=p.o+'|'+Math.round(R0)+chefe;
   if(p.sk&&p.sk.key===key)return p.sk.c;
   let a=p.seed>>>0;const rn=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const c=document.createElement('canvas');c.width=c.height=Math.ceil(R0*2*DPR)+2;
-  const g=c.getContext('2d');g.scale(DPR,DPR);g.translate(R0+.5,R0+.5);
-  g.beginPath();g.arc(0,0,R0,0,7);g.clip();g.fillStyle=COL[p.o];g.fillRect(-R0,-R0,R0*2,R0*2);
+  const g=c.getContext('2d',{willReadFrequently:true});g.translate(c.width/2,c.width/2);g.scale(DPR,DPR);
+  g.fillStyle=COL[p.o];g.fillRect(-R0-2,-R0-2,R0*2+4,R0*2+4);
   const dk=v=>`rgba(0,0,0,${v})`,lt=v=>`rgba(255,255,255,${v})`;
   const bands=(n,amp,op)=>{for(let i=0;i<n;i++){const y0=-R0+(i+rn()*.6)*(R0*2/n),h=R0*2/n*(.35+rn()*.5),f=2+rn()*4,ph=rn()*6;
     g.fillStyle=rn()<.5?dk(op*(.6+rn())):lt(op*(.5+rn()*.8));g.beginPath();g.moveTo(-R0,y0);
@@ -2671,14 +2697,10 @@ function skin(p){
       g.strokeStyle=lt(.35);g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();const y=(rn()*1.4-.7)*R0;g.moveTo(-R0,y);g.lineTo(R0,y+(rn()-.5)*R0*.6);g.stroke()}break;
     case 'deserto':bands(4,.12,.1);for(let i=0;i<5;i++)blob((rn()*2-1)*R0*.7,(rn()*2-1)*R0*.7,R0*.3,dk(.12));break;
   }
-  const sh=g.createRadialGradient(-R0*.42,-R0*.42,R0*.04,0,0,R0*1.04);
-  sh.addColorStop(0,lt(.52));sh.addColorStop(.38,lt(.06));sh.addColorStop(.76,dk(.34));sh.addColorStop(1,dk(.78));
-  g.fillStyle=sh;g.fillRect(-R0,-R0,R0*2,R0*2);
-  /* sutil brilho atmosférico na borda (rim-light) */
-  const rim=g.createRadialGradient(0,0,R0*.76,0,0,R0);
-  rim.addColorStop(0,'rgba(255,255,255,0)');rim.addColorStop(1,'rgba(255,255,255,.22)');
-  g.fillStyle=rim;g.fillRect(-R0,-R0,R0*2,R0*2);
-  p.sk={key,c};return c;
+  esfera(g,c.width,R0*DPR,COL[p.o]);
+  const an=!chefe&&temAnel(p);
+  p.sk={key,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an)anel(q,R,p.tilt,true)})};
+  return p.sk.c;
 }
 /* ===== visual refinado: cascos vetoriais detalhados (zero triângulo simples) + sets por facção ===== */
 function hull(g,st,s,c){
@@ -2953,6 +2975,19 @@ function artDraw(g,k,x,y,r,t){const A=ART[k],u=g===X&&save.lowFx?.12:((t/ART_S[k
 function hullArt(g,k,s,c){const H=HULL[k],u=g===X&&save.lowFx?.1:((performance.now()/1000*HULL_S[k]+hullPh)%1+1)%1,z=g===X?DPR*cam.z:0,d=s*z;
   if(!z||d>34){H.f(g,s,c,u);return}
   const R=d<=14?14:d<=22?22:34,i=u*H.n|0,key=k+R+c+i,m=hullF[key]||(hullF[key]=spr(Math.ceil(R*3.5),q=>H.f(q,R,c,i/H.n))),h=m.width/2*s/R;g.drawImage(m,-h,-h,h*2,h*2)}
+/* casco com volume: a luz é fixa no mundo, então cada casco tem uma folha 4x4 com as 16 direções de voo já iluminadas.
+   g já chega girado em a; no máximo uma folha nova por quadro, e até lá vale o casco simples */
+const navC={};let navNew=0;
+function nave(g,st,s,c,a){if(HULL[st])return hull(g,st,s,c);
+  const d=s*(g===X?DPR*cam.z:2),R=d<=10?10:d<=18?18:d<=30?30:48,i=(Math.round(a/TAU*16)%16+16)%16,w=Math.ceil(R*3.1),k=st+c+R;let m=navC[k];
+  if(!m){if(g===X&&navNew++)return hull(g,st,s,c);m=navC[k]=folha(st,c,R,w)}
+  const h=w/2*s/R;g.rotate(-i*TAU/16);g.drawImage(m,i%4*w,(i>>2)*w,w,w,-h,-h,h*2,h*2)}
+function folha(st,c,R,w){const W=w*4,o=-W/2,e=Math.max(1,R*.1),cada=(q,f)=>{for(let i=0;i<16;i++){q.save();q.translate(o+(i%4+.5)*w,o+((i>>2)+.5)*w);f(i);q.restore()}},
+    base=spr(W,q=>cada(q,i=>{q.rotate(i*TAU/16);hull(q,st,R,c)})),
+    cor=(k,f)=>spr(W,q=>{q.drawImage(base,o,o);if(k){q.globalCompositeOperation='destination-out';q.drawImage(base,o+k,o+k)}q.globalCompositeOperation='source-in';q.fillStyle=f;q.fillRect(o,o,W,W)});
+  return spr(W,q=>{const sil=cor(0,'rgba(3,6,18,.5)');for(let k=0;k<8;k++)q.drawImage(sil,o+Math.cos(k*TAU/8)*e,o+Math.sin(k*TAU/8)*e);q.drawImage(base,o,o);
+    q.globalCompositeOperation='source-atop';const l=q.createLinearGradient(-R*.7,-R*.75,R*.7,R*.75);l.addColorStop(0,'rgba(255,255,255,.34)');l.addColorStop(.45,'rgba(255,255,255,0)');l.addColorStop(1,'rgba(2,5,20,.5)');
+    q.fillStyle=l;cada(q,()=>q.fillRect(-w/2,-w/2,w,w));q.drawImage(cor(e*.9,'rgba(255,255,255,.5)'),o,o);q.drawImage(cor(-e*.9,'rgba(2,5,20,.42)'),o,o)})}
 function planetSkin(g,k,x,y,r,t){if(ART[k])return artDraw(g,k,x,y,r,t);g.save();
   if(/^boss[0-6]$/.test(k)){
     const i=Number(k[4]);g.strokeStyle=sectors[i][0];g.lineWidth=Math.max(2,r*.15);g.shadowBlur=8;g.shadowColor=g.strokeStyle;
@@ -2991,7 +3026,7 @@ function crown(x,y,s){X.fillStyle='#ffc940';X.shadowColor='#ffc940';X.shadowBlur
 const orbitN=t=>t<1?0:t<8?2:t<20?4:t<40?6:t<70?9:t<110?12:16;
 function mini(x,y,a,c,s,al,st){const z=cam.z,co=Math.cos(a)*DPR*z,si=Math.sin(a)*DPR*z;X.setTransform(co,si,-si,co,(x*z+cam.ox)*DPR,(y*z+cam.oy)*DPR);X.globalAlpha=al;
   hullPh=(x+y)*.006;if(!HULL[st]){X.fillStyle=c;X.fillRect(-s*1.05,-s*.14,s*.48,s*.28)}
-  hull(X,st||'std',s*.92,c)}
+  nave(X,st||'std',s*.92,c,a)}
 function orbit(p,t,front){
   const k=orbitN(p.t);if(!k)return;
   const x=px(p),y=py(p),ro=rad(p)+11,ct=Math.cos(p.tilt),st=Math.sin(p.tilt),c=COL[p.o],s=Math.max(4.5,S*.011);
@@ -3008,12 +3043,13 @@ function planetDraw(p,hi,t){
   if(p.k==='rele'){X.strokeStyle=c;X.globalAlpha=.5;X.lineWidth=2;X.beginPath();X.ellipse(x,y,r*1.75,r*.45,-.35,Math.PI,Math.PI*2);X.stroke();X.globalAlpha=1}
   if(!save.lowFx&&!hid)orbit(p,t,false);
   const fl=save.lowFx?0:p.flash||0;
-  X.save();X.shadowColor=c;X.shadowBlur=(hi?34:p.o?22:8)+fl*45;X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.restore();
-  const pk=p.o===1?save.eq.planet:'none';if(!ART[pk])X.drawImage(skin(p),x-r-.5,y-r-.5,r*2+1,r*2+1);
+  const pk=p.o===1?save.eq.planet:'none',gh=r*((ehChefe(p)?2.7:2.15)+(hi?.35:0)+fl*.9);
+  X.globalAlpha=Math.min(1,(p.o?.85:.4)+(hi?.15:0)+fl);X.drawImage(halo(c),x-gh,y-gh,gh*2,gh*2);X.globalAlpha=1;
+  if(ART[pk]){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}else{const k=skin(p),h=k.width/2/DPR;X.drawImage(k,x-h,y-h,h*2,h*2)}
   if(pk!=='none')planetSkin(X,pk,x,y,r,ART[pk]?t+(p.seed||0)%60:t);
   if(fl>0){X.globalCompositeOperation='lighter';X.fillStyle=hexA(c,fl*.7);X.beginPath();X.arc(x,y,r,0,7);X.fill();
     X.fillStyle=`rgba(255,255,255,${fl*.35})`;X.beginPath();X.arc(x,y,r*(.6+.4*fl),0,7);X.fill();X.globalCompositeOperation='source-over'}
-  X.strokeStyle=c;X.lineWidth=2;X.globalAlpha=.85;X.beginPath();X.arc(x,y,r,0,7);X.stroke();X.globalAlpha=1;
+  X.save();X.translate(x,y);X.scale(r,r);X.strokeStyle=aro(c);X.lineWidth=1.7/r;X.globalAlpha=.9;X.beginPath();X.arc(0,0,1,0,7);X.stroke();X.restore();
   if(p.frozenT>0){X.save();X.beginPath();X.arc(x,y,r,0,7);X.clip();X.fillStyle='rgba(190,240,255,.38)';X.fillRect(x-r,y-r,2*r,2*r);
     X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=1.2;for(let i=0;i<6;i++){const a=i*1.047+.3;X.beginPath();X.moveTo(x,y);X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);X.stroke();
       X.beginPath();X.moveTo(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55);X.lineTo(x+Math.cos(a+.35)*r*.75,y+Math.sin(a+.35)*r*.75);X.stroke()}X.restore();
@@ -3086,7 +3122,7 @@ function flame(g,s,k){if(WAKE[k])return WAKE[k](g,s,performance.now()/1000+hullP
   const fg=g.createLinearGradient(-s*.5,0,-s*.5-fl,0);fg.addColorStop(0,c?c[0]:'rgba(255,240,200,.95)');fg.addColorStop(1,c?c[1]:'rgba(255,120,40,0)');
   g.fillStyle=fg;g.beginPath();g.moveTo(-s*.45,-s*.22);g.lineTo(-s*.5-fl,0);g.lineTo(-s*.45,s*.22);g.fill()}
 function ship(x,y,a,c,s,st,tk){
-  X.save();X.translate(x,y);X.rotate(a);hullPh=(x+y)*.006;if(tk!==0&&!(tk==='std'&&HULL[st]))flame(X,s,tk);hull(X,st||'std',s,c);X.restore();
+  X.save();X.translate(x,y);X.rotate(a);hullPh=(x+y)*.006;if(tk!==0&&!(tk==='std'&&HULL[st]))flame(X,s,tk);nave(X,st||'std',s,c,a);X.restore();
 }
 function fleetDraw(f,t){
   const ang=fang(f),ca=Math.cos(ang),sa=Math.sin(ang);
@@ -3124,7 +3160,7 @@ function labelsDraw(){if(!labs.length)return;const fz=Math.max(12,11*UIK()/cam.z
 function arrowTo(ax,ay,bx,by,r){const a=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(a)*(r+10),ey=by-Math.sin(a)*(r+10);
   X.beginPath();X.moveTo(ex,ey);X.lineTo(ex-Math.cos(a-.5)*11,ey-Math.sin(a-.5)*11);X.lineTo(ex-Math.cos(a+.5)*11,ey-Math.sin(a+.5)*11);X.closePath();X.fill()}
 function draw(t){
-  scrT();
+  navNew=0;scrT();
   if(bg)X.drawImage(bg,0,0,VW,VH);else{X.fillStyle='#070b18';X.fillRect(0,0,VW,VH)}
   X.fillStyle='#fff';for(const s of tw){X.globalAlpha=.25+.75*Math.abs(Math.sin(t*.8+s.ph));X.fillRect(s.x,s.y,s.s,s.s)}X.globalAlpha=1;
   camT();
@@ -3858,7 +3894,7 @@ function collection(tab){if(tab==='ach')return missionsScreen('ach');colTab=tab|
 /* frota em órbita: metade passa por trás do planeta, metade pela frente */
 function ringFleet(g,x,y,rx,ry,tilt,s,t,n,shipK,trailK,front){for(let i=0;i<n;i++){const a=t*.55-i*.42,sn=Math.sin(a);if((sn>=0)!==front)continue;
     const c=Math.cos(tilt),q=Math.sin(tilt),ex=Math.cos(a)*rx,ey=sn*ry,dx=-sn*rx,dy=Math.cos(a)*ry,z=.82+.2*sn;
-    g.save();g.translate(x+ex*c-ey*q,y+ex*q+ey*c);g.rotate(Math.atan2(dx*q+dy*c,dx*c-dy*q));hullPh=i*.27;if(!front)g.globalAlpha=.75;if(WAKE[trailK]||!HULL[shipK])flame(g,s*z,trailK);hull(g,shipK,s*z,'#3ec6ff');g.restore()}hullPh=0}
+    g.save();g.translate(x+ex*c-ey*q,y+ex*q+ey*c);const a2=Math.atan2(dx*q+dy*c,dx*c-dy*q);g.rotate(a2);hullPh=i*.27;if(!front)g.globalAlpha=.75;if(WAKE[trailK]||!HULL[shipK])flame(g,s*z,trailK);nave(g,shipK,s*z,'#3ec6ff',a2);g.restore()}hullPh=0}
 function setScene(g,w,h,S,t){g.globalAlpha=1;g.fillStyle='#070b1f';g.fillRect(0,0,w,h);
   for(const[c,x,y,R]of[[S.bg[0],w*.12,h*.1,w*.6],[S.bg[1],w*.95,h*.95,w*.6]]){const q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,c+'cc');q.addColorStop(1,c+'00');g.fillStyle=q;g.fillRect(0,0,w,h)}
   g.fillStyle='#fff';for(let i=0;i<46;i++){g.globalAlpha=.25+.5*Math.abs(Math.sin(t*.7+i*1.7));const z=i%7?1:2;g.fillRect((i*97.3)%w,(i*i*13.7+i*31)%h,z,z)}g.globalAlpha=1;
@@ -3877,7 +3913,7 @@ function drawPreviews(){cancelAnimationFrame(colAnim);const cs=[...document.quer
     for(const c of cs){const g=c.getContext('2d');hullPh=0;if(c.dataset.type==='set'){const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)continue;const w=Math.round(b.width*2),h=Math.round(b.height*2);if(c.width!==w){c.width=w;c.height=h}g.setTransform(2,0,0,2,0,0);setScene(g,b.width,b.height,SETS[c.dataset.k],save.lowFx?2:t);continue}
       g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,72,48);
       if(c.dataset.type!=='planet'){const tr=c.dataset.type==='trail',hk=tr?save.eq.ship:c.dataset.k,fk=tr?c.dataset.k:save.eq.trail;for(let i=2;i>=0;i--){const x=44-(i?15:0),y=24+(i?(i%2?1:-1)*11:0)+Math.sin(t*3+i)*1.3;
-          g.save();g.translate(x,y);hullPh=i*.3;if(tr||!HULL[hk]||fk!=='std')flame(g,i?7:9,fk);hull(g,hk,i?7:9,'#3ec6ff');g.restore()}}
+          g.save();g.translate(x,y);hullPh=i*.3;if(tr||!HULL[hk]||fk!=='std')flame(g,i?7:9,fk);nave(g,hk,i?7:9,'#3ec6ff',0);g.restore()}}
       else{const x=36,y=24,r=15;g.save();g.shadowColor='#3ec6ff';g.shadowBlur=10;const gr=g.createRadialGradient(x-5,y-5,2,x,y,r);
         gr.addColorStop(0,'#bff0ff');gr.addColorStop(.3,'#3ec6ff');gr.addColorStop(1,'#0a2a3d');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore();
         planetSkin(g,c.dataset.k,x,y,r,t)}}

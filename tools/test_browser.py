@@ -155,7 +155,7 @@ window.at2=p=>{const q=toScr(px(p),py(p)),r=C.getBoundingClientRect();return{x:q
 window.st=()=>{draw(0);const r=C.getBoundingClientRect(),u=upBox&&toScr(upBox.x,upBox.y);
   return{sel:!!tapSel,lv:homeP().lv||0,fleets:fleets.length,ox:cam.ox,box:u&&{x:u.x+r.left,y:u.y+r.top,w:upBox.w*cam.z,h:upBox.h*cam.z}}};
 window.empty=()=>{const r=C.getBoundingClientRect();for(let y=60;y<VH-60;y+=8)for(let x=60;x<VW-60;x+=8)
-  if(planets.every(p=>{const q=toScr(px(p),py(p));return Math.hypot(q.x-x,q.y-y)>rad(p)*cam.z+45})&&!(upBox&&Math.hypot(toScr(upBox.x,upBox.y).x-x,toScr(upBox.x,upBox.y).y-y)<140))return{x:x+r.left,y:y+r.top}};
+  if(planets.every(p=>{const q=toScr(px(p),py(p));return Math.hypot(q.x-x,q.y-y)>rad(p)*cam.z+45})&&!(upBox&&Math.hypot(toScr(upBox.x,upBox.y).x-x,toScr(upBox.x,upBox.y).y-y)<upBox.w*cam.z/2+20))return{x:x+r.left,y:y+r.top}};
 window.wins=(coins,lvls)=>{save.coins=coins;for(const u of UPS)save.up[u.k]=lvls;brief(5);$('bStart').click();end(true);const b=$('eResearch');return{hidden:b.hidden,txt:b.textContent}};"""
 
 def clicks(page):

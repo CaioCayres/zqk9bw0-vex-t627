@@ -2677,10 +2677,11 @@ const halo=c=>haloC[c]||(haloC[c]=spr(160,g=>{const q=g.createRadialGradient(0,0
   q.addColorStop(0,hexA(c,.9));q.addColorStop(.1,hexA(c,.5));q.addColorStop(.38,hexA(c,.16));q.addColorStop(1,hexA(c,0));g.fillStyle=q;g.fillRect(-80,-80,160,160);
   const l=g.createLinearGradient(-50,-54,50,54);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,.5)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(-80,-80,160,160)}));
 function aro(c){if(aroC[c])return aroC[c];const l=X.createLinearGradient(-.68,-.73,.68,.73);l.addColorStop(0,'#fff');l.addColorStop(.22,c);l.addColorStop(1,hexA(c,.55));return aroC[c]=l}
-/* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono, quanto entra da sua segunda cor (TE[1]) e a altura do chão em raios (TE[2]) */
-const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26]},TE=[0,0,0];
-/* grão de cada tipo: quanto corre na horizontal e na vertical (pouco = risco comprido), força na cor e no relevo */
-const GRAO={gas:[.14,1.7,.44,0],tempestade:[.14,1.7,.44,0],rocha:[1.7,1.7,.34,.01],oceano:[1.7,1.7,.3,.008],lava:[1.7,1.7,.3,.009],gelo:[.3,1.7,.26,.006],deserto:[2.1,2.1,.4,.005]};
+/* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono, quanto entra da sua segunda cor (TE[1]) a altura do chão em raios (TE[2]) e quanto do brilho do material aparece ali (TE[3]) */
+const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26],metal:[104,114,134]},TE=[0,0,0,1];
+/* material de cada tipo: grão na horizontal e na vertical (pouco = risco comprido), força do grão na cor e no relevo,
+   brilho, aperto do brilho (alto = ponto pequeno) e luz própria da segunda cor */
+const MAT={gas:[.14,1.7,.44,0,34,7,0],tempestade:[.14,1.7,.44,0,34,7,0],rocha:[1.7,1.7,.34,.01,16,5,0],oceano:[1.7,1.7,.3,.008,215,20,0],lava:[1.7,1.7,.3,.009,22,8,.85],gelo:[.3,1.7,.26,.006,165,17,.35],deserto:[2.1,2.1,.4,.005,0,1,0],metal:[.1,2,0,0,235,11,0]};
 function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),linha=(n,l)=>{const d=1-Math.abs(n-.5)/l;return d>0?d:0};
   if(k==='gas'||k==='tempestade'){const n=52+rn()*40,sx=rn()*.9-.45,sy=rn()*.7-.25,olho=k==='tempestade';
     return(x,y)=>{let e=0,d=0;if(olho){const a=(x-sx)/.42,b=(y-sy)/.24;d=a*a+b*b;e=d<2.4?1-d/2.4:0;if(e){const g=e*e*4.5,c=Math.cos(g),s=Math.sin(g);x=sx+(a*c-b*s)*.42;y=sy+(a*s+b*c)*.24}}
@@ -2689,8 +2690,14 @@ function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),l
   if(k==='rocha'){const C=Array.from({length:9},(_,i)=>{const a=i*2.4+rn(),d=Math.sqrt((i+.3+rn()*.5)/9)*.95;return[Math.cos(a)*d,Math.sin(a)*d,.1+rn()*rn()*.2]});
     return(x,y)=>{const h=N(x*50,y*50),f=N(x*150,y*150)-.5;let s=(h-.5)*.6+f*.2,H=h*.2+f*.04;
       for(const[cx,cy,r]of C){const a=x-cx,b=y-cy,q=(a*a+b*b)/(r*r);if(q<1.9){const d=Math.sqrt(q)+(h-.5)*.3;const b0=linha(.5+(d-1)*.5,.14),p=rampa(1-d,-.02,.4);s+=.16*b0-.32*p;H+=r*(.1*b0-.34*p)}}TE[2]=H;return s}}
+  /* fábrica: casco de chapas de aço de tamanhos variados, cada uma com seu reflexo, e um cinturão no equador */
+  if(k==='metal'){const a=rn()-.5,ca=Math.cos(a),sa=Math.sin(a);
+    return(x,y)=>{const p=x*ca-y*sa,q=x*sa+y*ca,c=Math.floor(p*2.7+9.5),l=Math.floor(q*2.7+9.5),n=GR[l*37+c*101+(ox|0)],nx=n>.03?2:1,ny=n>.16||n<-.1?2:1;
+      let fx=(p*2.7+9.5-c)*nx,fy=(q*2.7+9.5-l)*ny;const i=fx|0,o=fy|0;fx-=i;fy-=o;
+      const j=1-rampa(Math.min(Math.min(fx,1-fx)/nx,Math.min(fy,1-fy)/ny)/2.7,.002,.016),h=GR[(l*2+o)*613+(c*2+i)*101+(oy|0)],e=1-rampa(Math.abs(q),.07,.085);
+      TE[1]=.42;TE[2]=h*.02*(1-e)+e*.03;TE[3]=(.9+h*1.6)*(1-j*.7)*(1-e*.6);return(-.14+h*.95-.24*j)*(1-e)-.45*e+ruido(p*9,q*150,GR)*.3}}
   if(k==='oceano'){const nv=.5+rn()*.09;
-    return(x,y)=>{const w=N(x*30+60,y*30)*26,h=N(x*48+w,y*48+w),t=rampa(h,nv,nv+.035),nu=rampa(N(x*30+150+w,y*90+30),.44,.66)*.74,f=N(x*120,y*120)-.5;TE[1]=(1-t)*(1-nu)*.34;TE[2]=t*(.03+(h-nv)*.3+f*.07)*(1-nu)+nu*.07;
+    return(x,y)=>{const w=N(x*30+60,y*30)*26,h=N(x*48+w,y*48+w),t=rampa(h,nv,nv+.035),nu=rampa(N(x*30+150+w,y*90+30),.44,.66)*.74,f=N(x*120,y*120)-.5;TE[3]=(1-t)*(1-nu);TE[1]=TE[3]*.34;TE[2]=t*(.03+(h-nv)*.3+f*.07)*(1-nu)+nu*.07;
       const s=-.34*(1-t)+(h-nv)*.9*(1-t)+t*(.12+f*.5)+.3*linha(.5+(h-nv)*4,.12);return s+(.9-s)*nu}}
   if(k==='lava')return(x,y)=>{const w=N(x*36+40,y*36)*40,n=N(x*58+w,y*58+w),f=linha(n,.03),g=linha(n,.1),f2=linha(N(x*110+99,y*110+w),.028)*.45;TE[1]=Math.min(.95,Math.max(f*1.3,f2)+g*g*.1);const q=N(x*90,y*90);TE[2]=q*.1-.05*Math.max(g,f2);return-.5+q*.42};
   if(k==='gelo')return(x,y)=>{const h=N(x*46,y*46),w=h*30,c=rampa(Math.abs(y)+(h-.5)*.5,.62,.74),v=linha(N(x*62+w,y*40+w+80),.05),f=N(x*120,y*120)-.5;TE[1]=(1-c)*Math.min(.6,v*1.1+rampa(h,.5,.8)*.16);TE[2]=c*.05+h*.14+f*.05-v*(1-c)*.05;
@@ -2699,16 +2706,23 @@ function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),l
 /* pinta o terreno numa esfera de raio R (pixels): borda comprimida, lado escuro macio e atmosfera fina.
    A altura é comparada com a do ponto vizinho no lado da luz: quem sobe de costas para ela escurece, quem encara clareia.
    O grão some perto do número, na borda, nos planetas pequenos e onde entra a segunda cor (água, lava, fendas) */
-function esfera(g,w,R,c,T,tc=[0,0,0],G=GRAO.rocha){const r0=R/DPR,gp=rampa(r0,7,20),o=g.createImageData(w,w),d=o.data,h=w/2,H=new Float32Array(w*w),pa=Math.max(1,Math.round(R/26)),n=parseInt(c.slice(1),16),C=[n>>16&255,n>>8&255,n&255],[sx,sy,sz]=SOL,
+function esfera(g,w,R,c,T,tc=[0,0,0],G=MAT.rocha){const r0=R/DPR,gp=rampa(r0,7,20),o=g.createImageData(w,w),d=o.data,h=w/2,H=new Float32Array(w*w),pa=Math.max(1,Math.round(R/26)),n=parseInt(c.slice(1),16),C=[n>>16&255,n>>8&255,n&255],[sx,sy,sz]=SOL,
     tom=e=>e<170?e:170+85*(e-170)/(e-85);/* segura o branco: o claro não estoura */
   for(let y=0;y<w;y++){const v=(y+.5-h)/R;for(let x=0;x<w;x++){const u=(x+.5-h)/R,q2=u*u+v*v,al=(1-Math.sqrt(q2))*R+.5;if(al<=0)continue;
-    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;const e0=T(u*k,v*k),m=TE[1],gr=m<.33?ruido(u*k*r0*G[0],v*k*r0*G[1],GR)*gp*(1-3*m)*(.5+.5*rampa(q2,0,.5))*Math.min(1,z*1.8):0,
+    const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;TE[3]=1;const e0=T(u*k,v*k),m=TE[1],gr=m<.33?ruido(u*k*r0*G[0],v*k*r0*G[1],GR)*gp*(1-3*m)*(.5+.5*rampa(q2,0,.5))*Math.min(1,z*1.8):0,
       e=Math.max(-.8,Math.min(.85,e0+gr*G[2])),hv=H[i0-pa*w-pa]||0,hh=H[i0]=TE[2]+1+gr*G[3],
       ds=u*sx+v*sy+z*sz,re=hv?Math.max(-.42,Math.min(.34,(hh-hv)*R/pa*.5)):0,dt=ds+re*.8;
-    let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b)*(1+re*.4),d2=ds>0?ds*ds:0,d4=d2*d2,s=d4*d4*d2*40;
-    for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom((a+(tc[i]-a)*m)*f+p*1.2*b+s)}
+    let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b)*(1+re*.4),dh=.73*z-.47*u-.5*v,lp=G[6]*m,s=(dh>.3?G[4]*TE[3]*(1+gr*3)*Math.pow(dh,G[5]):0)+lp*m*m*95,fm=f+(1-f)*G[6];
+    for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom(a*(1-m)*f+tc[i]*m*fm+p*1.2*b+s)}
     d[j+3]=al<1?al*255:255}}
   g.putImageData(o,0,0)}
+/* casca de gelo do planeta congelado: facetas de cristal, clara na borda e quase transparente no meio; pintada uma vez */
+let cascaC=null;
+const casca=()=>cascaC||(cascaC=spr(128,g=>{const o=g.createImageData(128,128),d=o.data,rn=rng(5),P=Array.from({length:13},(_,i)=>{const a=i*2.4,r=Math.sqrt((i+.5)/13)*1.05;return[Math.cos(a)*r+rn()*.5-.25,Math.sin(a)*r+rn()*.5-.25,rn()]});
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=(x-63.5)/64,v=(y-63.5)/64,q=u*u+v*v;if(q>=1)continue;let a=9,b=9,t=0;for(const[px,py,c]of P){const e=Math.hypot(u-px,v-py);if(e<a){b=a;a=e;t=c}else if(e<b)b=e}
+    const z=Math.sqrt(1-q),r=Math.max(0,1-(b-a)/.045)*rampa(ruido(x*.5,y*.5),.3,.62),dh=Math.max(0,.73*z-.47*u-.5*v),l=r*.6+Math.pow(dh,18)*.7,j=(y*128+x)*4,e=Math.min(1,l+t*.25);
+    d[j]=150+105*e;d[j+1]=214+41*e;d[j+2]=255;d[j+3]=Math.min(.95,.14+t*.34+.5*Math.pow(1-z,1.3)+l)*255*Math.min(1,(1-Math.sqrt(q))*64)}
+  g.putImageData(o,0,0)}));
 const ehChefe=p=>!!(cur&&cur.boss&&p===planets[1]&&p.o===2);
 /* anéis só nos gigantes gasosos comuns: o relé já usa uma órbita fina como símbolo */
 const temAnel=p=>p.k==='n'&&p.r>=.045&&!(cur&&cur.boss&&p===planets[1])&&(p.skin==='gas'||p.skin==='tempestade')&&p.seed%5<3;
@@ -2723,8 +2737,8 @@ function espinhos(g,R,c){const n=12;for(let i=0;i<n;i++){const a=i*TAU/n+.13,L=R
 function skin(p){
   const R0=rad(p),chefe=ehChefe(p),key=p.o+'|'+Math.round(R0)+chefe;
   if(p.sk&&p.sk.key===key)return p.sk.c;
-  const c=document.createElement('canvas');c.width=c.height=Math.ceil(R0*2*DPR)+2;
-  esfera(c.getContext('2d'),c.width,R0*DPR,COL[p.o],terreno(p.skin,rng(p.seed)),TINTA[p.skin],GRAO[p.skin]);
+  const c=document.createElement('canvas'),m=p.k==='fab'?'metal':p.skin;c.width=c.height=Math.ceil(R0*2*DPR)+2;
+  esfera(c.getContext('2d'),c.width,R0*DPR,COL[p.o],terreno(m,rng(p.seed)),TINTA[m],MAT[m]);
   const an=!chefe&&temAnel(p);
   p.sk={key,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an)anel(q,R,p.tilt,true)})};
   return p.sk.c;
@@ -3004,7 +3018,7 @@ function hullArt(g,k,s,c){const H=HULL[k],u=g===X&&save.lowFx?.1:((performance.n
   const R=d<=14?14:d<=22?22:34,i=u*H.n|0,key=k+R+c+i,m=hullF[key]||(hullF[key]=spr(Math.ceil(R*3.5),q=>H.f(q,R,c,i/H.n))),h=m.width/2*s/R;g.drawImage(m,-h,-h,h*2,h*2)}
 /* casco com volume: a luz é fixa no mundo, então cada casco tem uma folha 4x4 com as 16 direções de voo já iluminadas.
    g já chega girado em a; no máximo uma folha nova por quadro, e até lá vale o casco simples */
-const navC={};let skNew=0,navNew=0;
+const navC={};let skNew=1,navNew=0;
 function nave(g,st,s,c,a){if(HULL[st])return hull(g,st,s,c);
   const d=s*(g===X?DPR*cam.z:2),R=d<=10?10:d<=18?18:d<=30?30:48,i=(Math.round(a/TAU*16)%16+16)%16,w=Math.ceil(R*3.1),k=st+c+R;let m=navC[k];
   if(!m){if(g===X&&navNew++)return hull(g,st,s,c);m=navC[k]=folha(st,c,R,w)}
@@ -3078,9 +3092,7 @@ function planetDraw(p,hi,t){
   if(fl>0){X.globalCompositeOperation='lighter';X.fillStyle=hexA(c,fl*.7);X.beginPath();X.arc(x,y,r,0,7);X.fill();
     X.fillStyle=`rgba(255,255,255,${fl*.35})`;X.beginPath();X.arc(x,y,r*(.6+.4*fl),0,7);X.fill();X.globalCompositeOperation='source-over'}
   X.save();X.translate(x,y);X.scale(r,r);X.strokeStyle=aro(c);X.lineWidth=1.7/r;X.globalAlpha=.9;X.beginPath();X.arc(0,0,1,0,7);X.stroke();X.restore();
-  if(p.frozenT>0){X.save();X.beginPath();X.arc(x,y,r,0,7);X.clip();X.fillStyle='rgba(190,240,255,.38)';X.fillRect(x-r,y-r,2*r,2*r);
-    X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=1.2;for(let i=0;i<6;i++){const a=i*1.047+.3;X.beginPath();X.moveTo(x,y);X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);X.stroke();
-      X.beginPath();X.moveTo(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55);X.lineTo(x+Math.cos(a+.35)*r*.75,y+Math.sin(a+.35)*r*.75);X.stroke()}X.restore();
+  if(p.frozenT>0){X.drawImage(casca(),x-r,y-r,r*2,r*2);
     X.strokeStyle='rgba(190,240,255,.95)';X.lineWidth=2;X.beginPath();X.arc(x,y,r+3,0,7);X.stroke()}
   if(p.k==='rele'){X.strokeStyle=c;X.globalAlpha=.9;X.lineWidth=2;X.beginPath();X.ellipse(x,y,r*1.75,r*.45,-.35,0,Math.PI);X.stroke();X.globalAlpha=1}
   if(p.k==='forte'){X.strokeStyle=c;X.lineWidth=2;X.globalAlpha=.85;X.beginPath();
@@ -3188,6 +3200,7 @@ function labelsDraw(){if(!labs.length)return;const fz=Math.max(12,11*UIK()/cam.z
 function arrowTo(ax,ay,bx,by,r){const a=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(a)*(r+10),ey=by-Math.sin(a)*(r+10);
   X.beginPath();X.moveTo(ex,ey);X.lineTo(ex-Math.cos(a-.5)*11,ey-Math.sin(a-.5)*11);X.lineTo(ex-Math.cos(a+.5)*11,ey-Math.sin(a+.5)*11);X.closePath();X.fill()}
 function draw(t){
+  if(!skNew)casca();/* quadro folgado, sem planeta novo: a casca de gelo fica pronta antes de alguém congelar */
   navNew=skNew=0;scrT();
   if(bg)X.drawImage(bg,0,0,VW,VH);else{X.fillStyle='#070b18';X.fillRect(0,0,VW,VH)}
   X.fillStyle='#fff';for(const s of tw){X.globalAlpha=.25+.75*Math.abs(Math.sin(t*.8+s.ph));X.fillRect(s.x,s.y,s.s,s.s)}X.globalAlpha=1;

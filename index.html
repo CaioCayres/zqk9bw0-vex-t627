@@ -1718,7 +1718,10 @@ function resize(){
 /* fundo da missão em duas camadas, pintadas uma vez por semente e tamanho de tela: bg (longe) e bgN (perto, transparente).
    Cada uma sobra ML ou MP pixels para fora da tela e desliza até esse limite conforme o ponto do mapa que está no centro */
 const ML=10,MP=30;
-let bgN=null;
+let bgN=null,solC=null;
+/* leque de raios que sai do canto (w/8,w/8): ruído por ângulo, mais forte perto do sol */
+const leque=(w,c,sd,a)=>spr(w,g=>{const o=g.createImageData(w,w),d=o.data,n=parseInt(c.slice(1),16);for(let y=0,i=0;y<w;y++)for(let x=0;x<w;x++,i+=4){const u=x+.5-w/8,v=y+.5-w/8,r=Math.hypot(u,v)/w/.875,an=Math.atan2(v,u)*70+sd;
+    const f=rampa(ruido(an,sd*3)*.6+ruido(an*2.7,sd*5)*.4,.5,.74)*Math.pow(Math.max(0,1-r),1.9)*rampa(r,.03,.2);d[i]=n>>16&255;d[i+1]=n>>8&255;d[i+2]=n&255;d[i+3]=255*f*a}g.putImageData(o,0,0)});
 function ceu(){
   const sd=(cur&&cur.seed)??42,key=[VW,VH,DPR,sd,save.lowFx].join();if(!VW||bg&&bg.key===key)return;
   bg=bg||document.createElement('canvas');bg.key=key;bgN=bgN||document.createElement('canvas');
@@ -1761,7 +1764,8 @@ function ceu(){
   /* sol da missão, no canto de onde vem a luz dos planetas: clarão com raios e sem contorno, para ninguém confundir com um planeta */
   const sc=['#ffb655','#ff9e4a','#8db8ff','#ff8552'][rn()*4|0],cx=S*.03,cy=S*.1,su=(g,r,...p)=>{const q=g.createRadialGradient(cx,cy,0,cx,cy,r);for(const[o,c,a]of p)q.addColorStop(o,hexA(c,a));g.fillStyle=q;g.fillRect(cx-r,cy-r,r*2,r*2)};
   if(bgN){p.globalCompositeOperation='destination-out';su(p,S*.26,[0,sc,1],[.5,sc,.9],[1,sc,0]);p.globalCompositeOperation='source-over'}
-  g.globalCompositeOperation='lighter';su(g,Math.max(VW,VH)*.6,[0,sc,.17],[.25,sc,.07],[1,sc,0]);su(g,S*.19,[0,sc,.95],[.14,sc,.5],[.4,sc,.15],[1,sc,0]);arcoG(g,cx,cy,S*.36,.075);arcoG(g,cx,cy,S*.66,.03);su(g,S*.06,[0,'#ffffff',1],[.2,'#ffffff',.85],[.5,sc,.35],[1,sc,0]);
+  g.globalCompositeOperation='lighter';su(g,Math.max(VW,VH)*.6,[0,sc,.17],[.25,sc,.07],[1,sc,0]);su(g,S*.19,[0,sc,.95],[.14,sc,.5],[.4,sc,.15],[1,sc,0]);const Lq=Math.hypot(VW,VH)*.95;g.drawImage(leque(160,sc,rn()*99,.2),cx-Lq/8,cy-Lq/8,Lq,Lq);solC=save.lowFx?null:leque(160,sc,rn()*99,.22);if(solC){solC.x=cx;solC.y=cy;solC.L=Lq}
+  arcoG(g,cx,cy,S*.36,.075);arcoG(g,cx,cy,S*.66,.03);su(g,S*.06,[0,'#ffffff',1],[.2,'#ffffff',.85],[.5,sc,.35],[1,sc,0]);
   for(let i=0;i<5;i++){g.save();g.translate(cx,cy);g.rotate(.12+i*.628);g.scale(1,.012+i%2*.006);const r=S*(i%2?.15:.24),q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,hexA('#ffffff',.75));q.addColorStop(.3,hexA(sc,.3));q.addColorStop(1,hexA(sc,0));g.fillStyle=q;g.fillRect(-r,-r,r*2,r*2);g.restore()}
 }
 new ResizeObserver(resize).observe(C);
@@ -2073,6 +2077,8 @@ function drawWorldBack(t){
     X.setLineDash([2,8]);X.lineDashOffset=t*6;X.strokeStyle='rgba(255,170,90,.32)';X.lineWidth=1.2;X.beginPath();X.arc(x,y,I,0,7);X.stroke();X.setLineDash([]);
     X.fillStyle='rgba(255,200,150,.75)';
     for(let i=0;i<22;i++){const u=(t*.22+i/22)%1,a=i*2.1+u*9,d=I*(1-u)*.95+c0;X.globalAlpha=u*.9;X.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d*.62,1.8,1.8)}X.globalAlpha=1;
+    /* dois jatos finos, de pé sobre o disco */
+    if(Q&&!save.lowFx)for(let i=0;i<2;i++)feixe(facho('#8f9bff',.085),x,y,-.35-Math.PI/2+i*Math.PI+.02*Math.sin(t*1.7),I*.95,.5+.12*Math.sin(t*6.3+i*2));
     /* disco de gás: a volta de fora cobre o fundo, para a cor não estourar, e a de dentro soma luz */
     for(const[v,R]of[[.5,4.8],[.85,3.5]]){X.save();X.translate(x,y);X.rotate(-.35);X.scale(1,.36);X.rotate(t*v);if(v<.6)X.drawImage(disco(),-c0*R,-c0*R,c0*R*2,c0*R*2);else brilho(disco(),0,0,c0*R,.38);X.restore()}
     brilho(luz('#ffb26b'),x-c0*1.7,y+c0*.62,c0*1.1,.22);
@@ -2726,6 +2732,9 @@ const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
     g.globalCompositeOperation='source-over';g.lineCap='round';for(const[m,w,a,n]of[[-2.33,.52,.2,5],[.81,.3,.09,3]])for(let i=0;i<n;i++){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=7-i*1.3;g.beginPath();g.arc(0,0,68,m-w*(1-i*.13),m+w*(1-i*.13));g.stroke()}}),
   /* lampejo que corre pelas linhas de envio: risco claro, comprido na direção do movimento */
   risco=()=>guarda('risco',64,g=>{g.scale(1,.15);mancha(g,32,[0,'#ffffff',1],[.25,'#dff6ff',.8],[1,'#7fd8ff',0])}),
+  /* facho de luz: nasce estreito à esquerda e se perde à direita; ab é a abertura */
+  facho=(c,ab)=>guarda('o'+c+ab,128,g=>{const o=g.createImageData(128,128),d=o.data,n=parseInt(c.slice(1),16);for(let y=0,i=0;y<128;y++)for(let x=0;x<128;x++,i+=4){const u=(x+.5)/128,v=(y+.5)/128-.5,q=v/(u*ab+.012),f=Math.abs(q)<1?Math.pow(1-u,1.15)*(1-q*q)**2*rampa(u,0,.05):0,b=f*.5;
+      d[i]=(n>>16&255)*(1-b)+255*b;d[i+1]=(n>>8&255)*(1-b)+255*b;d[i+2]=(n&255)*(1-b)+255*b;d[i+3]=255*f}g.putImageData(o,0,0)}),
   /* partículas: faísca com cabeça branca e cauda na cor, brilho em cruz e lasca de rocha com a face do sol acesa */
   faisca=c=>guarda('f'+c,48,g=>{g.translate(8,0);g.save();g.scale(1,.34);mancha(g,32,[0,c,.9],[.3,c,.5],[1,c,0]);g.restore();g.scale(1,.55);mancha(g,13,[0,'#ffffff',1],[.35,'#ffffff',.75],[1,c,0])}),
   cruz=c=>guarda('x'+c,48,g=>{g.globalCompositeOperation='lighter';for(const[a,b]of[[1,.09],[.09,1]]){g.save();g.scale(a,b);mancha(g,24,[0,'#ffffff',1],[.3,c,.8],[1,c,0]);g.restore()}mancha(g,9,[0,'#ffffff',.8],[1,c,0])}),
@@ -3176,12 +3185,16 @@ function orbit(p,t,front){
   camT();X.globalAlpha=1;
 }
 let fogVis=null;
+/* feixe aditivo de comprimento L saindo de (x,y) no ângulo a */
+function feixe(m,x,y,a,L,al){X.save();X.translate(x,y);X.rotate(a);X.globalCompositeOperation='lighter';X.globalAlpha=al;X.drawImage(m,0,-L/2,L,L);X.restore()}
 /* soma uma mancha de luz à cena */
 const brilho=(m,x,y,r,a=1)=>{X.globalCompositeOperation='lighter';X.globalAlpha=a;X.drawImage(m,x-r,y-r,r*2,r*2);X.globalAlpha=1;X.globalCompositeOperation='source-over'};
 function planetDraw(p,hi,t){
   const hid=(fogVis&&!fogVis.has(p))||(bossIs('ghost')&&p.o===2);
   const x=px(p),y=py(p),r=rad(p),c=COL[p.o];
   if(p.k==='rele'){X.strokeStyle=c;X.globalAlpha=.5;X.lineWidth=2;X.beginPath();X.ellipse(x,y,r*1.75,r*.45,-.35,Math.PI,Math.PI*2);X.stroke();X.globalAlpha=1}
+  /* fábrica com dono varre o espaço com um farol; o chefe, com dois, mais largos */
+  if(Q&&!save.lowFx&&!hid&&p.o&&!(p.frozenT>0)){const b=ehChefe(p);if(b||p.k==='fab')for(let i=0;i<=(b?1:0);i++)feixe(facho(c,b?.3:.2),x,y,t*(b?.22:.35)+(p.seed||0)%6+i*Math.PI,r*(b?5:4.8),b?.62:.6)}
   if(!save.lowFx&&!hid)orbit(p,t,false);
   const fl=save.lowFx?0:p.flash||0;
   const pk=p.o===1?save.eq.planet:'none',gh=r*((ehChefe(p)?2.7:2.15)+(hi?.35:0)+fl*.9);
@@ -3337,6 +3350,7 @@ function draw(t){
   if(bg)X.drawImage(bg,anda(ML,cam.ox,VW,W)-ML,anda(ML,cam.oy,VH,H)-ML,VW+2*ML,VH+2*ML);else{X.fillStyle='#070b18';X.fillRect(0,0,VW,VH)}
   if(bgN)X.drawImage(bgN,nx-MP,ny-MP,VW+2*MP,VH+2*MP);
   if(world.hole&&bg)lente(anda(ML,cam.ox,VW,W)-ML,anda(ML,cam.oy,VH,H)-ML,nx-MP,ny-MP,calmo);
+  if(solC&&Q){const l=solC.L;X.save();X.translate(solC.x+nx*.4,solC.y+ny*.4);X.rotate(.05*Math.sin(t*.13));X.globalCompositeOperation='lighter';X.globalAlpha=.7+.3*Math.sin(t*.31);X.drawImage(solC,-l/8,-l/8,l,l);X.restore()}
   X.fillStyle='#fff';for(const s of tw){X.globalAlpha=.25+.75*Math.abs(Math.sin(t*.8+s.ph));X.fillRect(s.x+nx,s.y+ny,s.s,s.s)}X.globalAlpha=1;
   /* poeira estelar: grãos próximos que derivam devagar e correm mais que o fundo quando o mapa anda */
   if(!save.lowFx&&Q){const m=cel(2,'#a9c4ff'),w=VW+24,h=VH+24;X.globalCompositeOperation='lighter';for(let i=0;i<6*Q;i++){const a=i*.618%1,b=i*.381%1,k=.25+a*.35,x=((a*w+t*(2+b*5)+cam.ox*k)%w+w)%w-12,y=((b*h-t*(1+a*3)+cam.oy*k)%h+h)%h-12,r=2.4+(i%5)*.9;X.globalAlpha=.16+.14*Math.sin(t*.7+i*2);pinta(m,x-r,y-r,r*2,r*2)}X.globalAlpha=1;X.globalCompositeOperation='source-over'}

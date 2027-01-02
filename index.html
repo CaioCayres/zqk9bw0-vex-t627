@@ -1843,7 +1843,8 @@ function renderBelts(){if(!belts.length||!W){beltC=null;return}
     g.strokeStyle='rgba(210,180,150,.09)';g.lineWidth=T*1.9;g.stroke();
     for(let i=0;i<L*.9;i++){const q=rn()*L,o=(rn()-.5)*T*2.6;g.fillStyle=`rgba(220,200,180,${.12+rn()*.3})`;g.fillRect(x1+ux*q+nx*o,y1+uy*q+ny*o,1,1)}
     for(let q=0;q<=L;q+=S*.011){const n=1+(rn()*2|0);for(let k=0;k<n;k++){const o=(rn()-.5)*T*1.7,sz=S*(.005+rn()*rn()*.017);
-      rock(g,x1+ux*(q+(rn()-.5)*8)+nx*o,y1+uy*(q+(rn()-.5)*8)+ny*o,sz,rn,PEDRA[rn()<.8?tp:tp?0:3])}}}
+      const rx=x1+ux*(q+(rn()-.5)*8)+nx*o,ry=y1+uy*(q+(rn()-.5)*8)+ny*o;g.globalAlpha=.38;g.drawImage(sombra(),rx-sz*.95,ry-sz*.9,sz*2.6,sz*2.6);g.globalAlpha=1;
+      rock(g,rx,ry,sz,rn,PEDRA[rn()<.8?tp:tp?0:3])}}}
   beltC=c}
 /* ===== mapas vivos e eventos ===== */
 let world={};
@@ -2695,6 +2696,9 @@ const haloC={},aroC={};
 const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
   mancha=(g,r,...p)=>{const q=g.createRadialGradient(0,0,0,0,0,r);for(const[o,c,a]of p)q.addColorStop(o,hexA(c,a));g.fillStyle=q;g.fillRect(-r,-r,r*2,r*2)},
   luz=c=>guarda(c,64,g=>mancha(g,32,[0,'#ffffff',.9],[.14,c,.7],[.42,c,.2],[1,c,0])),
+  /* sombra macia de um corpo redondo, e a de uma esquadra inteira: caem sempre para o lado oposto ao sol */
+  sombra=()=>guarda('sombra',96,g=>mancha(g,48,[0,'#02040c',.9],[.5,'#02040c',.78],[.72,'#02040c',.34],[1,'#02040c',0])),
+  sombraEsq=k=>guarda('s'+k,160,g=>{for(let i=0;i<k;i++){const w=Math.ceil(i/2),e=i?1:1.25;g.drawImage(sombra(),(3.9-w*1.5)*12-19*e,(i%2?1:-1)*w*14.4-13*e,38*e,26*e)}}),
   /* clarão de uma esquadra de k naves, na mesma formação de fleetDraw */
   esquadra=(c,k)=>guarda('e'+c+k,160,g=>{g.globalCompositeOperation='lighter';for(let i=0;i<k;i++){const w=Math.ceil(i/2);g.drawImage(luz(c),(3-w*1.5)*12-23,(i%2?1:-1)*w*14.4-23,46,46)}}),
   /* bolha do escudo: vazia no meio, acesa na borda e mais forte do lado do sol */
@@ -2709,6 +2713,7 @@ const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
 const halo=c=>haloC[c]||(haloC[c]=spr(160,g=>{const q=g.createRadialGradient(0,0,36,0,0,80);
   q.addColorStop(0,hexA(c,.9));q.addColorStop(.1,hexA(c,.5));q.addColorStop(.38,hexA(c,.16));q.addColorStop(1,hexA(c,0));g.fillStyle=q;g.fillRect(-80,-80,160,160);
   const l=g.createLinearGradient(-50,-54,50,54);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,.5)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(-80,-80,160,160)}));
+const haloS=(c,a,k)=>guarda('h'+c+k,160,g=>{const r=80/k;g.drawImage(sombra(),-r*1.15,-r*1.1,r*3.1,r*3.1);g.globalAlpha=a;g.drawImage(halo(c),-80,-80)});
 function aro(c){if(aroC[c])return aroC[c];const l=X.createLinearGradient(-.68,-.73,.68,.73);l.addColorStop(0,'#fff');l.addColorStop(.22,c);l.addColorStop(1,hexA(c,.55));return aroC[c]=l}
 /* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono, quanto entra da sua segunda cor (TE[1]) a altura do chão em raios (TE[2]) e quanto do brilho do material aparece ali (TE[3]) */
 const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26],metal:[104,114,134]},TE=[0,0,0,1];
@@ -2745,8 +2750,8 @@ function esfera(g,w,R,c,T,tc=[0,0,0],G=MAT.rocha){const r0=R/DPR,gp=rampa(r0,7,2
     const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;TE[3]=1;const e0=T(u*k,v*k),m=TE[1],gr=m<.33?ruido(u*k*r0*G[0],v*k*r0*G[1],GR)*gp*(1-3*m)*(.5+.5*rampa(q2,0,.5))*Math.min(1,z*1.8):0,
       e=Math.max(-.8,Math.min(.85,e0+gr*G[2])),hv=H[i0-pa*w-pa]||0,hh=H[i0]=TE[2]+1+gr*G[3],
       ds=u*sx+v*sy+z*sz,re=hv?Math.max(-.42,Math.min(.34,(hh-hv)*R/pa*.5)):0,dt=ds+re*.8;
-    let l=(dt+.28)*.78;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.22+.9*l)*(1-b)*(1+re*.4),dh=.73*z-.47*u-.5*v,lp=G[6]*m,s=(dh>.3?G[4]*TE[3]*(1+gr*3)*Math.pow(dh,G[5]):0)+lp*m*m*95,fm=f+(1-f)*G[6];
-    for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom(a*(1-m)*f+tc[i]*m*fm+p*1.2*b+s)}
+    let l=(dt+.3)*.74;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.1+1.06*l)*(1-b)*(1+re*.4),dh=.73*z-.47*u-.5*v,lp=G[6]*m,s=(dh>.3?G[4]*TE[3]*(1+gr*3)*Math.pow(dh,G[5]):0)+lp*m*m*95,fm=f+(1-f)*G[6];
+    for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom(a*(1-m)*f+tc[i]*m*fm+p*1.2*b+s+(1-l)*i*i*1.5)}
     d[j+3]=al<1?al*255:255}}
   g.putImageData(o,0,0)}
 /* casca de gelo do planeta congelado: facetas de cristal, clara na borda e quase transparente no meio; pintada uma vez */
@@ -2763,6 +2768,8 @@ const temAnel=p=>p.k==='n'&&p.r>=.045&&!(cur&&cur.boss&&p===planets[1])&&(p.skin
 function anel(g,R,tilt,front){g.save();g.rotate(tilt);for(const[k,w,a]of[[1.36,.1,.34],[1.55,.2,.62],[1.79,.13,.4]]){
     const l=g.createLinearGradient(-R*k,-R*.4,R*k,R*.4);l.addColorStop(0,`rgba(255,238,212,${a})`);l.addColorStop(.55,`rgba(196,176,156,${a*.8})`);l.addColorStop(1,`rgba(96,84,84,${a*.55})`);
     g.strokeStyle=l;g.lineWidth=R*w*.62;g.beginPath();g.ellipse(0,0,R*k,R*k*.27,0,front?0:Math.PI,front?Math.PI:TAU);g.stroke()}g.restore()}
+/* sombra macia que a frente do anel projeta no corpo do planeta */
+function sombraAnel(g,R,tilt){g.save();g.beginPath();g.arc(0,0,R*.985,0,7);g.clip();g.rotate(tilt);for(let i=0;i<5;i++){g.strokeStyle='rgba(4,6,16,.13)';g.lineWidth=R*(.34-i*.06);g.beginPath();g.ellipse(R*.06,R*.13,R*1.5,R*.44,0,0,Math.PI);g.stroke()}g.restore()}
 /* coroa de espinhos facetados atrás do planeta do chefe: cada face recebe a luz conforme o lado para onde olha */
 function espinhos(g,R,c){const n=12;for(let i=0;i<n;i++){const a=i*TAU/n+.13,L=R*(i%2?1.22:1.4);for(const k of[-1,1]){const b=a+k*.17,nx=Math.cos(a+k*1.2),ny=Math.sin(a+k*1.2),l=Math.max(0,-.1+nx*SOL[0]+ny*SOL[1]);
     g.fillStyle=shade(c,.34+1.05*l);g.beginPath();g.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.lineTo(Math.cos(b)*R*.95,Math.sin(b)*R*.95);g.closePath();g.fill()}}}
@@ -2780,7 +2787,7 @@ function skin(p){
   esfera(c.getContext('2d'),c.width,R0*DPR,COL[p.o],terreno(m,rng(p.seed)),TINTA[m],MAT[m]);
   if(m==='metal')janelas(c.getContext('2d'),c.width/2,R0*DPR,rng(p.seed+9));
   const an=!chefe&&temAnel(p);
-  p.sk={key,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an)anel(q,R,p.tilt,true)})};
+  p.sk={key,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an){sombraAnel(q,R,p.tilt);anel(q,R,p.tilt,true)}})};
   return p.sk.c;
 }
 /* ===== visual refinado: cascos vetoriais detalhados (zero triângulo simples) + sets por facção ===== */
@@ -3127,7 +3134,9 @@ function planetDraw(p,hi,t){
   if(!save.lowFx&&!hid)orbit(p,t,false);
   const fl=save.lowFx?0:p.flash||0;
   const pk=p.o===1?save.eq.planet:'none',gh=r*((ehChefe(p)?2.7:2.15)+(hi?.35:0)+fl*.9);
-  X.globalAlpha=Math.min(1,(p.o?.85:.4)+(hi?.15:0)+fl);X.drawImage(halo(c),x-gh,y-gh,gh*2,gh*2);X.globalAlpha=1;
+  /* sombra por baixo do brilho, para a cor do dono não apagar; parado, o planeta usa as duas já juntas numa imagem só */
+  if(hi||fl>0){X.drawImage(sombra(),x-r*1.15,y-r*1.1,r*3.1,r*3.1);X.globalAlpha=Math.min(1,(p.o?.85:.4)+(hi?.15:0)+fl);X.drawImage(halo(c),x-gh,y-gh,gh*2,gh*2);X.globalAlpha=1}
+  else X.drawImage(haloS(c,p.o?.85:.4,gh/r),x-gh,y-gh,gh*2,gh*2);
   /* ao abrir a fase, no máximo 8 pinturas por quadro: os outros planetas esperam lisos por um instante */
   if(ART[pk]||!p.sk&&skNew++>7){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}else{const k=skin(p),h=k.width/2/DPR;X.drawImage(k,x-h,y-h,h*2,h*2)}
   if(pk!=='none')planetSkin(X,pk,x,y,r,ART[pk]?t+(p.seed||0)%60:t);
@@ -3218,7 +3227,7 @@ function fleetDraw(f,t){
   else{const tr=X.createLinearGradient(x,y,x-ca*40,y-sa*40);tr.addColorStop(0,COL[f.o]+'55');tr.addColorStop(1,COL[f.o]+'00');
   X.strokeStyle=tr;X.lineWidth=sz*1.6;X.lineCap='round';X.beginPath();X.moveTo(x,y);X.lineTo(x-ca*40,y-sa*40);X.stroke()}
   /* clarão dos motores na cor do time: uma imagem só para a esquadra inteira */
-  if(!save.lowFx){X.save();X.transform(ca,sa,-sa,ca,x-sz*3.9*ca,y-sz*3.9*sa);X.globalAlpha=ghostAl*.65;X.drawImage(esquadra(COL[f.o],k),-sz*6.67,-sz*6.67,sz*13.34,sz*13.34);X.restore()}
+  if(!save.lowFx){const e=sz*6.67;X.save();X.transform(ca,sa,-sa,ca,x-sz*3.9*ca,y-sz*3.9*sa);const u=sz*(.6*ca+.7*sa),w=sz*(.7*ca-.6*sa);X.globalAlpha=ghostAl*.6;X.drawImage(sombraEsq(k),u-e,w-e,e*2,e*2);X.globalAlpha=ghostAl*.65;X.drawImage(esquadra(COL[f.o],k),-e,-e,e*2,e*2);X.restore()}
   for(let i=0;i<k;i++){const row=Math.ceil(i/2),side=i%2?1:-1;
     const lx=-row*sz*1.5,ly=i?side*row*sz*1.2:0,wb=Math.sin(t*3+f.sd+i)*1.2;
     ship(x+lx*ca-(ly+wb)*sa,y+lx*sa+(ly+wb)*ca,ang,COL[f.o],i?sz*.8:sz,st,f.o===1?(i>2&&WAKE[save.eq.trail]?0:save.eq.trail):null)}

@@ -2702,7 +2702,11 @@ const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
   /* clarão de uma esquadra de k naves, na mesma formação de fleetDraw */
   esquadra=(c,k)=>guarda('e'+c+k,160,g=>{g.globalCompositeOperation='lighter';for(let i=0;i<k;i++){const w=Math.ceil(i/2);g.drawImage(luz(c),(3-w*1.5)*12-23,(i%2?1:-1)*w*14.4-23,46,46)}}),
   /* bolha do escudo: vazia no meio, acesa na borda e mais forte do lado do sol */
-  bolha=c=>guarda('b'+c,160,g=>{mancha(g,80,[0,c,.03],[.6,c,.06],[.84,c,.2],[.94,c,.5],[1,c,0]);const l=g.createLinearGradient(-50,-54,50,54);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,.42)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(-80,-80,160,160)}),
+  bolha=c=>guarda('b'+c,160,g=>{mancha(g,80,[0,c,.03],[.6,c,.06],[.84,c,.2],[.94,c,.5],[1,c,0]);const l=g.createLinearGradient(-50,-54,50,54);l.addColorStop(0,'#000');l.addColorStop(1,'rgba(0,0,0,.42)');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(-80,-80,160,160);
+    /* reflexo de vidro: um arco claro do lado do sol e um fraco no lado oposto */
+    g.globalCompositeOperation='source-over';g.lineCap='round';for(const[m,w,a,n]of[[-2.33,.52,.2,5],[.81,.3,.09,3]])for(let i=0;i<n;i++){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=7-i*1.3;g.beginPath();g.arc(0,0,68,m-w*(1-i*.13),m+w*(1-i*.13));g.stroke()}}),
+  /* lampejo que corre pelas linhas de envio: risco claro, comprido na direção do movimento */
+  risco=()=>guarda('risco',64,g=>{g.scale(1,.15);mancha(g,32,[0,'#ffffff',1],[.25,'#dff6ff',.8],[1,'#7fd8ff',0])}),
   /* chama do motor: bico à direita, ponta à esquerda */
   chama=(k,a,b)=>guarda('m'+k,64,g=>{for(const[h,c0,c1,w]of[[30,b,b,1],[15,a,a,.72]]){const l=g.createLinearGradient(32,0,32-64*w,0);l.addColorStop(0,hexA(c0,.95));l.addColorStop(.35,hexA(c0,.6));l.addColorStop(1,hexA(c1,0));g.fillStyle=l;g.beginPath();g.moveTo(32,-h*.72);g.quadraticCurveTo(10,-h,32-64*w,0);g.quadraticCurveTo(10,h,32,h*.72);g.fill()}}),
   /* disco do buraco negro: gás em espiral, branco por dentro, laranja e roxo por fora */
@@ -2718,8 +2722,9 @@ function aro(c){if(aroC[c])return aroC[c];const l=X.createLinearGradient(-.68,-.
 /* terreno por ruído: cada tipo devolve quanto clareia (+) ou escurece (-) a cor do dono, quanto entra da sua segunda cor (TE[1]) a altura do chão em raios (TE[2]) e quanto do brilho do material aparece ali (TE[3]) */
 const TINTA={oceano:[4,30,70],lava:[255,178,72],gelo:[70,128,190],deserto:[120,66,26],metal:[104,114,134]},TE=[0,0,0,1];
 /* material de cada tipo: grão na horizontal e na vertical (pouco = risco comprido), força do grão na cor e no relevo,
-   brilho, aperto do brilho (alto = ponto pequeno) e luz própria da segunda cor */
-const MAT={gas:[.14,1.7,.44,0,34,7,0],tempestade:[.14,1.7,.44,0,34,7,0],rocha:[1.7,1.7,.34,.01,16,5,0],oceano:[1.7,1.7,.3,.008,215,20,0],lava:[1.7,1.7,.3,.009,22,8,.85],gelo:[.3,1.7,.26,.006,165,17,.35],deserto:[2.1,2.1,.4,.005,0,1,0],metal:[.1,2,0,0,235,11,0]};
+   brilho, aperto do brilho (alto = ponto pequeno), luz própria da segunda cor,
+   reflexo do sol (força e aperto) e arco do metal escovado */
+const MAT={gas:[.14,1.7,.44,0,34,7,0],tempestade:[.14,1.7,.44,0,34,7,0],rocha:[1.7,1.7,.34,.01,16,5,0],oceano:[1.7,1.7,.3,.008,150,15,0,900,80],lava:[1.7,1.7,.3,.009,22,8,.85],gelo:[.3,1.7,.26,.006,120,13,.35,1400,170],deserto:[2.1,2.1,.4,.005,0,1,0],metal:[.1,2,0,0,120,9,0,380,70,500]};
 function terreno(k,rn){const ox=rn()*256,oy=rn()*256,N=(x,y)=>ruido(ox+x,oy+y),linha=(n,l)=>{const d=1-Math.abs(n-.5)/l;return d>0?d:0};
   if(k==='gas'||k==='tempestade'){const n=52+rn()*40,sx=rn()*.9-.45,sy=rn()*.7-.25,olho=k==='tempestade';
     return(x,y)=>{let e=0,d=0;if(olho){const a=(x-sx)/.42,b=(y-sy)/.24;d=a*a+b*b;e=d<2.4?1-d/2.4:0;if(e){const g=e*e*4.5,c=Math.cos(g),s=Math.sin(g);x=sx+(a*c-b*s)*.42;y=sy+(a*s+b*c)*.24}}
@@ -2750,7 +2755,7 @@ function esfera(g,w,R,c,T,tc=[0,0,0],G=MAT.rocha){const r0=R/DPR,gp=rampa(r0,7,2
     const z=q2<1?Math.sqrt(1-q2):0,q4=q2*q2,k=.637+.11*q2+.253*q4*q4,i0=y*w+x,j=i0*4;TE[1]=0;TE[3]=1;const e0=T(u*k,v*k),m=TE[1],gr=m<.33?ruido(u*k*r0*G[0],v*k*r0*G[1],GR)*gp*(1-3*m)*(.5+.5*rampa(q2,0,.5))*Math.min(1,z*1.8):0,
       e=Math.max(-.8,Math.min(.85,e0+gr*G[2])),hv=H[i0-pa*w-pa]||0,hh=H[i0]=TE[2]+1+gr*G[3],
       ds=u*sx+v*sy+z*sz,re=hv?Math.max(-.42,Math.min(.34,(hh-hv)*R/pa*.5)):0,dt=ds+re*.8;
-    let l=(dt+.3)*.74;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.1+1.06*l)*(1-b)*(1+re*.4),dh=.73*z-.47*u-.5*v,lp=G[6]*m,s=(dh>.3?G[4]*TE[3]*(1+gr*3)*Math.pow(dh,G[5]):0)+lp*m*m*95,fm=f+(1-f)*G[6];
+    let l=(dt+.3)*.74;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.1+1.06*l)*(1-b)*(1+re*.4),dh=.73*z-.47*u-.5*v,lp=G[6]*m,s=(dh>.3?G[4]*TE[3]*(1+gr*3)*Math.pow(dh,G[5]):0)+(G[7]&&gp&&dh>.6?gp*TE[3]*(G[7]*(1+gr*5)*Math.pow(dh,G[8])+(G[9]?G[9]*rampa(dh,.55,1)*Math.pow(1-(.47*z+.73*u)**2/(z*z+u*u),150):0)):0)+lp*m*m*95,fm=f+(1-f)*G[6];
     for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom(a*(1-m)*f+tc[i]*m*fm+p*1.2*b+s+(1-l)*i*i*1.5)}
     d[j+3]=al<1?al*255:255}}
   /* cantos onde a luz quase não entra: o ponto mais baixo que os quatro vizinhos escurece, e a borda também.
@@ -3257,6 +3262,10 @@ function labelsDraw(){if(!labs.length)return;const fz=Math.max(12,11*UIK()/cam.z
   for(const l of fleetLabels(fz,bh)){X.globalAlpha=l.al;X.fillStyle='rgba(5,8,18,.82)';X.beginPath();
     X.roundRect?X.roundRect(l.x-l.w/2,l.y-bh/2,l.w,bh,bh/2):X.rect(l.x-l.w/2,l.y-bh/2,l.w,bh);X.fill();X.fillStyle=COL[l.o];X.fillText(l.t,l.x,l.y+.5)}
   X.globalAlpha=1}
+/* lampejo numa linha de envio de comprimento L; em(u) devolve o ponto na fração u do caminho */
+function lampejo(L,t,em){if(save.lowFx||L<40)return;const u=t*210/L%1,a=em(u),b=em(Math.min(1,u+.02)),c=em(Math.max(0,u-.02));
+  X.save();X.globalAlpha=Math.min(1,Math.sin(u*Math.PI)*2.2);X.translate(a.x,a.y);X.rotate(Math.atan2(b.y-c.y,b.x-c.x));X.drawImage(risco(),-21,-21,42,42);X.restore()}
+const reta=(a,b,t)=>{const x=px(a),y=py(a),dx=px(b)-x,dy=py(b)-y;lampejo(Math.hypot(dx,dy),t,u=>({x:x+dx*u,y:y+dy*u}))};
 function arrowTo(ax,ay,bx,by,r){const a=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(a)*(r+10),ey=by-Math.sin(a)*(r+10);
   X.beginPath();X.moveTo(ex,ey);X.lineTo(ex-Math.cos(a-.5)*11,ey-Math.sin(a-.5)*11);X.lineTo(ex-Math.cos(a+.5)*11,ey-Math.sin(a+.5)*11);X.closePath();X.fill()}
 function draw(t){
@@ -3273,7 +3282,7 @@ function draw(t){
   drawWorldBack(t);
   X.lineWidth=3;X.setLineDash([10,9]);X.lineDashOffset=-t*30;X.strokeStyle='rgba(62,198,255,.55)';X.fillStyle='rgba(62,198,255,.8)';
   for(const[s,r]of routes)for(const d of r.ds){X.strokeStyle=inReach(s,d)&&!blocked(s,d)?'rgba(62,198,255,.55)':'rgba(255,171,75,.55)';X.beginPath();X.moveTo(px(s),py(s));X.lineTo(px(d),py(d));X.stroke()}
-  X.setLineDash([]);for(const[s,r]of routes)for(const d of r.ds)arrowTo(px(s),py(s),px(d),py(d),rad(d)+8);
+  X.setLineDash([]);for(const[s,r]of routes)for(const d of r.ds){arrowTo(px(s),py(s),px(d),py(d),rad(d)+8);if(inReach(s,d)&&!blocked(s,d))reta(s,d,t)}
   const tgt=ptr&&sel.length?at(ptr.x,ptr.y):null;
   const srcs=sel.length?sel.slice(-1):tapSel?[tapSel]:[];
   for(const s of srcs){const R0=reach(s);X.fillStyle='rgba(62,198,255,.045)';X.beginPath();X.arc(px(s),py(s),R0,0,7);X.fill();
@@ -3283,11 +3292,11 @@ function draw(t){
     const real=tgt&&!sel.includes(tgt);let label='',lc='#9be15d';
     const own=tgt&&sel.length>1&&tgt===sel[sel.length-1],goal=real||own?tgt:{x:ptr.x/W,y:ptr.y/H,r:0,k:'n',o:0};let boost=0,any=false;
     sel.forEach((s,i)=>{if(s===goal)return;const w=mode===1?(inReach(s,goal)&&!blocked(s,goal)?{via:null}:null):sling(s,goal,sel.slice(i+1).filter(m=>m!==goal&&m.o===1)),gx=px(goal),gy=py(goal);
-      if(w&&w.via){any=true;boost=Math.max(boost,w.via.length);const q=curveOf(s,w.via,goal).pts;X.setLineDash([]);X.lineJoin='round';X.beginPath();for(const v of q)X.lineTo(v[0],v[1]);
+      if(w&&w.via){any=true;boost=Math.max(boost,w.via.length);const cv=curveOf(s,w.via,goal),q=cv.pts;X.setLineDash([]);X.lineJoin='round';X.beginPath();for(const v of q)X.lineTo(v[0],v[1]);
         X.strokeStyle='rgba(62,198,255,.2)';X.lineWidth=11;X.stroke();X.strokeStyle='rgba(62,198,255,.95)';X.lineWidth=3;X.stroke();
-        X.setLineDash([10,16]);X.lineDashOffset=-t*110;X.strokeStyle='rgba(255,255,255,.9)';X.lineWidth=1.6;X.stroke();X.lineDashOffset=0;X.lineWidth=2;return}
+        X.setLineDash([10,16]);X.lineDashOffset=-t*110;X.strokeStyle='rgba(255,255,255,.9)';X.lineWidth=1.6;X.stroke();X.lineDashOffset=0;X.lineWidth=2;lampejo(cv.L,t*1.6,u=>onPath(cv,u));return}
       if(w)any=true;X.setLineDash(w?[6,6]:[3,6]);X.strokeStyle=!w?'rgba(255,84,112,.9)':mode?'rgba(255,209,102,.9)':'rgba(62,198,255,.9)';
-      X.beginPath();X.moveTo(px(s),py(s));X.lineTo(gx,gy);X.stroke()});
+      X.beginPath();X.moveTo(px(s),py(s));X.lineTo(gx,gy);X.stroke();if(w)reta(s,goal,t)});
     if(real){const s=sel[0],sx=px(s),sy=py(s),dx2=px(tgt),dy2=py(tgt),one=sel.length===1;
       if(stormOn()){label='tempestade: envios bloqueados';lc='#ff5470'}
       else if(boost){label=boost>1?'estilingue duplo: 2× mais rápido':'estilingue: 60% mais rápido';lc='#ffc940'}

@@ -1718,6 +1718,8 @@ function vigia(ms){if(med.fim||save.gfx||ms>250)return;med.t+=ms;if(med.t<0)retu
   const m=med.t/med.n;med.t=med.n=0;med.mal=m>21?med.mal+1:0;if(med.mal<3)return;
   med.mal=0;med.ini=med.ini||m;med.t=-600;if(nv)nivel(nv-1);else{med.fim=1;if(m>med.ini*.9)nivel(3)}save.gq=med.fim&&nv?4:nv;store()}
 /* cores das nebulosas do fundo: cada missão sorteia um trio pela própria semente */
+/* cada setor da campanha tem suas três cores de nebulosa e a cor do sol; fora dela, sorteio */
+const TOM=[[[[80,120,255],[40,190,215],[170,120,255]],'#ffb655'],[[[60,200,150],[50,120,220],[235,170,90]],'#ffd27a'],[[[225,60,110],[130,60,180],[255,130,90]],'#ff8552'],[[[110,190,255],[50,110,215],[190,225,255]],'#8db8ff'],[[[92,74,178],[25,100,150],[190,75,175]],'#b79bff'],[[[240,165,80],[170,75,150],[255,220,150]],'#ffc861'],[[[140,75,215],[200,70,125],[205,140,80]],'#ff9e4a']];
 const CEUS=[[[176,124,255],[40,180,220],[255,84,140]],[[70,120,255],[40,200,190],[225,90,190]],[[255,120,90],[170,70,200],[60,110,230]],[[60,200,150],[50,120,220],[150,110,240]],[[230,90,170],[90,90,240],[60,190,230]]];
 function resize(){
   const dpr=DPR=Math.min(devicePixelRatio||1,NIV[nv][1]);VW=C.clientWidth;VH=C.clientHeight;if(!VW||!VH)return;if(!W){W=430;H=650;S=430}
@@ -1740,9 +1742,9 @@ function borra(c,k){const q=document.createElement('canvas'),a=q.getContext('2d'
 const desfocada=(rf,pe)=>{const a=spr(112,q=>rock(q,0,0,32,rf,pe));return spr(112,q=>{for(let i=0;i<40;i++){const r=Math.sqrt((i+.5)/40)*13,b=i*2.4;q.globalAlpha=1/(i+1);q.drawImage(a,Math.cos(b)*r-56,Math.sin(b)*r-56)}q.globalAlpha=1;q.globalCompositeOperation='source-atop';q.fillStyle='rgba(6,9,26,.66)';q.fillRect(-56,-56,112,112)})};
 let frente=[];
 function ceu(){
-  const sd=(cur&&cur.seed)??42,key=[VW,VH,DPR,sd,save.lowFx].join();if(!VW||bg&&bg.key===key)return;
+  const sd=(cur&&cur.seed)??42,key=[VW,VH,DPR,sd,save.lowFx].join(),tom=cur&&TOM[cur.sec];if(!VW||bg&&bg.key===key)return;
   bg=bg||document.createElement('canvas');bg.key=key;bgN=bgN||document.createElement('canvas');
-  const rn=rng(sd),cs=CEUS[rn()*CEUS.length|0],ox=rn()*256,oy=rn()*256,P=[0,0,0,0],
+  const rn=rng(sd),cz=CEUS[rn()*CEUS.length|0],cs=tom?tom[0]:cz,ox=rn()*256,oy=rn()*256,P=[0,0,0,0],
     abre=(c,m)=>{c.width=(VW+2*m)*DPR;c.height=(VH+2*m)*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,m*DPR,m*DPR);return g},
     /* véu de nebulosa: ruído dobrado sobre si mesmo, pintado pequeno e ampliado */
     veu=(g,m,E,cor)=>{const w=Math.ceil((VW+2*m)/E),h=Math.ceil((VH+2*m)/E),f=E/S*88,c=document.createElement('canvas');c.width=w;c.height=h;
@@ -1782,11 +1784,16 @@ function ceu(){
   manchas();const pe=PEDRA[rf()*4|0];
   frente=save.lowFx?[]:[[1.05,.2],[-.06,.62],[1.06,.8],[.3,1.03]].map(([x,y],i)=>({x:x*VW+(rf()-.5)*S*.05,y:y*VH+(rf()-.5)*S*.16,r:S*(.1+rf()*.07),k:1.9+rf()*1.1,c:desfocada(rf,pe)}));
   if(save.lowFx){g.drawImage(bgN,-MP,-MP,VW+2*MP,VH+2*MP);bgN=null}
-  /* cantos mais escuros: o olho vai para o mapa */
-  const vi=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.hypot(VW,VH)*.56);vi.addColorStop(0,'rgba(2,3,10,0)');vi.addColorStop(1,'rgba(2,3,10,.55)');g.fillStyle=vi;g.fillRect(-ML,-ML,VW+2*ML,VH+2*ML);
+  /* correção de cor: o fundo somado a si mesmo em luz suave ganha contraste e saturação; depois, tom quente perto do sol e a cor do setor do lado oposto */
+  const sc0=['#ffb655','#ff9e4a','#8db8ff','#ff8552'],gt=g.createLinearGradient(0,0,VW,VH);
+  g.globalCompositeOperation='soft-light';g.globalAlpha=.42;g.drawImage(bg,-ML,-ML,VW+2*ML,VH+2*ML);g.globalAlpha=1;
+  gt.addColorStop(0,'rgba(255,190,120,.3)');gt.addColorStop(.55,'rgba(128,128,128,0)');gt.addColorStop(1,`rgba(${cs[1]},.34)`);g.fillStyle=gt;g.fillRect(-ML,-ML,VW+2*ML,VH+2*ML);g.globalCompositeOperation='source-over';
+  /* cantos mais escuros, nas duas camadas: o olho vai para o mapa */
+  const vi=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.hypot(VW,VH)*.56);vi.addColorStop(0,'rgba(2,3,10,0)');vi.addColorStop(1,'rgba(2,3,10,.62)');g.fillStyle=vi;g.fillRect(-ML,-ML,VW+2*ML,VH+2*ML);
+  if(bgN){p.globalCompositeOperation='source-atop';p.fillStyle=vi;p.fillRect(-MP,-MP,VW+2*MP,VH+2*MP);p.globalCompositeOperation='source-over'}
   tw=Array.from({length:Math.round(VW*VH/6000)},()=>({x:rn()*VW,y:rn()*VH,ph:rn()*6.28,s:.5+rn()*1.1}));
   /* sol da missão, no canto de onde vem a luz dos planetas: clarão com raios e sem contorno, para ninguém confundir com um planeta */
-  const sc=['#ffb655','#ff9e4a','#8db8ff','#ff8552'][rn()*4|0],cx=S*.03,cy=S*.1,su=(g,r,...p)=>{const q=g.createRadialGradient(cx,cy,0,cx,cy,r);for(const[o,c,a]of p)q.addColorStop(o,hexA(c,a));g.fillStyle=q;g.fillRect(cx-r,cy-r,r*2,r*2)};
+  const sz=sc0[rn()*4|0],sc=tom?tom[1]:sz,cx=S*.03,cy=S*.1,su=(g,r,...p)=>{const q=g.createRadialGradient(cx,cy,0,cx,cy,r);for(const[o,c,a]of p)q.addColorStop(o,hexA(c,a));g.fillStyle=q;g.fillRect(cx-r,cy-r,r*2,r*2)};
   if(bgN){p.globalCompositeOperation='destination-out';su(p,S*.26,[0,sc,1],[.5,sc,.9],[1,sc,0]);p.globalCompositeOperation='source-over'}
   g.globalCompositeOperation='lighter';su(g,Math.max(VW,VH)*.6,[0,sc,.17],[.25,sc,.07],[1,sc,0]);su(g,S*.19,[0,sc,.95],[.14,sc,.5],[.4,sc,.15],[1,sc,0]);const Lq=Math.hypot(VW,VH)*.95;const lq=leque(128,sc,(rn(),rn()*99),.22);g.drawImage(lq,cx-Lq/8,cy-Lq/8,Lq,Lq);solC=save.lowFx?null:lq;if(solC){solC.x=cx;solC.y=cy;solC.L=Lq}
   arcoG(g,cx,cy,S*.36,.075);arcoG(g,cx,cy,S*.66,.03);su(g,S*.06,[0,'#ffffff',1],[.2,'#ffffff',.85],[.5,sc,.35],[1,sc,0]);
@@ -3382,6 +3389,12 @@ function lente(bx,by,nx,ny,calmo){if(save.lowFx||!Q)return;const h=world.hole,c0
     g.putImageData(o,0,0)}
   if(!lenC)return;lenC.a+=((lenC.key===key?1:0)-lenC.a)*.2;
   if(lenC.a>.02){X.globalAlpha=lenC.a;X.drawImage(lenC,q.x-R,q.y-R,R*2,R*2);X.globalAlpha=1}}
+/* brilho seletivo: o quadro encolhido e multiplicado por ele mesmo até sobrar só o que é luminoso, somado de volta. Entra antes dos números, que continuam nítidos */
+let glo;
+function bloom(){
+  const w=C.width>>3,h=C.height>>3;if(!glo||glo.width!==w||glo.height!==h){glo=document.createElement('canvas');glo.width=w;glo.height=h;glo.g=glo.getContext('2d')}
+  const g=glo.g;g.imageSmoothingQuality='medium';g.globalCompositeOperation='copy';g.drawImage(C,0,0,w,h);g.globalCompositeOperation='multiply';g.drawImage(glo,0,0);g.drawImage(glo,0,0);
+  scrT();X.globalCompositeOperation='lighter';X.globalAlpha=.42;X.drawImage(glo,0,0,VW,VH);X.globalAlpha=1;X.globalCompositeOperation='source-over';camT()}
 function draw(t){
   const calmo=!skNew;geloNew=0;
   if(!skNew)casca();/* quadro folgado, sem planeta novo: a casca de gelo fica pronta antes de alguém congelar */
@@ -3435,7 +3448,7 @@ function draw(t){
   const aVista=(x,y,r)=>{const u=x*cam.z+cam.ox,v=y*cam.z+cam.oy,q=r*cam.z;return u>-q&&v>-q&&u<VW+q&&v<VH+q},ps=planets.filter(p=>aVista(px(p),py(p),rad(p)*5+40));
   for(const p of ps)planetDraw(p,sel.includes(p)||p===tapSel||p===tgt,gT);
   labs=[];turN=0;for(const f of fleets){const q=fpos(f);if(aVista(q.x,q.y,S*.35))fleetDraw(f,t)}
-  drawClashes(t);fxDraw(t);
+  drawClashes(t);fxDraw(t);if(Q>1&&!save.lowFx)bloom();
   for(const p of ps)planetLabel(p,gT);
   labelsDraw();
   upBox=null;if(tapSel&&tapSel.o===1&&running&&!(ptr&&moved)&&!targeting)upLabel(tapSel);

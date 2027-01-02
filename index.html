@@ -2753,6 +2753,11 @@ function esfera(g,w,R,c,T,tc=[0,0,0],G=MAT.rocha){const r0=R/DPR,gp=rampa(r0,7,2
     let l=(dt+.3)*.74;l=l<0?0:l>1?1:l;l=l*l*(3-2*l);const z1=1-z,b=z1*z1*z1*(.16+.6*l),f=(.1+1.06*l)*(1-b)*(1+re*.4),dh=.73*z-.47*u-.5*v,lp=G[6]*m,s=(dh>.3?G[4]*TE[3]*(1+gr*3)*Math.pow(dh,G[5]):0)+lp*m*m*95,fm=f+(1-f)*G[6];
     for(let i=0;i<3;i++){const p=C[i],a=e<0?p*(1+e):p+(255-p)*e;d[j+i]=tom(a*(1-m)*f+tc[i]*m*fm+p*1.2*b+s+(1-l)*i*i*1.5)}
     d[j+3]=al<1?al*255:255}}
+  /* cantos onde a luz quase não entra: o ponto mais baixo que os quatro vizinhos escurece, e a borda também.
+     Só nos planetas maiores: nos pequenos isso apagaria a cor do dono */
+  if(gp>0){const e=Math.max(2,Math.round(R*.07)),fo=10*(1-G[6]);/* fenda que tem luz própria não escurece */for(let y=e;y<w-e;y++)for(let x=e;x<w-e;x++){const i=y*w+x,h0=H[i];if(!h0)continue;
+    const a=H[i-e]||h0,b=H[i+e]||h0,c=H[i-e*w]||h0,f=H[i+e*w]||h0,u=(x+.5-h)/R,v=(y+.5-h)/R,k=1-gp*(Math.max(0,Math.min(.5,((a+b+c+f)/4-h0)*fo))+.24*rampa(u*u+v*v,.62,1));
+    if(k<1){const j=i*4;d[j]*=k;d[j+1]*=k;d[j+2]*=k}}}
   g.putImageData(o,0,0)}
 /* casca de gelo do planeta congelado: facetas de cristal, clara na borda e quase transparente no meio; pintada uma vez */
 let cascaC=null;
@@ -2772,7 +2777,9 @@ function anel(g,R,tilt,front){g.save();g.rotate(tilt);for(const[k,w,a]of[[1.36,.
 function sombraAnel(g,R,tilt){g.save();g.beginPath();g.arc(0,0,R*.985,0,7);g.clip();g.rotate(tilt);for(let i=0;i<5;i++){g.strokeStyle='rgba(4,6,16,.13)';g.lineWidth=R*(.34-i*.06);g.beginPath();g.ellipse(R*.06,R*.13,R*1.5,R*.44,0,0,Math.PI);g.stroke()}g.restore()}
 /* coroa de espinhos facetados atrás do planeta do chefe: cada face recebe a luz conforme o lado para onde olha */
 function espinhos(g,R,c){const n=12;for(let i=0;i<n;i++){const a=i*TAU/n+.13,L=R*(i%2?1.22:1.4);for(const k of[-1,1]){const b=a+k*.17,nx=Math.cos(a+k*1.2),ny=Math.sin(a+k*1.2),l=Math.max(0,-.1+nx*SOL[0]+ny*SOL[1]);
-    g.fillStyle=shade(c,.34+1.05*l);g.beginPath();g.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.lineTo(Math.cos(b)*R*.95,Math.sin(b)*R*.95);g.closePath();g.fill()}}}
+    g.fillStyle=shade(c,.34+1.05*l);g.beginPath();g.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.lineTo(Math.cos(b)*R*.95,Math.sin(b)*R*.95);g.closePath();g.fill()}}
+  /* a base de cada espinho, encostada no planeta, fica na penumbra */
+  const q=g.createRadialGradient(0,0,R*.96,0,0,R*1.2);q.addColorStop(0,'rgba(4,2,8,.75)');q.addColorStop(1,'rgba(4,2,8,0)');g.globalCompositeOperation='source-atop';g.fillStyle=q;g.fillRect(-R*1.3,-R*1.3,R*2.6,R*2.6);g.globalCompositeOperation='source-over'}
 /* janelas acesas da fábrica: bairros em fileiras que acompanham a curva, só no lado escuro e longe do número */
 function janelas(g,o,R,rn){g.globalCompositeOperation='lighter';const gi=rn()*.8-.4,cg=Math.cos(gi),sg=Math.sin(gi),ox=rn()*99;
   for(let l=-9;l<=9;l++)for(let k=-16;k<=16;k++){const la=l*.15,lo=k*.1,a=Math.cos(la)*Math.sin(lo),b=Math.sin(la),z=Math.cos(la)*Math.cos(lo),u=a*cg-b*sg,v=a*sg+b*cg,q=u*u+v*v;

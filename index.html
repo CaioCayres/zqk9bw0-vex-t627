@@ -1880,7 +1880,10 @@ const fang=f=>{if(!f.via)return Math.atan2(py(f.b)-py(f.a),px(f.b)-px(f.a));cons
 /* ao cruzar um planeta ainda seu, ganha o impulso */
 function slingStep(f){const at=pathOf(f).at;while(f.vi<at.length&&f.p*flen(f)>=at[f.vi]){const m=f.via[f.vi++];if(m.o!==f.o)continue;
   f.v*=f.bo?SLING[2]/SLING[1]:SLING[1];f.bo=1;fx.push({k:'sling',x:px(m),y:py(m),r:rad(m)+S*.034,c:COL[f.o],a:Math.atan2(fpos(f).y-py(m),fpos(f).x-px(m)),t:0,life:.7});
-  if(!save.lowFx){const q=fpos(f),b=fang(f);for(let i=0;i<9;i++){const h=b+(Math.random()-.5)*1.1,v=60+Math.random()*130;parts.push({x:q.x,y:q.y,vx:Math.cos(h)*v,vy:Math.sin(h)*v,t:0,life:.35+Math.random()*.4,c:i%3?COL[f.o]:'#ffffff',s:1+Math.random()*1.4})}}
+  if(!save.lowFx){const q=fpos(f),b=fang(f);for(let i=0;i<9;i++){const h=b+(Math.random()-.5)*1.1,v=60+Math.random()*130;part(q.x,q.y,Math.cos(h)*v,Math.sin(h)*v,.35+Math.random()*.4,i%3?COL[f.o]:'#ffffff',1+Math.random()*1.4)}
+    /* jato do estilingue: leque rápido na direção da saída e um clarão */
+    for(let i=0;i<14;i++){const h=b+(az()-.5)*.55,v=150+az()*210;part(q.x,q.y,Math.cos(h)*v,Math.sin(h)*v,.3+az()*.35,i%2?COL[f.o]:'#fff3cf',1.5+az()*1.6)}
+    part(q.x,q.y,0,0,.4,'#ffe6a8',13,0,2)}
   if(f.o===1){sfx('sling',.12);SS().sling=(SS().sling||0)+1;tutF.sling=1}}}
 const inNeb=(x,y)=>!!(world.nebs&&world.nebs.some(n=>Math.hypot(x-n.x*W,y-n.y*H)<n.r*S));
 const segHole=(ax,ay,bx,by)=>!!(world.hole&&psd(world.hole.x*W,world.hole.y*H,ax,ay,bx,by)<holeInfl()*.8);
@@ -1889,8 +1892,7 @@ const stormOn=()=>!!(world.storm&&world.storm.on>0);
 const bossIs=r=>!!(cur&&cur.boss&&cur.boss.r===r);
 function banner(txt,c){world.banner={txt:$t(txt),c:c||'#ffc940',t:0,life:3.2}}
 function burst(x,y,c,n){if(save.lowFx)return;for(let i=0;i<n;i++){const b=Math.random()*6.283,v=40+Math.random()*140;
-  parts.push({x,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.4+Math.random()*.6,c,s:1.4+Math.random()*2})}
-  if(parts.length>800)parts.splice(0,parts.length-800)}
+  part(x,y,Math.cos(b)*v,Math.sin(b)*v,.4+Math.random()*.6,c,1.4+Math.random()*2)}}
 function placeWorld(L,lowY,hi){
   world={cy:(hi+lowY)/2,nebs:[],comets:[],hole:null,ring:null,banner:null,
     cometT:hasMod('comets')?14+R()*10:0,
@@ -2098,7 +2100,7 @@ function drawComets(t){
     X.lineWidth=S*.01;X.beginPath();X.moveTo(c.x,c.y);X.lineTo(c.x-Math.cos(ang)*L*.6,c.y-Math.sin(ang)*L*.6);X.stroke();
     const hg=X.createRadialGradient(c.x,c.y,0,c.x,c.y,S*.04);hg.addColorStop(0,'#fff');hg.addColorStop(.4,'rgba(180,230,255,.8)');hg.addColorStop(1,'rgba(180,230,255,0)');
     X.fillStyle=hg;X.beginPath();X.arc(c.x,c.y,S*.04,0,7);X.fill();X.globalCompositeOperation='source-over';
-    if(!save.lowFx&&running&&!paused&&Math.random()<.7)parts.push({x:c.x,y:c.y,vx:(Math.random()-.5)*30-Math.cos(ang)*50,vy:(Math.random()-.5)*30-Math.sin(ang)*50,t:0,life:.6,c:'#bfe8ff',s:1.5})}
+    if(!save.lowFx&&running&&!paused&&Math.random()<.7)part(c.x,c.y,(Math.random()-.5)*30-Math.cos(ang)*50,(Math.random()-.5)*30-Math.sin(ang)*50,.6,'#bfe8ff',1.5)}
 }
 function drawOverlay(t){
   const st=world.storm;
@@ -2223,12 +2225,20 @@ function arrive(f){const d=f.b;d.wa=fang(f);
 
 /* efeitos especiais */
 let fx=[],parts=[];
+/* partículas: objetos reaproveitados e teto por nível de qualidade (Q: 0 baixo, 1 médio, 2 alto); no teto, a nova não nasce.
+   k: 0 faísca, 1 brilho em cruz, 2 brasa, 3 estilhaço */
+let Q=2;const TETO=[90,260,560],livres=[],az=rng(4242);/* sorteio só do enfeite: não mexe no sorteio da partida */
+function part(x,y,vx,vy,life,c,s,t=0,k=0){if(save.lowFx||parts.length>=TETO[Q])return;const q=livres.pop()||{};q.x=x;q.y=y;q.vx=vx;q.vy=vy;q.life=life;q.c=c;q.s=s;q.t=t;q.k=k;q.i=cel(k,c);parts.push(q)}
+/* folha única com o desenho de cada tipo e cor: todas as partículas saem da mesma imagem, e a placa de vídeo as pinta de uma vez */
+const atlas=document.createElement('canvas'),celN={};atlas.width=atlas.height=384;
+function cel(k,c){let n=celN[k+c];if(n==null){n=celN[k+c]=Object.keys(celN).length%64;atlas.getContext('2d').drawImage([faisca,cruz,luz,caco][k](c),n%8*48,(n>>3)*48,48,48)}return n}
+const pinta=(i,x,y,w,h)=>X.drawImage(atlas,i%8*48,(i>>3)*48,48,48,x,y,w,h);
 function hitFx(f,d){
   if(d.o===1||f.o===1){sfx('hit',.09);if(d.o===1)buzz('hit')}
   const a=fang(f),r=rad(d),x=px(d)-Math.cos(a)*r,y=py(d)-Math.sin(a)*r;
   d.flash=Math.max(d.flash||0,.3);
   if(!save.lowFx)for(let i=0;i<Math.min(14,4+f.n/2);i++){const b=a+Math.PI+(Math.random()-.5)*2.2,v=40+Math.random()*90;
-    parts.push({x,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.35+Math.random()*.35,c:COL[f.o],s:1.5+Math.random()*1.5})}
+    part(x,y,Math.cos(b)*v,Math.sin(b)*v,.35+Math.random()*.35,COL[f.o],1.5+Math.random()*1.5)}
 }
 function captureFx(d,o,prev){
   if(o===1){sfx('capture');sfx('coin',.1);buzz('capture');tutF.caps=(tutF.caps||0)+1}else if(prev===1){sfx('lost');buzz('alarm')}else sfx('enemyCap',.25);
@@ -2243,15 +2253,16 @@ function captureFx(d,o,prev){
   fx.push({k:'rays',x,y,r,c,t:0,life:1.1,rot:Math.random()*6});
   if(o===1)fx.push({k:'txt',x,y:y-r-18,c,t:0,life:1.6,txt:'Conquistado!'});
   if(!save.lowFx)for(let i=0;i<46;i++){const b=Math.random()*6.283,v=50+Math.random()*170;
-    parts.push({x:x+Math.cos(b)*r*.8,y:y+Math.sin(b)*r*.8,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0,life:.6+Math.random()*.8,c:i%4?c:'#ffffff',s:1.6+Math.random()*2.4})}
+    part(x+Math.cos(b)*r*.8,y+Math.sin(b)*r*.8,Math.cos(b)*v,Math.sin(b)*v,.6+Math.random()*.8,i%4?c:'#ffffff',1.6+Math.random()*2.4)}
   if(!save.lowFx)for(let i=0;i<14;i++){const b=Math.random()*6.283,rr=r*(1.1+Math.random()*1.4);
-    parts.push({x:x+Math.cos(b)*rr,y:y+Math.sin(b)*rr,vx:0,vy:-8-Math.random()*14,t:-Math.random()*.4,life:.9+Math.random()*.6,c,s:2.5+Math.random()*2,tw:1})}
-  if(parts.length>700)parts.splice(0,parts.length-700);
+    part(x+Math.cos(b)*rr,y+Math.sin(b)*rr,0,-8-Math.random()*14,.9+Math.random()*.6,c,2.5+Math.random()*2,-Math.random()*.4,1)}
+  /* estilhaços de rocha girando e brasas que esfriam devagar */
+  if(!save.lowFx)for(let i=0;i<22;i++){const b=az()*TAU,v=(i<10?45:22)+az()*(i<10?95:48),q=r*(.85+az()*.3);part(x+Math.cos(b)*q,y+Math.sin(b)*q,Math.cos(b)*v,Math.sin(b)*v,(i<10?.8:1)+az()*.7,i<10?c:i%2?'#ffb25a':'#ffdf9c',i<10?2.2+az()*2.2:3.2+az()*2.6,0,i<10?3:2)}
 }
 function fxStep(dt){
   for(let i=fx.length-1;i>=0;i--)if((fx[i].t+=dt)>=fx[i].life)fx.splice(i,1);
-  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;if(q.t>=q.life){parts.splice(i,1);continue}if(q.t<0)continue;
-    q.px=q.x;q.py=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;const dr=Math.pow(.08,dt);q.vx*=dr;q.vy*=dr}
+  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;if(q.t>=q.life){livres.push(q);const u=parts.pop();if(u!==q)parts[i]=u;continue}if(q.t<0)continue;
+    q.x+=q.vx*dt;q.y+=q.vy*dt;const dr=Math.pow(.08,dt);q.vx*=dr;q.vy*=dr}
   for(const p of planets)if(p.flash)p.flash=Math.max(0,p.flash-dt*1.1);
 }
 function fxDraw(t){
@@ -2274,12 +2285,16 @@ function fxDraw(t){
         g.addColorStop(0,hexA(e.c,.55*al));g.addColorStop(1,hexA(e.c,0));X.fillStyle=g;X.beginPath();X.moveTo(e.x,e.y);
         X.lineTo(e.x+Math.cos(a-w)*L,e.y+Math.sin(a-w)*L);X.lineTo(e.x+Math.cos(a+w)*L,e.y+Math.sin(a+w)*L);X.closePath();X.fill()}}
   }
-  for(const q of parts){if(q.t<0)continue;const al=1-q.t/q.life;
-    if(q.tw){const s=q.s*al*(1+.4*Math.sin(t*20+q.x));X.fillStyle=hexA(q.c,al);
-      X.fillRect(q.x-s*2,q.y-.6,s*4,1.2);X.fillRect(q.x-.6,q.y-s*2,1.2,s*4);continue}
-    X.strokeStyle=hexA(q.c,al);X.lineWidth=q.s*al+.5;X.lineCap='round';X.beginPath();
-    X.moveTo(q.px??q.x,q.py??q.y);X.lineTo(q.x+(q.x-(q.px??q.x))*1.5,q.y+(q.y-(q.py??q.y))*1.5);X.stroke()}
+  /* cada partícula é um desenho pronto, girado e esticado na direção em que voa */
+  const z=DPR*cam.z,ox=cam.ox*DPR,oy=cam.oy*DPR;
+  for(const q of parts)if((q.k===1||q.k===2)&&q.t>0){const al=1-q.t/q.life,h=q.k===1?q.s*al*(1+.4*Math.sin(t*20+q.x))*4.4:q.s*(.5+al*.8)*(1+.15*Math.sin(t*23+q.s*9));X.globalAlpha=al;pinta(q.i,q.x-h,q.y-h,h*2,h*2)}
+  for(const q of parts)if(!q.k&&q.t>0){const al=1-q.t/q.life,v=Math.hypot(q.vx,q.vy)||1,c=q.vx/v*z,n=q.vy/v*z,w=q.s*al+1.1,l=w+v*.05;X.globalAlpha=al;X.setTransform(c,n,-n,c,q.x*z+ox,q.y*z+oy);pinta(q.i,-l*1.5,-w*1.5,l*2,w*3)}
   X.globalCompositeOperation='source-over';
+  for(const q of parts)if(q.k===3&&q.t>0){const a=q.s*9+q.t*(q.s*3-9),c=Math.cos(a)*z,n=Math.sin(a)*z,h=q.s*1.7;X.globalAlpha=Math.min(1,2-2*q.t/q.life);X.setTransform(c,n,-n,c,q.x*z+ox,q.y*z+oy);pinta(q.i,-h,-h,h*2,h*2)}
+  X.globalAlpha=1;camT();
+}
+/* textos das conquistas: por cima de tudo */
+function fxTexto(){
   for(const e of fx)if(e.k==='coin'&&e.t>=0){const u=e.t/e.life,y=e.y-u*22;X.globalAlpha=u<.7?1:(1-u)/.3;
     X.font='700 15px "Jost","Futura",sans-serif';X.textAlign='left';X.textBaseline='middle';
     const w=X.measureText(e.txt).width,x0=e.x-(w+18)/2;
@@ -2632,7 +2647,7 @@ function clashStep(dt){clashes.length=0;for(const f of fleets)f.fight=0;
       if(a.o===1||b.o===1){SS().clash=(SS().clash||0)+k;clashEng+=k;clashMis+=k;report.clash+=k;if(clashMis>=5&&typeof trackMission==='function'){const mGain=Math.floor(clashMis);clashMis-=mGain;trackMission('clash',mGain)}if(clashEng>=5){const gain=Math.floor(clashEng/5);clashEng-=gain*5;energy=Math.min(ENERGY_MAX,energy+gain)}if(!cur.clashSeen){cur.clashSeen=1;say('Combate no caminho!')}}
       clashes.push([P[i],P[j],a.o,b.o]);
       if(!save.lowFx&&Math.random()<.4){const t=Math.random(),x=P[i].x+(P[j].x-P[i].x)*t,y=P[i].y+(P[j].y-P[i].y)*t,an=Math.random()*6.28,v=30+Math.random()*80;
-        parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:0,life:.25+Math.random()*.3,c:Math.random()<.5?COL[a.o]:'#fff',s:1.2+Math.random()*1.4})}}}
+        part(x,y,Math.cos(an)*v,Math.sin(an)*v,.25+Math.random()*.3,Math.random()<.5?COL[a.o]:'#ffffff',1.2+Math.random()*1.4)}}}
   if(clashes.length&&elR>clashSfx){clashSfx=elR+.22;sfx('clash',.12)}}
 function drawClashes(t){if(!clashes.length)return;X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
   for(const[a,b,oa,ob]of clashes){const mx=(a.x+b.x)/2+(Math.random()-.5)*6,my=(a.y+b.y)/2+(Math.random()-.5)*6;
@@ -2684,6 +2699,9 @@ function update(rdt){
   if(!cur.aiOff)for(let o=2;o<=cur.e+1;o++){aiT[o]-=dt;if(aiT[o]<=0){const empPace=bossIs('emperor')&&o===2?(world.emp&&world.emp.phase>=3?.55:.68):1;aiT[o]=D().int*(.7+decision()*.6)*(bossIs('fast')&&o===2?.5:1)*empPace;ai(o)}
     if(!cur.fix&&planets.some(p=>p.o===o)&&(mind[o].t-=dt)<=0){mind[o].t=D().think*(.8+decision()*.4);think(o)}}
   for(let i=toasts.length-1;i>=0;i--)if((toasts[i].t-=rdt)<=0)toasts.splice(i,1);
+  /* faíscas dos motores: soltas para trás; com muitas esquadras no mapa, cada uma solta menos. As naves do fantasma não soltam, para não entregar onde estão */
+  const fa=rdt*Math.min(1,5/fleets.length);if(!save.lowFx)for(const f of fleets)if(!f.fight&&f.p>.02&&az()<fa*(f.bo?30:13)&&!(f.o===2&&bossIs('ghost'))){const q=fpos(f),a=fang(f),k=Math.min(4,Math.ceil(f.n/6)),d=S*(.02+.03*az()*k),l=(az()-.5)*d*1.5,b=a+Math.PI+(az()-.5)*.7,v=18+az()*46;
+    part(q.x-Math.cos(a)*d-Math.sin(a)*l,q.y-Math.sin(a)*d+Math.cos(a)*l,Math.cos(b)*v,Math.sin(b)*v,.35+az()*.5,az()<.45?'#ffe2ad':COL[f.o],.9+az()*1.2)}
   fxStep(rdt);domStep(rdt);check();
 }
 
@@ -2708,6 +2726,10 @@ const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
     g.globalCompositeOperation='source-over';g.lineCap='round';for(const[m,w,a,n]of[[-2.33,.52,.2,5],[.81,.3,.09,3]])for(let i=0;i<n;i++){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=7-i*1.3;g.beginPath();g.arc(0,0,68,m-w*(1-i*.13),m+w*(1-i*.13));g.stroke()}}),
   /* lampejo que corre pelas linhas de envio: risco claro, comprido na direção do movimento */
   risco=()=>guarda('risco',64,g=>{g.scale(1,.15);mancha(g,32,[0,'#ffffff',1],[.25,'#dff6ff',.8],[1,'#7fd8ff',0])}),
+  /* partículas: faísca com cabeça branca e cauda na cor, brilho em cruz e lasca de rocha com a face do sol acesa */
+  faisca=c=>guarda('f'+c,48,g=>{g.translate(8,0);g.save();g.scale(1,.34);mancha(g,32,[0,c,.9],[.3,c,.5],[1,c,0]);g.restore();g.scale(1,.55);mancha(g,13,[0,'#ffffff',1],[.35,'#ffffff',.75],[1,c,0])}),
+  cruz=c=>guarda('x'+c,48,g=>{g.globalCompositeOperation='lighter';for(const[a,b]of[[1,.09],[.09,1]]){g.save();g.scale(a,b);mancha(g,24,[0,'#ffffff',1],[.3,c,.8],[1,c,0]);g.restore()}mancha(g,9,[0,'#ffffff',.8],[1,c,0])}),
+  caco=c=>guarda('k'+c,24,g=>{const P=[[-9,-2],[-2,-8],[8,-4],[6,5],[-4,7]];g.fillStyle=shade(c,.34);g.beginPath();for(const[x,y]of P)g.lineTo(x,y);g.fill();g.fillStyle=shade(c,.85);g.beginPath();for(const[x,y]of[P[0],P[1],P[2],[0,-1]])g.lineTo(x,y);g.fill()}),
   /* chama do motor: bico à direita, ponta à esquerda */
   chama=(k,a,b)=>guarda('m'+k,64,g=>{for(const[h,c0,c1,w]of[[30,b,b,1],[15,a,a,.72]]){const l=g.createLinearGradient(32,0,32-64*w,0);l.addColorStop(0,hexA(c0,.95));l.addColorStop(.35,hexA(c0,.6));l.addColorStop(1,hexA(c1,0));g.fillStyle=l;g.beginPath();g.moveTo(32,-h*.72);g.quadraticCurveTo(10,-h,32-64*w,0);g.quadraticCurveTo(10,h,32,h*.72);g.fill()}}),
   /* disco do buraco negro: gás em espiral, branco por dentro, laranja e roxo por fora */
@@ -3316,6 +3338,8 @@ function draw(t){
   if(bgN)X.drawImage(bgN,nx-MP,ny-MP,VW+2*MP,VH+2*MP);
   if(world.hole&&bg)lente(anda(ML,cam.ox,VW,W)-ML,anda(ML,cam.oy,VH,H)-ML,nx-MP,ny-MP,calmo);
   X.fillStyle='#fff';for(const s of tw){X.globalAlpha=.25+.75*Math.abs(Math.sin(t*.8+s.ph));X.fillRect(s.x+nx,s.y+ny,s.s,s.s)}X.globalAlpha=1;
+  /* poeira estelar: grãos próximos que derivam devagar e correm mais que o fundo quando o mapa anda */
+  if(!save.lowFx&&Q){const m=cel(2,'#a9c4ff'),w=VW+24,h=VH+24;X.globalCompositeOperation='lighter';for(let i=0;i<6*Q;i++){const a=i*.618%1,b=i*.381%1,k=.25+a*.35,x=((a*w+t*(2+b*5)+cam.ox*k)%w+w)%w-12,y=((b*h-t*(1+a*3)+cam.oy*k)%h+h)%h-12,r=2.4+(i%5)*.9;X.globalAlpha=.16+.14*Math.sin(t*.7+i*2);pinta(m,x-r,y-r,r*2,r*2)}X.globalAlpha=1;X.globalCompositeOperation='source-over'}
   camT();
   if(mapK>1){X.strokeStyle='rgba(62,198,255,.12)';X.lineWidth=2/cam.z;X.setLineDash([6/cam.z,10/cam.z]);X.strokeRect(0,0,W,H);X.setLineDash([])}
   if(beltC)X.drawImage(beltC,0,0,W,H);
@@ -3353,13 +3377,13 @@ function draw(t){
   fogVis=running&&hasMod('fog')?new Set(planets.filter(p=>p.o===1||planets.some(q=>q.o===1&&dist(q,p)<=reach(q)))):null;
   for(const p of planets)planetDraw(p,sel.includes(p)||p===tapSel||p===tgt,gT);
   labs=[];for(const f of fleets)fleetDraw(f,t);
-  drawClashes(t);
+  drawClashes(t);fxDraw(t);
   for(const p of planets)planetLabel(p,gT);
   labelsDraw();
   upBox=null;if(tapSel&&tapSel.o===1&&running&&!(ptr&&moved)&&!targeting)upLabel(tapSel);
   tutDraw(t);
   drawComets(t);
-  fxDraw(t);
+  fxTexto();
   scrT();
   drawOverlay(t);
   const K=UIK();X.font=`700 ${13*K}px "Jost","Futura",sans-serif`;X.textAlign='center';X.textBaseline='middle';

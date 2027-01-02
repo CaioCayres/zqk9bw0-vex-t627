@@ -2301,8 +2301,8 @@ function fxDraw(t){
   for(const e of fx){if(save.lowFx&&!['txt','coin'].includes(e.k))continue;if(e.t<0)continue;const u=e.t/e.life,al=1-u;
     if(e.k==='flash'){const R=e.r*(1.2+u*2.2);X.globalAlpha=al;X.drawImage(clarao(e.c),e.x-R,e.y-R,R*2,R*2);
       const q=e.r*(1.6+u*3.4);X.globalAlpha=al*al*.4;X.drawImage(arcoL(),e.x-q,e.y-q,q*2,q*2);X.globalAlpha=1}
-    else if(e.k==='ring'){const ease=1-(1-u)**3;X.strokeStyle=hexA(e.c,al*.9);X.lineWidth=1+5*al;
-      X.beginPath();X.arc(e.x,e.y,e.r+ease*e.r*2.8+6,0,7);X.stroke()}
+    else if(e.k==='ring'){/* a onda deixa dois vultos para trás */
+      X.strokeStyle=e.c;X.lineWidth=1+5*al;for(let j=Q>1?2:0;j>=0;j--){const v=u-j*.045;if(v<0)continue;X.globalAlpha=al*[.9,.3,.14][j];X.beginPath();X.arc(e.x,e.y,e.r+(1-(1-v)**3)*e.r*2.8+6,0,7);X.stroke()}X.globalAlpha=1}
     else if(e.k==='sling'){const a0=e.a-1.4+u*.9,a1=e.a+1.4+u*.5;X.lineCap='round';X.strokeStyle=hexA(e.c,al*.35);X.lineWidth=16*al+2;X.beginPath();X.arc(e.x,e.y,e.r+u*9,a0,a1);X.stroke();
       X.strokeStyle=hexA(e.c,al);X.lineWidth=5*al+1;X.stroke();X.strokeStyle=`rgba(255,255,255,${al*.8})`;X.lineWidth=1.6;X.stroke()}
     else if(e.k==='bolt'){const r0=e.seed;let sx=e.x+((r0%40)-20),sy=-10;
@@ -2745,6 +2745,8 @@ const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
   /* sombra macia de um corpo redondo, e a de uma esquadra inteira: caem sempre para o lado oposto ao sol */
   /* cauda curta atrás da frota: some para a esquerda, ponta redonda à direita */
   cauda=c=>guarda('u'+c,96,g=>{const l=g.createLinearGradient(32,0,-48,0);l.addColorStop(0,c+'55');l.addColorStop(1,c+'00');g.fillStyle=l;g.beginPath();g.moveTo(-48,-48);g.lineTo(32,-48);g.ellipse(32,0,16,48,0,-Math.PI/2,Math.PI/2);g.lineTo(-48,48);g.fill()}),
+  /* risco de velocidade na cor do time */
+  veloz=c=>guarda('v'+c,64,g=>{g.scale(1,.055);mancha(g,32,[0,'#ffffff',.9],[.3,c,.8],[1,c,0])}),
   /* clarão e raios da conquista, antes refeitos a cada quadro */
   clarao=c=>guarda('c'+c,128,g=>mancha(g,64,[0,'#ffffff',.9],[.35,c,.6],[1,c,0])),
   raios=c=>guarda('r'+c,256,g=>{for(let i=0;i<12;i++){const a=i*TAU/12,l=g.createLinearGradient(0,0,Math.cos(a)*128,Math.sin(a)*128);l.addColorStop(0,hexA(c,.55));l.addColorStop(1,hexA(c,0));g.fillStyle=l;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-.07)*128,Math.sin(a-.07)*128);g.lineTo(Math.cos(a+.07)*128,Math.sin(a+.07)*128);g.fill()}}),
@@ -3303,27 +3305,37 @@ const TONS=Array.from({length:12},(_,i)=>'#'+[0,8,4].map(n=>{const k=(n+i)%12;re
 function flame(g,s,k){if(WAKE[k])return WAKE[k](g,s,performance.now()/1000+hullPh);
   let a,b,w;if(k==='prisma'){const h=(performance.now()/9)%360/30|0;k+=h;a='#fff4ff';b=TONS[h];w=1.9}else{k=FLAME[k]?k:'std';[a,b,w]=FLAME[k]}
   const fl=s*(1.1+Math.random()*.7)*w;g.drawImage(chama(k,a,b),-s*.45-fl,-s*.34,fl,s*.68)}
-const girado=(x,y,a)=>{const z=cam.z*DPR,c=Math.cos(a)*z,n=Math.sin(a)*z;X.setTransform(c,n,-n,c,(x*cam.z+cam.ox)*DPR,(y*cam.z+cam.oy)*DPR);hullPh=(x+y)*.006};
+/* e estica o desenho na direção a (1 é normal) */
+const girado=(x,y,a,e=1)=>{const z=cam.z*DPR,c=Math.cos(a)*z,n=Math.sin(a)*z;X.setTransform(c*e,n*e,-n,c,(x*cam.z+cam.ox)*DPR,(y*cam.z+cam.oy)*DPR);hullPh=(x+y)*.006};
 /* passada 0 pinta o rastro, passada 1 o casco: a esquadra inteira troca de imagem uma vez só. Rastro e casco especiais mexem no pincel, por isso o save */
-function ship(x,y,a,c,s,st,tk,passo){
-  if(passo?0:tk===0||tk==='std'&&HULL[st])return;girado(x,y,a);const esp=passo?HULL[st]:WAKE[tk];if(esp)X.save();
+function ship(x,y,a,c,s,st,tk,passo,e){
+  if(passo?0:tk===0||tk==='std'&&HULL[st])return;girado(x,y,a,e);const esp=passo?HULL[st]:WAKE[tk];if(esp)X.save();
   if(passo)nave(X,st||'std',s,c,a);else flame(X,s,tk);if(esp)X.restore();
 }
+let turN=0;
 function fleetDraw(f,t){
   const ang=fang(f),ca=Math.cos(ang),sa=Math.sin(ang);
   let{x,y}=fpos(f);const k=Math.min(9,Math.ceil(f.n/3)),sz=Math.max(7.5,S*.02),st=styleOf(f.o);
+  /* rastro de movimento: cauda do tamanho da velocidade; quem passou pelo estilingue estica, deixa vultos e corre entre riscos (as suas frotas e mais 5 por quadro) */
+  const mov=Q&&!save.lowFx,turbo=mov&&f.bo&&!f.fight&&(f.o===1||turN++<5),cl=40*(mov?Math.max(.8,Math.min(2,f.v/(SPEED*S))):1);
   const ghostAl=bossIs('ghost')&&f.o===2?(f.p<.18||f.p>.82?.9:.24+.12*Math.sin(t*6+f.sd)):1;
   if(ghostAl<1){X.save();X.globalAlpha=ghostAl}
   if(world.hole){const hx=world.hole.x*W,hy=world.hole.y*H,hd=Math.hypot(x-hx,y-hy);if(hd<holeInfl()){const pull=(1-hd/holeInfl())**2*22;x+=(hx-x)/hd*pull;y+=(hy-y)/hd*pull}}
-  if(f.via){const len=S*(f.bo?.3:.12)/Math.max(1,flen(f)),n=10;X.lineCap='butt';let q=fpos(f);
-    for(let i=1;i<=n;i++){const w=fposAt(f,Math.max(0,f.p-len*i/n)),u=1-i/(n+1);X.strokeStyle=COL[f.o];X.globalAlpha=ghostAl*(f.bo?.6:.34)*u;X.lineWidth=sz*1.6*(.35+.65*u);X.beginPath();X.moveTo(q.x,q.y);X.lineTo(w.x,w.y);X.stroke();
-      if(f.bo){X.strokeStyle='#fff';X.globalAlpha=ghostAl*.5*u;X.lineWidth=1.6*u+.3;X.stroke()}q=w}X.globalAlpha=ghostAl;X.lineCap='round'}
-  else{girado(x,y,ang);X.drawImage(cauda(COL[f.o]),-40,-sz*.8,40+sz*.8,sz*1.6);camT()}
+  /* cauda curva: uma forma lisa que afina e some, com um fio branco no meio de quem pegou impulso */
+  if(f.via){const len=S*(f.bo?.3:.12)/Math.max(1,flen(f)),n=10,P=[];for(let i=0;i<=n;i++)P.push(fposAt(f,Math.max(0,f.p-len*i/n)));
+    const fita=(w,c,a)=>{const g=X.createLinearGradient(P[0].x,P[0].y,P[n].x,P[n].y);g.addColorStop(0,c+a);g.addColorStop(1,c+'00');X.fillStyle=g;X.beginPath();
+      for(const d of[1,-1])for(let k=0;k<=n;k++){const i=d>0?k:n-k,p=P[Math.max(0,i-1)],q=P[Math.min(n,i+1)],l=Math.hypot(p.x-q.x,p.y-q.y)||1,h=w*(1-.75*i/n)*d/l;X.lineTo(P[i].x+(p.y-q.y)*h,P[i].y-(p.x-q.x)*h)}X.fill()};
+    fita(sz*.8,COL[f.o],f.bo?'a0':'60');if(f.bo)fita(1,'#ffffff','90')}
+  else{girado(x,y,ang);X.drawImage(cauda(COL[f.o]),-cl,-sz*.8,cl+sz*.8,sz*1.6);camT()}
   /* clarão dos motores na cor do time: uma imagem só para a esquadra inteira */
   if(Q&&!save.lowFx){const e=sz*6.67;X.save();X.transform(ca,sa,-sa,ca,x-sz*3.9*ca,y-sz*3.9*sa);const u=sz*(.6*ca+.7*sa),w=sz*(.7*ca-.6*sa);X.globalAlpha=ghostAl*.6;X.drawImage(sombraEsq(k),u-e,w-e,e*2,e*2);X.globalAlpha=ghostAl*.65;X.drawImage(esquadra(COL[f.o],k),-e,-e,e*2,e*2);X.restore()}
-  for(let passo=0;passo<2;passo++)for(let i=0;i<k;i++){const row=Math.ceil(i/2),side=i%2?1:-1;
+  const nav=(passo,i,x,y,ang,ca,sa)=>{const row=Math.ceil(i/2),side=i%2?1:-1;
     const lx=-row*sz*1.5,ly=i?side*row*sz*1.2:0,wb=Math.sin(t*3+f.sd+i)*1.2;
-    ship(x+lx*ca-(ly+wb)*sa,y+lx*sa+(ly+wb)*ca,ang,COL[f.o],i?sz*.8:sz,st,f.o===1?(i>2&&WAKE[save.eq.trail]?0:save.eq.trail):null,passo)}
+    ship(x+lx*ca-(ly+wb)*sa,y+lx*sa+(ly+wb)*ca,ang,COL[f.o],i?sz*.8:sz,st,f.o===1?(i>2&&WAKE[save.eq.trail]?0:save.eq.trail):null,passo,turbo?1.25:1)};
+  if(turbo&&Q>1)for(let g=3;g;g--){const L=flen(f),p=f.p-g*sz*2.1/L;if(p<0)continue;const q=fposAt(f,p),w=fposAt(f,p+6/L),b=Math.atan2(w.y-q.y,w.x-q.x),c=Math.cos(b),n=Math.sin(b);X.globalAlpha=ghostAl*(.42-.1*g);for(let i=0;i<Math.min(3,k);i++)nav(1,i,q.x,q.y,b,c,n)}
+  X.globalAlpha=ghostAl;
+  for(let passo=0;passo<2;passo++)for(let i=0;i<k;i++)nav(passo,i,x,y,ang,ca,sa);
+  if(turbo){girado(x,y,ang);X.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const u=(t*2.3+i*.383)%1,w=sz*(6+i%3*1.5),l=(i%2?1:-1)*sz*(.9+i*.618%1*2);X.globalAlpha=ghostAl*.75*Math.sin(u*Math.PI);X.drawImage(veloz(COL[f.o]),sz*(3-u*14)-w/2,l-w/2,w,w)}X.globalCompositeOperation='source-over';X.globalAlpha=ghostAl}
   camT();
   labs.push({x,y:y-sz*2.4,fx:x,fy:y,n:f.n,o:f.o,d:f.b,q:bossIs('ghost')&&f.o===2,al:ghostAl});
   if(ghostAl<1)X.restore();
@@ -3422,7 +3434,7 @@ function draw(t){
   /* com o mapa aproximado, o que ficou fora da tela não é desenhado */
   const aVista=(x,y,r)=>{const u=x*cam.z+cam.ox,v=y*cam.z+cam.oy,q=r*cam.z;return u>-q&&v>-q&&u<VW+q&&v<VH+q},ps=planets.filter(p=>aVista(px(p),py(p),rad(p)*5+40));
   for(const p of ps)planetDraw(p,sel.includes(p)||p===tapSel||p===tgt,gT);
-  labs=[];for(const f of fleets){const q=fpos(f);if(aVista(q.x,q.y,S*.35))fleetDraw(f,t)}
+  labs=[];turN=0;for(const f of fleets){const q=fpos(f);if(aVista(q.x,q.y,S*.35))fleetDraw(f,t)}
   drawClashes(t);fxDraw(t);
   for(const p of ps)planetLabel(p,gT);
   labelsDraw();

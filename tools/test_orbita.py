@@ -197,6 +197,22 @@ print('VISUAL_SHIPS_OK');
         'violet_3 still has self-intersecting crescent arc geometry'
     )
 
+    # Automatic quality: drops only when frames stay slow, goes back up when dropping does not help
+    m_q = re.search(r'const NIV=[\s\S]*?function vigia\([\s\S]*?store\(\)\}', js)
+    assert m_q, 'Could not extract NIV + vigia'
+    code = "let DPR=2,VW=0,devicePixelRatio=2,save={gfx:0};const store=()=>{},ceu=()=>{},C={};" + m_q.group(0) + '''
+const roda=(ms,seg)=>{for(let s=0;s<seg*1000;s+=ms)vigia(ms);return nv};
+const novo=()=>{Object.assign(med,{t:0,n:0,mal:0,ini:0,fim:0});nivel(3)};
+const ok=(c,m)=>{if(!c)throw new Error(m)};
+ok(roda(16.7,30)===3,'60 FPS must keep high quality');
+ok(roda(40,1.5)===3&&roda(16.7,6)===3,'a short hiccup must not lower quality');
+novo();ok(roda(60,5.5)===2&&roda(45,5.5)===1&&roda(36,5.5)===0,'a slow phone must step down');
+novo();ok(roda(33.3,26)===3&&save.gq===4,'a 30 FPS cap must go back to high');
+novo();save.gfx=2;nivel(2);ok(roda(60,20)===2,'a manual choice must be kept');
+print('QUALITY_OK');
+'''
+    assert 'QUALITY_OK' in run_jsc(code)
+
 
 def test_retention(html: str, js: str) -> None:
     check_syntax(js)
@@ -283,7 +299,7 @@ print('RETENTION_OK');
 
 def test_pwa(html: str, js: str) -> None:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    assert "V='orbita-v44'" in sw or 'V="orbita-v35"' in sw, "sw.js must be orbita-v35"
+    assert "V='orbita-v45'" in sw or 'V="orbita-v35"' in sw, "sw.js must be orbita-v35"
     assert 'Melhore seus combatentes' in html, 'Pesquisa tile subtitle must read Melhore seus combatentes'
     assert 'id="vChest"' in html and 'class="chest-lid"' in html and 'openChestAnim' in js, (
         'Missing stellar/galactic animated chest modal (#vChest, .chest-lid, openChestAnim)'

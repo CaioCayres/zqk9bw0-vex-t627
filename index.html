@@ -707,6 +707,7 @@ kbd{font:500 13px/1 "Jost","Futura",sans-serif;min-width:22px;height:22px;paddin
   <div class="lbl">Jogabilidade e Controles</div>
   <div class="info set">
     <div><span>Reduzir efeitos</span><button data-set="lowFx"></button></div>
+    <div><span>Qualidade visual</span><span class="set-opt" id="optGfx"><button data-v="0">Auto</button><button data-v="1">Baixa</button><button data-v="2">Média</button><button data-v="3">Alta</button></span></div>
     <div><span>Velocidade</span><span class="set-opt optT"><button data-v=".3">Lenta</button><button data-v=".45">Média</button><button data-v=".7">Rápida</button></span></div>
     <div><span>Envio padrão</span><span class="set-opt" id="optDefF"><button data-v=".5">50%</button><button data-v="1">100%</button></span></div>
     <div><span>Modo padrão</span><span class="set-opt" id="optDefM"><button data-v="0">1× vez</button><button data-v="1">Contínuo</button></span></div>
@@ -1042,7 +1043,7 @@ const EN={
 /* ajustes */
 'Teclado':'Keyboard','Pausar ou continuar':'Pause or resume','Espaço':'Space','Enter':'Enter','Esc':'Esc','Usar habilidades':'Use abilities','Enviar 50% ou 100%':'Send 50% or 100%','Envio único ou contínuo':'Single or continuous sending','Confirmar e voltar nos menus':'Confirm and go back in menus',
 'Sistemas da Nave':'Ship Systems','Áudio e Háptica':'Audio and Haptics','Efeitos sonoros':'Sound effects','Volume dos efeitos':'Effects volume','Música':'Music','Volume da música':'Music volume','Vibração':'Vibration','Jogabilidade e Controles':'Gameplay and Controls',
-'Reduzir efeitos':'Reduce effects','Velocidade':'Speed','Lenta':'Slow','Média':'Medium','Rápida':'Fast','Envio padrão':'Default send','Modo padrão':'Default mode','1× vez':'Once','Dados e Backup':'Data and Backup',
+'Reduzir efeitos':'Reduce effects','Qualidade visual':'Visual quality','Auto':'Auto','Baixa':'Low','Alta':'High','Velocidade':'Speed','Lenta':'Slow','Média':'Medium','Rápida':'Fast','Envio padrão':'Default send','Modo padrão':'Default mode','1× vez':'Once','Dados e Backup':'Data and Backup',
 'Copie o código e guarde num lugar seguro. Se trocar de aparelho, cole aqui para recuperar moedas, missões, skins e conquistas.':'Copy the code and keep it somewhere safe. If you switch devices, paste it here to recover coins, missions, skins and achievements.',
 'Código de backup':'Backup code','Cole aqui um código de backup':'Paste a backup code here','Copiar meu backup':'Copy my backup','Restaurar':'Restore','Refazer tutorial':'Replay tutorial','Resetar progresso':'Reset progress',
 'Ligado':'On','Desligado':'Off','ligado':'on','desligado':'off','Este navegador não permite vibração pela web (o iPhone, por exemplo, não permite). A vibração vai funcionar quando o jogo for empacotado como app.':'This browser doesn\'t allow vibration on the web (iPhone, for example, doesn\'t). Vibration will work once the game is packaged as an app.',
@@ -1355,7 +1356,7 @@ const ES={
 /* ajustes */
 'Teclado':'Teclado','Pausar ou continuar':'Pausar o continuar','Espaço':'Espacio','Enter':'Enter','Esc':'Esc','Usar habilidades':'Usar habilidades','Enviar 50% ou 100%':'Enviar 50% o 100%','Envio único ou contínuo':'Envío único o continuo','Confirmar e voltar nos menus':'Confirmar y volver en los menús',
 'Sistemas da Nave':'Sistemas de la Nave','Áudio e Háptica':'Audio y vibración','Efeitos sonoros':'Efectos de sonido','Volume dos efeitos':'Volumen de los efectos','Música':'Música','Volume da música':'Volumen de la música','Vibração':'Vibración','Jogabilidade e Controles':'Jugabilidad y controles',
-'Reduzir efeitos':'Reducir efectos','Velocidade':'Velocidad','Lenta':'Lenta','Média':'Media','Rápida':'Rápida','Envio padrão':'Envío predeterminado','Modo padrão':'Modo predeterminado','1× vez':'1 vez','Dados e Backup':'Datos y copia de seguridad',
+'Reduzir efeitos':'Reducir efectos','Qualidade visual':'Calidad visual','Auto':'Auto','Baixa':'Baja','Alta':'Alta','Velocidade':'Velocidad','Lenta':'Lenta','Média':'Media','Rápida':'Rápida','Envio padrão':'Envío predeterminado','Modo padrão':'Modo predeterminado','1× vez':'1 vez','Dados e Backup':'Datos y copia de seguridad',
 'Copie o código e guarde num lugar seguro. Se trocar de aparelho, cole aqui para recuperar moedas, missões, skins e conquistas.':'Copia el código y guárdalo en un lugar seguro. Si cambias de dispositivo, pégalo aquí para recuperar monedas, misiones, aspectos y logros.',
 'Código de backup':'Código de copia de seguridad','Cole aqui um código de backup':'Pega aquí un código de copia de seguridad','Copiar meu backup':'Copiar mi código','Restaurar':'Restaurar','Refazer tutorial':'Repetir tutorial','Resetar progresso':'Borrar progreso',
 'Ligado':'Activado','Desligado':'Desactivado','ligado':'activado','desligado':'desactivado','Este navegador não permite vibração pela web (o iPhone, por exemplo, não permite). A vibração vai funcionar quando o jogo for empacotado como app.':'Este navegador no permite la vibración en la web (el iPhone, por ejemplo, no la permite). La vibración funcionará cuando el juego sea una app.',
@@ -1590,7 +1591,7 @@ function cleanSave(d){if(!d||typeof d!=='object'||Array.isArray(d))return{};
   const id=v=>typeof v==='string'&&/^[a-z0-9_]{1,16}$/i.test(v)?v:undefined;
   const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;
   const o={};
-  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['lowFx',0,1],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
+  for(const[k,lo,hi]of[['coins',0,1e9],['gems',0,1e7],['shields',0,999],['ecoV',0,99],['unl',0,105],['ts',.1,2],['tsv',0,99],['e',1,3],['d',0,3],['skx',0,1],['sec',0,6],['lowFx',0,1],['gfx',0,3],['gq',0,4],['snd',0,1],['mus',0,1],['vib',0,1],['vol',0,1],['mvol',0,1],['bonus',0,1e6],['tutSeen',0,1],['msz',0,2],['defF',.5,1],['defM',0,1]]){const v=num(d[k],lo,hi);if(v!==undefined)o[k]=v}
   if(id(d.cmd))o.cmd=d.cmd;
   if(['en','es','pt'].includes(d.lang))o.lang=d.lang;
   if(Array.isArray(d.stars))o.stars=d.stars.slice(0,105).map(v=>num(v,0,3)??0);
@@ -1706,10 +1707,20 @@ const GR=(()=>{const a=Float32Array.from({length:65536},rng(88));return a.map((v
 const rampa=(v,a,b)=>{v=(v-a)/(b-a);return v<=0?0:v>=1?1:v*v*(3-2*v)};
 
 let DPR=1,tw=[];
+/* qualidade visual: cada nível é [efeitos de 0 a 2, resolução máxima]. Baixa, Média e Alta são os níveis 1, 2 e 3; o 0 é a reserva do modo automático */
+const NIV=[[0,1],[0,1.25],[1,1.5],[2,2]];let nv=3,Q=2;
+/* troca o nível sem mexer na câmera nem repintar os planetas */
+function nivel(n){nv=n;Q=NIV[n][0];const d=Math.min(devicePixelRatio||1,NIV[n][1]);if(d===DPR||!VW)return;DPR=d;C.width=VW*d;C.height=VH*d;ceu()}
+/* modo automático: cada janela de 1,5 s de partida dá uma média de ms por quadro; três ruins seguidas (abaixo de 48 FPS) descem um nível.
+   Se nem o nível 0 melhora 10%, o limite não é o desenho (economia de bateria do iPhone trava em 30 FPS): volta ao alto e não tenta mais (gq 4) */
+const med={t:0,n:0,mal:0,ini:0,fim:0};
+function vigia(ms){if(med.fim||save.gfx||ms>250)return;med.t+=ms;if(med.t<0)return;med.n++;if(med.t<1500)return;
+  const m=med.t/med.n;med.t=med.n=0;med.mal=m>21?med.mal+1:0;if(med.mal<3)return;
+  med.mal=0;med.ini=med.ini||m;med.t=-600;if(nv)nivel(nv-1);else{med.fim=1;if(m>med.ini*.9)nivel(3)}save.gq=med.fim&&nv?4:nv;store()}
 /* cores das nebulosas do fundo: cada missão sorteia um trio pela própria semente */
 const CEUS=[[[176,124,255],[40,180,220],[255,84,140]],[[70,120,255],[40,200,190],[225,90,190]],[[255,120,90],[170,70,200],[60,110,230]],[[60,200,150],[50,120,220],[150,110,240]],[[230,90,170],[90,90,240],[60,190,230]]];
 function resize(){
-  const dpr=DPR=Math.min(devicePixelRatio||1,2);VW=C.clientWidth;VH=C.clientHeight;if(!VW||!VH)return;if(!W){W=430;H=650;S=430}
+  const dpr=DPR=Math.min(devicePixelRatio||1,NIV[nv][1]);VW=C.clientWidth;VH=C.clientHeight;if(!VW||!VH)return;if(!W){W=430;H=650;S=430}
   C.width=VW*dpr;C.height=VH*dpr;X.setTransform(dpr,0,0,dpr,0,0);if(planets.length)camFit();
   for(const p of planets)p.sk=null;
   ceu();
@@ -1764,7 +1775,7 @@ function ceu(){
   /* sol da missão, no canto de onde vem a luz dos planetas: clarão com raios e sem contorno, para ninguém confundir com um planeta */
   const sc=['#ffb655','#ff9e4a','#8db8ff','#ff8552'][rn()*4|0],cx=S*.03,cy=S*.1,su=(g,r,...p)=>{const q=g.createRadialGradient(cx,cy,0,cx,cy,r);for(const[o,c,a]of p)q.addColorStop(o,hexA(c,a));g.fillStyle=q;g.fillRect(cx-r,cy-r,r*2,r*2)};
   if(bgN){p.globalCompositeOperation='destination-out';su(p,S*.26,[0,sc,1],[.5,sc,.9],[1,sc,0]);p.globalCompositeOperation='source-over'}
-  g.globalCompositeOperation='lighter';su(g,Math.max(VW,VH)*.6,[0,sc,.17],[.25,sc,.07],[1,sc,0]);su(g,S*.19,[0,sc,.95],[.14,sc,.5],[.4,sc,.15],[1,sc,0]);const Lq=Math.hypot(VW,VH)*.95;g.drawImage(leque(160,sc,rn()*99,.2),cx-Lq/8,cy-Lq/8,Lq,Lq);solC=save.lowFx?null:leque(160,sc,rn()*99,.22);if(solC){solC.x=cx;solC.y=cy;solC.L=Lq}
+  g.globalCompositeOperation='lighter';su(g,Math.max(VW,VH)*.6,[0,sc,.17],[.25,sc,.07],[1,sc,0]);su(g,S*.19,[0,sc,.95],[.14,sc,.5],[.4,sc,.15],[1,sc,0]);const Lq=Math.hypot(VW,VH)*.95;const lq=leque(128,sc,(rn(),rn()*99),.22);g.drawImage(lq,cx-Lq/8,cy-Lq/8,Lq,Lq);solC=save.lowFx?null:lq;if(solC){solC.x=cx;solC.y=cy;solC.L=Lq}
   arcoG(g,cx,cy,S*.36,.075);arcoG(g,cx,cy,S*.66,.03);su(g,S*.06,[0,'#ffffff',1],[.2,'#ffffff',.85],[.5,sc,.35],[1,sc,0]);
   for(let i=0;i<5;i++){g.save();g.translate(cx,cy);g.rotate(.12+i*.628);g.scale(1,.012+i%2*.006);const r=S*(i%2?.15:.24),q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,hexA('#ffffff',.75));q.addColorStop(.3,hexA(sc,.3));q.addColorStop(1,hexA(sc,0));g.fillStyle=q;g.fillRect(-r,-r,r*2,r*2);g.restore()}
 }
@@ -2233,7 +2244,7 @@ function arrive(f){const d=f.b;d.wa=fang(f);
 let fx=[],parts=[];
 /* partículas: objetos reaproveitados e teto por nível de qualidade (Q: 0 baixo, 1 médio, 2 alto); no teto, a nova não nasce.
    k: 0 faísca, 1 brilho em cruz, 2 brasa, 3 estilhaço */
-let Q=2;const TETO=[90,260,560],livres=[],az=rng(4242);/* sorteio só do enfeite: não mexe no sorteio da partida */
+const TETO=[90,260,560],livres=[],az=rng(4242);/* sorteio só do enfeite: não mexe no sorteio da partida */
 function part(x,y,vx,vy,life,c,s,t=0,k=0){if(save.lowFx||parts.length>=TETO[Q])return;const q=livres.pop()||{};q.x=x;q.y=y;q.vx=vx;q.vy=vy;q.life=life;q.c=c;q.s=s;q.t=t;q.k=k;q.i=cel(k,c);parts.push(q)}
 /* folha única com o desenho de cada tipo e cor: todas as partículas saem da mesma imagem, e a placa de vídeo as pinta de uma vez */
 const atlas=document.createElement('canvas'),celN={};atlas.width=atlas.height=384;
@@ -2274,22 +2285,16 @@ function fxStep(dt){
 function fxDraw(t){
   X.globalCompositeOperation='lighter';
   for(const e of fx){if(save.lowFx&&!['txt','coin'].includes(e.k))continue;if(e.t<0)continue;const u=e.t/e.life,al=1-u;
-    if(e.k==='flash'){const R=e.r*(1.2+u*2.2),g=X.createRadialGradient(e.x,e.y,0,e.x,e.y,R);
-      g.addColorStop(0,`rgba(255,255,255,${.9*al})`);g.addColorStop(.35,hexA(e.c,.6*al));g.addColorStop(1,hexA(e.c,0));
-      X.fillStyle=g;X.beginPath();X.arc(e.x,e.y,R,0,7);X.fill();
+    if(e.k==='flash'){const R=e.r*(1.2+u*2.2);X.globalAlpha=al;X.drawImage(clarao(e.c),e.x-R,e.y-R,R*2,R*2);
       const q=e.r*(1.6+u*3.4);X.globalAlpha=al*al*.4;X.drawImage(arcoL(),e.x-q,e.y-q,q*2,q*2);X.globalAlpha=1}
     else if(e.k==='ring'){const ease=1-(1-u)**3;X.strokeStyle=hexA(e.c,al*.9);X.lineWidth=1+5*al;
       X.beginPath();X.arc(e.x,e.y,e.r+ease*e.r*2.8+6,0,7);X.stroke()}
     else if(e.k==='sling'){const a0=e.a-1.4+u*.9,a1=e.a+1.4+u*.5;X.lineCap='round';X.strokeStyle=hexA(e.c,al*.35);X.lineWidth=16*al+2;X.beginPath();X.arc(e.x,e.y,e.r+u*9,a0,a1);X.stroke();
       X.strokeStyle=hexA(e.c,al);X.lineWidth=5*al+1;X.stroke();X.strokeStyle=`rgba(255,255,255,${al*.8})`;X.lineWidth=1.6;X.stroke()}
-    else if(e.k==='bolt'){const r0=e.seed;let sx=e.x+((r0%40)-20),sy=-10;X.strokeStyle=`rgba(210,245,255,${al})`;X.lineWidth=3*al+1;X.shadowColor='#7fe3ff';X.shadowBlur=18;
+    else if(e.k==='bolt'){const r0=e.seed;let sx=e.x+((r0%40)-20),sy=-10;
       X.beginPath();X.moveTo(sx,sy);let k=0;while(sy<e.y-4&&k<60){k++;sy+=16+((r0*k*7)%14);sx+=(((r0*k*13)%30)-15);const f=Math.min(1,Math.max(0,sy/e.y));X.lineTo(sx*(1-f)+e.x*f,Math.min(sy,e.y))}
-      X.stroke();X.shadowBlur=0}
-    else if(e.k==='rays'){const n=12,L=e.r*(1.4+u*1.8);
-      for(let i=0;i<n;i++){const a=e.rot+i*6.283/n+u*.8,w=.07;
-        const g=X.createLinearGradient(e.x,e.y,e.x+Math.cos(a)*L,e.y+Math.sin(a)*L);
-        g.addColorStop(0,hexA(e.c,.55*al));g.addColorStop(1,hexA(e.c,0));X.fillStyle=g;X.beginPath();X.moveTo(e.x,e.y);
-        X.lineTo(e.x+Math.cos(a-w)*L,e.y+Math.sin(a-w)*L);X.lineTo(e.x+Math.cos(a+w)*L,e.y+Math.sin(a+w)*L);X.closePath();X.fill()}}
+      for(const[w,a]of[[14,.05],[10.5,.08],[7,.15],[3*al+1,1]]){X.lineWidth=w;X.strokeStyle=a<1?`rgba(127,227,255,${al*a})`:`rgba(210,245,255,${al})`;X.stroke()}}
+    else if(e.k==='rays'){const L=e.r*(1.4+u*1.8);girado(e.x,e.y,e.rot+u*.8);X.globalAlpha=al;X.drawImage(raios(e.c),-L,-L,L*2,L*2);X.globalAlpha=1;camT()}
   }
   /* cada partícula é um desenho pronto, girado e esticado na direção em que voa */
   const z=DPR*cam.z,ox=cam.ox*DPR,oy=cam.oy*DPR;
@@ -2299,17 +2304,19 @@ function fxDraw(t){
   for(const q of parts)if(q.k===3&&q.t>0){const a=q.s*9+q.t*(q.s*3-9),c=Math.cos(a)*z,n=Math.sin(a)*z,h=q.s*1.7;X.globalAlpha=Math.min(1,2-2*q.t/q.life);X.setTransform(c,n,-n,c,q.x*z+ox,q.y*z+oy);pinta(q.i,-h,-h,h*2,h*2)}
   X.globalAlpha=1;camT();
 }
+/* texto com brilho: o desfoque é feito uma vez e vira imagem */
+function placa(e,w,h,y,f){if(!e.im){const k=DPR*Math.max(1,cam.z),c=e.im=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.scale(k,k);g.translate(w/2,h/2);g.font=X.font;g.textBaseline='middle';f(g)}X.drawImage(e.im,e.x-w/2,y-h/2,w,h);X.globalAlpha=1}
 /* textos das conquistas: por cima de tudo */
 function fxTexto(){
   for(const e of fx)if(e.k==='coin'&&e.t>=0){const u=e.t/e.life,y=e.y-u*22;X.globalAlpha=u<.7?1:(1-u)/.3;
-    X.font='700 15px "Jost","Futura",sans-serif';X.textAlign='left';X.textBaseline='middle';
-    const w=X.measureText(e.txt).width,x0=e.x-(w+18)/2;
-    X.shadowColor='#ffc940';X.shadowBlur=10;X.fillStyle='#ffc940';X.beginPath();X.arc(x0+7,y,7,0,7);X.fill();X.shadowBlur=0;
-    X.strokeStyle='#fff1b8';X.lineWidth=1.2;X.beginPath();X.arc(x0+7,y,4.4,0,7);X.stroke();
-    X.fillStyle='#ffd866';X.fillText(e.txt,x0+18,y+1);X.globalAlpha=1}
+    X.font='700 15px "Jost","Futura",sans-serif';
+    const w=X.measureText(e.txt).width+18;placa(e,w+28,40,y,g=>{const x0=-w/2;g.textAlign='left';
+    g.shadowColor='#ffc940';g.shadowBlur=10;g.fillStyle='#ffc940';g.beginPath();g.arc(x0+7,0,7,0,7);g.fill();g.shadowBlur=0;
+    g.strokeStyle='#fff1b8';g.lineWidth=1.2;g.beginPath();g.arc(x0+7,0,4.4,0,7);g.stroke();
+    g.fillStyle='#ffd866';g.fillText(e.txt,x0+18,1)})}
   for(const e of fx)if(e.k==='txt'&&e.t>=0){const u=e.t/e.life;X.globalAlpha=u<.75?1:(1-u)*4;
-    X.font='700 16px "Jost","Futura",sans-serif';X.textAlign='center';X.textBaseline='middle';
-    X.shadowColor=e.c;X.shadowBlur=14;X.fillStyle='#fff';X.fillText($t(e.txt),e.x,e.y-u*26);X.shadowBlur=0;X.globalAlpha=1}
+    X.font='700 16px "Jost","Futura",sans-serif';
+    const q=$t(e.txt);placa(e,X.measureText(q).width+40,48,e.y-u*26,g=>{g.textAlign='center';g.shadowColor=e.c;g.shadowBlur=14;g.fillStyle='#fff';g.fillText(q,0,0)})}
 }
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${Math.max(0,a).toFixed(3)})`}
 
@@ -2706,7 +2713,7 @@ function update(rdt){
     if(!cur.fix&&planets.some(p=>p.o===o)&&(mind[o].t-=dt)<=0){mind[o].t=D().think*(.8+decision()*.4);think(o)}}
   for(let i=toasts.length-1;i>=0;i--)if((toasts[i].t-=rdt)<=0)toasts.splice(i,1);
   /* faíscas dos motores: soltas para trás; com muitas esquadras no mapa, cada uma solta menos. As naves do fantasma não soltam, para não entregar onde estão */
-  const fa=rdt*Math.min(1,5/fleets.length);if(!save.lowFx)for(const f of fleets)if(!f.fight&&f.p>.02&&az()<fa*(f.bo?30:13)&&!(f.o===2&&bossIs('ghost'))){const q=fpos(f),a=fang(f),k=Math.min(4,Math.ceil(f.n/6)),d=S*(.02+.03*az()*k),l=(az()-.5)*d*1.5,b=a+Math.PI+(az()-.5)*.7,v=18+az()*46;
+  const fa=rdt*Math.min(1,5/fleets.length);if(Q&&!save.lowFx)for(const f of fleets)if(!f.fight&&f.p>.02&&az()<fa*(f.bo?30:13)&&!(f.o===2&&bossIs('ghost'))){const q=fpos(f),a=fang(f),k=Math.min(4,Math.ceil(f.n/6)),d=S*(.02+.03*az()*k),l=(az()-.5)*d*1.5,b=a+Math.PI+(az()-.5)*.7,v=18+az()*46;
     part(q.x-Math.cos(a)*d-Math.sin(a)*l,q.y-Math.sin(a)*d+Math.cos(a)*l,Math.cos(b)*v,Math.sin(b)*v,.35+az()*.5,az()<.45?'#ffe2ad':COL[f.o],.9+az()*1.2)}
   fxStep(rdt);domStep(rdt);check();
 }
@@ -2722,6 +2729,11 @@ const luzC={},guarda=(k,w,f)=>luzC[k]||(luzC[k]=spr(w,f)),
   mancha=(g,r,...p)=>{const q=g.createRadialGradient(0,0,0,0,0,r);for(const[o,c,a]of p)q.addColorStop(o,hexA(c,a));g.fillStyle=q;g.fillRect(-r,-r,r*2,r*2)},
   luz=c=>guarda(c,64,g=>mancha(g,32,[0,'#ffffff',.9],[.14,c,.7],[.42,c,.2],[1,c,0])),
   /* sombra macia de um corpo redondo, e a de uma esquadra inteira: caem sempre para o lado oposto ao sol */
+  /* cauda curta atrás da frota: some para a esquerda, ponta redonda à direita */
+  cauda=c=>guarda('u'+c,96,g=>{const l=g.createLinearGradient(32,0,-48,0);l.addColorStop(0,c+'55');l.addColorStop(1,c+'00');g.fillStyle=l;g.beginPath();g.moveTo(-48,-48);g.lineTo(32,-48);g.ellipse(32,0,16,48,0,-Math.PI/2,Math.PI/2);g.lineTo(-48,48);g.fill()}),
+  /* clarão e raios da conquista, antes refeitos a cada quadro */
+  clarao=c=>guarda('c'+c,128,g=>mancha(g,64,[0,'#ffffff',.9],[.35,c,.6],[1,c,0])),
+  raios=c=>guarda('r'+c,256,g=>{for(let i=0;i<12;i++){const a=i*TAU/12,l=g.createLinearGradient(0,0,Math.cos(a)*128,Math.sin(a)*128);l.addColorStop(0,hexA(c,.55));l.addColorStop(1,hexA(c,0));g.fillStyle=l;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-.07)*128,Math.sin(a-.07)*128);g.lineTo(Math.cos(a+.07)*128,Math.sin(a+.07)*128);g.fill()}}),
   sombra=()=>guarda('sombra',96,g=>mancha(g,48,[0,'#02040c',.9],[.5,'#02040c',.78],[.72,'#02040c',.34],[1,'#02040c',0])),
   sombraEsq=k=>guarda('s'+k,160,g=>{for(let i=0;i<k;i++){const w=Math.ceil(i/2),e=i?1:1.25;g.drawImage(sombra(),(3.9-w*1.5)*12-19*e,(i%2?1:-1)*w*14.4-13*e,38*e,26*e)}}),
   /* clarão de uma esquadra de k naves, na mesma formação de fleetDraw */
@@ -2813,8 +2825,8 @@ const casca=()=>cascaC||(cascaC=spr(128,g=>{const o=g.createImageData(128,128),d
     d[j]=150+105*e;d[j+1]=214+41*e;d[j+2]=255;d[j+3]=Math.min(.95,.14+t*.34+.5*Math.pow(1-z,1.3)+l)*255*Math.min(1,(1-Math.sqrt(q))*64)}
   g.putImageData(o,0,0)}));
 /* cada faceta desvia o planeta para um lado e separa um pouco as cores; pintado uma vez por congelamento, até 2 por quadro */
-function gelado(p){const k=skin(p);if(save.lowFx||p.sk.g||geloNew++>1)return!save.lowFx&&p.sk.g||k;casca();
-  const w=k.width,c=document.createElement('canvas'),g=c.getContext('2d'),a=k.getContext('2d').getImageData(0,0,w,w),s=a.data,o=g.createImageData(w,w),d=o.data,R=rad(p)*DPR,h=w/2;c.width=c.height=w;d.set(s);
+function gelado(p){const k=skin(p);if(save.lowFx||!Q||p.sk.g||geloNew++>1)return!save.lowFx&&p.sk.g||k;casca();
+  const w=k.width,c=document.createElement('canvas'),g=c.getContext('2d'),a=k.getContext('2d').getImageData(0,0,w,w),s=a.data,o=g.createImageData(w,w),d=o.data,R=rad(p)*p.sk.d,h=w/2;c.width=c.height=w;d.set(s);
   for(let y=0;y<w;y++)for(let x=0;x<w;x++){const u=(x+.5-h)/R,v=(y+.5-h)/R;if(u*u+v*v>.97)continue;
     const f=facC[((v+1)*64|0)*128+((u+1)*64|0)],an=f*2.4,j=(y*w+x)*4;
     for(let i=0;i<3;i++){const q=(.13+.012*i)*(1+f%3*.35),X0=u+Math.cos(an)*q,Y0=v+Math.sin(an)*q,n=Math.hypot(X0,Y0),l=n>.96?.96/n:1;d[j+i]=s[((h+Y0*l*R|0)*w+(h+X0*l*R|0))*4+i]}}
@@ -2847,7 +2859,7 @@ function skin(p){
   esfera(c.getContext('2d'),c.width,R0*DPR,COL[p.o],terreno(m,rng(p.seed)),TINTA[m],MAT[m],AR[m]);
   if(m==='metal')janelas(c.getContext('2d'),c.width/2,R0*DPR,rng(p.seed+9));
   const an=!chefe&&temAnel(p);
-  p.sk={key,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an){sombraAnel(q,R,p.tilt);anel(q,R,p.tilt,true)}})};
+  p.sk={key,d:DPR,c:!chefe&&!an?c:spr(Math.ceil(R0*DPR*(an?3.9:2.9)),q=>{const R=R0*DPR;if(an)anel(q,R,p.tilt,false);else espinhos(q,R,COL[2]);q.drawImage(c,-c.width/2,-c.width/2);if(an){sombraAnel(q,R,p.tilt);anel(q,R,p.tilt,true)}})};
   return p.sk.c;
 }
 /* ===== visual refinado: cascos vetoriais detalhados (zero triângulo simples) + sets por facção ===== */
@@ -3125,7 +3137,7 @@ function hullArt(g,k,s,c){const H=HULL[k],u=g===X&&save.lowFx?.1:((performance.n
   const R=d<=14?14:d<=22?22:34,i=u*H.n|0,key=k+R+c+i,m=hullF[key]||(hullF[key]=spr(Math.ceil(R*3.5),q=>H.f(q,R,c,i/H.n))),h=m.width/2*s/R;g.drawImage(m,-h,-h,h*2,h*2)}
 /* casco com volume: a luz é fixa no mundo, então cada casco tem uma folha 4x4 com as 16 direções de voo já iluminadas.
    g já chega girado em a; no máximo uma folha nova por quadro, e até lá vale o casco simples */
-const navC={};let skNew=1,navNew=0;
+const navC={};let skNew=1,navNew=0,skT=0;
 function nave(g,st,s,c,a){if(HULL[st])return hull(g,st,s,c);
   const d=s*(g===X?DPR*cam.z:2),R=d<=10?10:d<=18?18:d<=30?30:48,i=(Math.round(a/TAU*16)%16+16)%16,w=Math.ceil(R*3.1),k=st+c+R;let m=navC[k];
   if(!m){if(g===X&&navNew++)return hull(g,st,s,c);m=navC[k]=folha(st,c,R,w)}
@@ -3201,8 +3213,8 @@ function planetDraw(p,hi,t){
   /* sombra por baixo do brilho, para a cor do dono não apagar; parado, o planeta usa as duas já juntas numa imagem só */
   if(hi||fl>0){X.drawImage(sombra(),x-r*1.15,y-r*1.1,r*3.1,r*3.1);X.globalAlpha=Math.min(1,(p.o?.85:.4)+(hi?.15:0)+fl);X.drawImage(halo(c),x-gh,y-gh,gh*2,gh*2);X.globalAlpha=1}
   else X.drawImage(haloS(c,p.o?.85:.4,gh/r),x-gh,y-gh,gh*2,gh*2);
-  /* ao abrir a fase, no máximo 8 pinturas por quadro: os outros planetas esperam lisos por um instante */
-  if(ART[pk]||!p.sk&&skNew++>7){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}else{const k=p.frozenT>0?gelado(p):skin(p),h=k.width/2/DPR;X.drawImage(k,x-h,y-h,h*2,h*2)}
+  /* ao abrir a fase, cada quadro pinta planetas por até 6 ms (um, no mínimo): os outros esperam lisos por um instante */
+  if(ART[pk]||!p.sk&&skNew++&&performance.now()-skT>6){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}else{const k=p.frozenT>0?gelado(p):skin(p),h=k.width/2/p.sk.d;X.drawImage(k,x-h,y-h,h*2,h*2)}
   if(pk!=='none')planetSkin(X,pk,x,y,r,ART[pk]?t+(p.seed||0)%60:t);
   if(fl>0){X.globalCompositeOperation='lighter';X.fillStyle=hexA(c,fl*.7);X.beginPath();X.arc(x,y,r,0,7);X.fill();
     X.fillStyle=`rgba(255,255,255,${fl*.35})`;X.beginPath();X.arc(x,y,r*(.6+.4*fl),0,7);X.fill();X.globalCompositeOperation='source-over'}
@@ -3219,7 +3231,7 @@ function planetDraw(p,hi,t){
   if(p.sh>0&&p.shMax){const a=p.sh/p.shMax;X.strokeStyle=hexA('#ff5470',.25+.55*a);X.lineWidth=2;X.beginPath();
     for(let i=0;i<=6;i++){const an=i*1.047-t*.3,rr=r+13;X[i?'lineTo':'moveTo'](x+Math.cos(an)*rr,y+Math.sin(an)*rr)}X.stroke();const q=(r+13)*.93;X.globalAlpha=.8*a;X.drawImage(bolha('#ff5470'),x-q,y-q,q*2,q*2);X.globalAlpha=1}
   if(p.shieldT>0){const pu=.5+.5*Math.sin(t*6);X.strokeStyle=`rgba(127,227,255,${.55+.35*pu})`;X.lineWidth=2.5;X.beginPath();
-    if(save.lowFx)X.arc(x,y,r+12,0,7);else{const A=.8+4*fl;for(let i=0;i<48;i++){const a=i*TAU/48,q=r+12+A*(Math.sin(a*5+t*4.2)+.7*Math.sin(a*3-t*3.1));X.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}X.closePath()}X.stroke();
+    if(save.lowFx||!Q)X.arc(x,y,r+12,0,7);else{const A=.8+4*fl;for(let i=0;i<48;i++){const a=i*TAU/48,q=r+12+A*(Math.sin(a*5+t*4.2)+.7*Math.sin(a*3-t*3.1));X.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}X.closePath()}X.stroke();
     brilho(bolha('#7fe3ff'),x,y,r+14.5,.7+.3*pu);X.lineWidth=1.2;for(let i=0;i<6;i++){const a=t*.8+i*1.047;X.beginPath();X.arc(x,y,r+16,a,a+.35);X.stroke()}}
   if(cur&&cur.boss&&p===planets[1]&&p.o===2){crown(x,y-r-15,Math.max(7,r*.32));
     if(bossIs('colosso')&&world.bossSt&&world.bossSt.charge>0){const u=1-world.bossSt.charge/2.5;
@@ -3277,8 +3289,11 @@ const TONS=Array.from({length:12},(_,i)=>'#'+[0,8,4].map(n=>{const k=(n+i)%12;re
 function flame(g,s,k){if(WAKE[k])return WAKE[k](g,s,performance.now()/1000+hullPh);
   let a,b,w;if(k==='prisma'){const h=(performance.now()/9)%360/30|0;k+=h;a='#fff4ff';b=TONS[h];w=1.9}else{k=FLAME[k]?k:'std';[a,b,w]=FLAME[k]}
   const fl=s*(1.1+Math.random()*.7)*w;g.drawImage(chama(k,a,b),-s*.45-fl,-s*.34,fl,s*.68)}
-function ship(x,y,a,c,s,st,tk){
-  X.save();X.translate(x,y);X.rotate(a);hullPh=(x+y)*.006;if(tk!==0&&!(tk==='std'&&HULL[st]))flame(X,s,tk);nave(X,st||'std',s,c,a);X.restore();
+const girado=(x,y,a)=>{const z=cam.z*DPR,c=Math.cos(a)*z,n=Math.sin(a)*z;X.setTransform(c,n,-n,c,(x*cam.z+cam.ox)*DPR,(y*cam.z+cam.oy)*DPR);hullPh=(x+y)*.006};
+/* passada 0 pinta o rastro, passada 1 o casco: a esquadra inteira troca de imagem uma vez só. Rastro e casco especiais mexem no pincel, por isso o save */
+function ship(x,y,a,c,s,st,tk,passo){
+  if(passo?0:tk===0||tk==='std'&&HULL[st])return;girado(x,y,a);const esp=passo?HULL[st]:WAKE[tk];if(esp)X.save();
+  if(passo)nave(X,st||'std',s,c,a);else flame(X,s,tk);if(esp)X.restore();
 }
 function fleetDraw(f,t){
   const ang=fang(f),ca=Math.cos(ang),sa=Math.sin(ang);
@@ -3287,15 +3302,15 @@ function fleetDraw(f,t){
   if(ghostAl<1){X.save();X.globalAlpha=ghostAl}
   if(world.hole){const hx=world.hole.x*W,hy=world.hole.y*H,hd=Math.hypot(x-hx,y-hy);if(hd<holeInfl()){const pull=(1-hd/holeInfl())**2*22;x+=(hx-x)/hd*pull;y+=(hy-y)/hd*pull}}
   if(f.via){const len=S*(f.bo?.3:.12)/Math.max(1,flen(f)),n=10;X.lineCap='butt';let q=fpos(f);
-    for(let i=1;i<=n;i++){const w=fposAt(f,Math.max(0,f.p-len*i/n)),u=1-i/(n+1);X.strokeStyle=hexA(COL[f.o],(f.bo?.6:.34)*u);X.lineWidth=sz*1.6*(.35+.65*u);X.beginPath();X.moveTo(q.x,q.y);X.lineTo(w.x,w.y);X.stroke();
-      if(f.bo){X.strokeStyle=`rgba(255,255,255,${.5*u})`;X.lineWidth=1.6*u+.3;X.stroke()}q=w}}
-  else{const tr=X.createLinearGradient(x,y,x-ca*40,y-sa*40);tr.addColorStop(0,COL[f.o]+'55');tr.addColorStop(1,COL[f.o]+'00');
-  X.strokeStyle=tr;X.lineWidth=sz*1.6;X.lineCap='round';X.beginPath();X.moveTo(x,y);X.lineTo(x-ca*40,y-sa*40);X.stroke()}
+    for(let i=1;i<=n;i++){const w=fposAt(f,Math.max(0,f.p-len*i/n)),u=1-i/(n+1);X.strokeStyle=COL[f.o];X.globalAlpha=ghostAl*(f.bo?.6:.34)*u;X.lineWidth=sz*1.6*(.35+.65*u);X.beginPath();X.moveTo(q.x,q.y);X.lineTo(w.x,w.y);X.stroke();
+      if(f.bo){X.strokeStyle='#fff';X.globalAlpha=ghostAl*.5*u;X.lineWidth=1.6*u+.3;X.stroke()}q=w}X.globalAlpha=ghostAl;X.lineCap='round'}
+  else{girado(x,y,ang);X.drawImage(cauda(COL[f.o]),-40,-sz*.8,40+sz*.8,sz*1.6);camT()}
   /* clarão dos motores na cor do time: uma imagem só para a esquadra inteira */
-  if(!save.lowFx){const e=sz*6.67;X.save();X.transform(ca,sa,-sa,ca,x-sz*3.9*ca,y-sz*3.9*sa);const u=sz*(.6*ca+.7*sa),w=sz*(.7*ca-.6*sa);X.globalAlpha=ghostAl*.6;X.drawImage(sombraEsq(k),u-e,w-e,e*2,e*2);X.globalAlpha=ghostAl*.65;X.drawImage(esquadra(COL[f.o],k),-e,-e,e*2,e*2);X.restore()}
-  for(let i=0;i<k;i++){const row=Math.ceil(i/2),side=i%2?1:-1;
+  if(Q&&!save.lowFx){const e=sz*6.67;X.save();X.transform(ca,sa,-sa,ca,x-sz*3.9*ca,y-sz*3.9*sa);const u=sz*(.6*ca+.7*sa),w=sz*(.7*ca-.6*sa);X.globalAlpha=ghostAl*.6;X.drawImage(sombraEsq(k),u-e,w-e,e*2,e*2);X.globalAlpha=ghostAl*.65;X.drawImage(esquadra(COL[f.o],k),-e,-e,e*2,e*2);X.restore()}
+  for(let passo=0;passo<2;passo++)for(let i=0;i<k;i++){const row=Math.ceil(i/2),side=i%2?1:-1;
     const lx=-row*sz*1.5,ly=i?side*row*sz*1.2:0,wb=Math.sin(t*3+f.sd+i)*1.2;
-    ship(x+lx*ca-(ly+wb)*sa,y+lx*sa+(ly+wb)*ca,ang,COL[f.o],i?sz*.8:sz,st,f.o===1?(i>2&&WAKE[save.eq.trail]?0:save.eq.trail):null)}
+    ship(x+lx*ca-(ly+wb)*sa,y+lx*sa+(ly+wb)*ca,ang,COL[f.o],i?sz*.8:sz,st,f.o===1?(i>2&&WAKE[save.eq.trail]?0:save.eq.trail):null,passo)}
+  camT();
   labs.push({x,y:y-sz*2.4,fx:x,fy:y,n:f.n,o:f.o,d:f.b,q:bossIs('ghost')&&f.o===2,al:ghostAl});
   if(ghostAl<1)X.restore();
 }
@@ -3324,7 +3339,7 @@ function arrowTo(ax,ay,bx,by,r){const a=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(a
 /* lente do buraco negro: o fundo atrás dele é entortado em arcos, numa imagem de até 200 pixels calculada uma vez.
    Com o mapa em movimento ela some aos poucos; quando ele para, é refeita no lugar novo */
 let lenC=null,lenK='';
-function lente(bx,by,nx,ny,calmo){if(save.lowFx)return;const h=world.hole,c0=holeCore()*cam.z,R=c0*4.7,q=toScr(h.x*W,h.y*H);
+function lente(bx,by,nx,ny,calmo){if(save.lowFx||!Q)return;const h=world.hole,c0=holeCore()*cam.z,R=c0*4.7,q=toScr(h.x*W,h.y*H);
   if(q.x<-R||q.x>VW+R||q.y<-R||q.y>VH+R)return;
   const key=[bg.key,q.x|0,q.y|0,R|0].join(),parado=key===lenK;lenK=key;
   if(parado&&calmo&&(!lenC||lenC.key!==key)){
@@ -3344,7 +3359,7 @@ function lente(bx,by,nx,ny,calmo){if(save.lowFx)return;const h=world.hole,c0=hol
 function draw(t){
   const calmo=!skNew;geloNew=0;
   if(!skNew)casca();/* quadro folgado, sem planeta novo: a casca de gelo fica pronta antes de alguém congelar */
-  navNew=skNew=0;scrT();
+  navNew=skNew=0;skT=performance.now();scrT();X.lineCap='round';
   /* a camada de perto anda mais que a de longe; em pixels inteiros para as estrelas não tremerem */
   const anda=(m,o,v,w)=>save.lowFx?0:-Math.round(2*m*Math.max(-.5,Math.min(.5,(v/2-o)/cam.z/w-.5))*DPR)/DPR,nx=anda(MP,cam.ox,VW,W),ny=anda(MP,cam.oy,VH,H);
   if(bg)X.drawImage(bg,anda(ML,cam.ox,VW,W)-ML,anda(ML,cam.oy,VH,H)-ML,VW+2*ML,VH+2*ML);else{X.fillStyle='#070b18';X.fillRect(0,0,VW,VH)}
@@ -3389,10 +3404,12 @@ function draw(t){
       X.fillStyle='rgba(5,8,18,.85)';X.beginPath();X.roundRect?X.roundRect(lx-lw/2,ly-12*K,lw,24*K,12*K):X.rect(lx-lw/2,ly-12*K,lw,24*K);X.fill();
       X.fillStyle=lc;X.fillText(label,lx,ly+1)}}
   fogVis=running&&hasMod('fog')?new Set(planets.filter(p=>p.o===1||planets.some(q=>q.o===1&&dist(q,p)<=reach(q)))):null;
-  for(const p of planets)planetDraw(p,sel.includes(p)||p===tapSel||p===tgt,gT);
-  labs=[];for(const f of fleets)fleetDraw(f,t);
+  /* com o mapa aproximado, o que ficou fora da tela não é desenhado */
+  const aVista=(x,y,r)=>{const u=x*cam.z+cam.ox,v=y*cam.z+cam.oy,q=r*cam.z;return u>-q&&v>-q&&u<VW+q&&v<VH+q},ps=planets.filter(p=>aVista(px(p),py(p),rad(p)*5+40));
+  for(const p of ps)planetDraw(p,sel.includes(p)||p===tapSel||p===tgt,gT);
+  labs=[];for(const f of fleets){const q=fpos(f);if(aVista(q.x,q.y,S*.35))fleetDraw(f,t)}
   drawClashes(t);fxDraw(t);
-  for(const p of planets)planetLabel(p,gT);
+  for(const p of ps)planetLabel(p,gT);
   labelsDraw();
   upBox=null;if(tapSel&&tapSel.o===1&&running&&!(ptr&&moved)&&!targeting)upLabel(tapSel);
   tutDraw(t);
@@ -3443,7 +3460,7 @@ function objText(){const L=cur;
     L.obj==='hold'?$t('{0}/{1} planetas',mineN(),L.goal):L.obj==='core'?$t('Núcleo {0}%',Math.round(Math.min(1,(L.coreT||0)/L.goal)*100)):$t('Sobreviver até zerar')}
 
 let last=performance.now(),hudT=0,matchStep=0;
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+function loop(t){const dt=Math.min(.05,(t-last)/1000);if(running&&!paused)vigia(t-last);last=t;
   if(running&&!paused){
     if(cur.fixed){
       matchStep+=dt;
@@ -3687,6 +3704,9 @@ function applyControlDefaults(forceSingle){
   $('segF').hidden=mode===1;$('segR').hidden=mode===0;
 }
 opts('optDefF','defF');opts('optDefM','defM');
+/* no automático, cada abertura do jogo arrisca um nível acima do último que serviu */
+save.gfx=save.gfx|0;med.fim=save.gq===4?1:0;nivel(save.gfx||Math.min(3,((save.gq??3)|0)+1));opts('optGfx','gfx');
+$('optGfx').addEventListener('click',()=>{Object.assign(med,{t:0,n:0,mal:0,ini:0,fim:0});nivel(save.gfx||3)});
 $('optDefF').addEventListener('click',()=>applyControlDefaults(false));
 $('optDefM').addEventListener('click',()=>applyControlDefaults(false));
 applyControlDefaults(false);

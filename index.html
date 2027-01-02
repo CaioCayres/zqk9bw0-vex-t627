@@ -1733,6 +1733,12 @@ let bgN=null,solC=null;
 /* leque de raios que sai do canto (w/8,w/8): ruído por ângulo, mais forte perto do sol */
 const leque=(w,c,sd,a)=>spr(w,g=>{const o=g.createImageData(w,w),d=o.data,n=parseInt(c.slice(1),16);for(let y=0,i=0;y<w;y++)for(let x=0;x<w;x++,i+=4){const u=x+.5-w/8,v=y+.5-w/8,r=Math.hypot(u,v)/w/.875,an=Math.atan2(v,u)*70+sd;
     const f=rampa(ruido(an,sd*3)*.6+ruido(an*2.7,sd*5)*.4,.5,.74)*Math.pow(Math.max(0,1-r),1.9)*rampa(r,.03,.2);d[i]=n>>16&255;d[i+1]=n>>8&255;d[i+2]=n&255;d[i+3]=255*f*a}g.putImageData(o,0,0)});
+/* desfoque barato, feito uma vez: reduz a imagem k vezes e amplia de volta */
+function borra(c,k){const q=document.createElement('canvas'),a=q.getContext('2d'),g=c.getContext('2d');q.width=Math.ceil(c.width/k);q.height=Math.ceil(c.height/k);a.imageSmoothingQuality='high';a.drawImage(c,0,0,q.width,q.height);
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingQuality='high';g.drawImage(q,0,0,c.width,c.height);g.restore();return c}
+/* rocha fora de foco perto da câmera: média de 40 cópias espalhadas num disco, como numa lente, e escurecida para não disputar com os planetas */
+const desfocada=(rf,pe)=>{const a=spr(112,q=>rock(q,0,0,32,rf,pe));return spr(112,q=>{for(let i=0;i<40;i++){const r=Math.sqrt((i+.5)/40)*13,b=i*2.4;q.globalAlpha=1/(i+1);q.drawImage(a,Math.cos(b)*r-56,Math.sin(b)*r-56)}q.globalAlpha=1;q.globalCompositeOperation='source-atop';q.fillStyle='rgba(6,9,26,.66)';q.fillRect(-56,-56,112,112)})};
+let frente=[];
 function ceu(){
   const sd=(cur&&cur.seed)??42,key=[VW,VH,DPR,sd,save.lowFx].join();if(!VW||bg&&bg.key===key)return;
   bg=bg||document.createElement('canvas');bg.key=key;bgN=bgN||document.createElement('canvas');
@@ -1757,8 +1763,10 @@ function ceu(){
   g.globalCompositeOperation='source-over';
   /* poeira de estrelas: mais densa numa faixa de ruído, como uma via láctea */
   for(let i=0;i<VW*VH/190;i++){const x=rn()*(VW+2*ML)-ML,y=rn()*(VH+2*ML)-ML,b=rn(),z=b*b;if(rampa(ruido(ox+x/S*70,oy+y/S*70+40),.34,.66)<rn()*.9)continue;
-    g.globalAlpha=.12+z*.62;g.fillStyle=cor();const q=.5+z*.7;g.fillRect(x,y,q,q)}
+    g.globalAlpha=.2+z*.8;g.fillStyle=cor();const q=.6+z*.9;g.fillRect(x,y,q,q)}
   g.globalAlpha=1;
+  /* foco raso: o que está longe sai um pouco desfocado, e o que é do jogo fica nítido */
+  borra(bg,1.7*DPR);
   /* perto: filamentos de gás, nuvens de poeira escura que tapam o que está atrás e estrelas com brilho */
   const p=abre(bgN,MP);
   veu(p,MP,5,(u,v)=>{const w=ruido(u*1.2+20,v*1.2+200)*56,n=ruido(u*1.5+w,v*1.5+w+70)+(ruido(u*6+w,v*6)-.5)*.16,fi=Math.max(0,1-Math.abs(n-.5)*6.5)*rampa(ruido(u*2.6+300,v*2.6+w*.4),.3,.68),po=rampa(ruido(u*1.1+w*.5+200,v*1.1+w*.5),.56,.84)*.5,
@@ -1768,6 +1776,11 @@ function ceu(){
     q.addColorStop(0,hexA(c,.5));q.addColorStop(.35,hexA(c,.11));q.addColorStop(1,hexA(c,0));p.fillStyle=q;p.fillRect(x-h,y-h,h*2,h*2);
     p.fillStyle=c;p.globalAlpha=.6+b*.4;p.beginPath();p.arc(x,y,r,0,7);p.fill();
     if(b>.8){p.globalAlpha=.3;p.fillRect(x-r*5,y-.3,r*10,.6);p.fillRect(x-.3,y-r*5,.6,r*10)}p.globalAlpha=1}
+  /* pontos de luz fora de foco e as rochas da frente; sorteio à parte para o resto do céu não mudar */
+  const rf=rng(sd+5);
+  for(let i=0;i<7;i++){const x=rf()*VW,y=rf()*VH,r=S*(.012+rf()*.022),c=EST[rf()*EST.length|0],q=p.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,hexA(c,.03));q.addColorStop(.78,hexA(c,.05));q.addColorStop(.9,hexA(c,.065));q.addColorStop(1,hexA(c,0));p.fillStyle=q;p.fillRect(x-r,y-r,r*2,r*2)}
+  manchas();const pe=PEDRA[rf()*4|0];
+  frente=save.lowFx?[]:[[1.05,.2],[-.06,.62],[1.06,.8],[.3,1.03]].map(([x,y],i)=>({x:x*VW+(rf()-.5)*S*.05,y:y*VH+(rf()-.5)*S*.16,r:S*(.1+rf()*.07),k:1.9+rf()*1.1,c:desfocada(rf,pe)}));
   if(save.lowFx){g.drawImage(bgN,-MP,-MP,VW+2*MP,VH+2*MP);bgN=null}
   /* cantos mais escuros: o olho vai para o mapa */
   const vi=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.42,VW/2,VH/2,Math.hypot(VW,VH)*.56);vi.addColorStop(0,'rgba(2,3,10,0)');vi.addColorStop(1,'rgba(2,3,10,.55)');g.fillStyle=vi;g.fillRect(-ML,-ML,VW+2*ML,VH+2*ML);
@@ -1848,9 +1861,10 @@ function rock(g,x,y,s,rn,c){const n=9,rot=rn()*6,q=rn()*256,ac=.68+rn()*.32,ca=M
   g.fillStyle=gr;g.fill();g.save();g.translate(q,q*1.7);g.scale(.4,.4);g.fillStyle=manchaC;g.fill();g.restore();const bo=g.createLinearGradient(x-s*.7,y-s*.7,x+s*.7,y+s*.7);bo.addColorStop(0,'rgba(255,246,228,.6)');bo.addColorStop(.45,'rgba(0,0,0,.25)');bo.addColorStop(1,'rgba(0,0,0,.6)');g.strokeStyle=bo;g.lineWidth=.8;g.stroke();
   if(s>S*.009)for(let i=0;i<2;i++){const r=s*(.14+rn()*.14),a=rn()*6.28,X0=x+Math.cos(a)*s*.38,Y0=y+Math.sin(a)*s*.32;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(X0,Y0,r,0,7);g.fill();
     g.strokeStyle=c[0];g.globalAlpha=.45;g.lineWidth=.7;g.beginPath();g.arc(X0,Y0,r,.1,1.6);g.stroke();g.globalAlpha=1}}
+function manchas(){if(manchaC)return;const m=document.createElement('canvas');m.width=m.height=256;const q=m.getContext('2d'),im=q.createImageData(256,256);RU.forEach((v,i)=>{const e=RU[(i+3*256+3)&65535]-v;im.data.fill(e>0?255:0,i*4,i*4+3);im.data[i*4+3]=Math.min(150,Math.abs(e)*(e>0?520:900))});q.putImageData(im,0,0);manchaC=q.createPattern(m,'repeat')}
 function renderBelts(){if(!belts.length||!W){beltC=null;return}
   const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.scale(DPR,DPR);
-  if(!manchaC){const m=document.createElement('canvas');m.width=m.height=256;const q=m.getContext('2d'),im=q.createImageData(256,256);RU.forEach((v,i)=>{const e=RU[(i+3*256+3)&65535]-v;im.data.fill(e>0?255:0,i*4,i*4+3);im.data[i*4+3]=Math.min(150,Math.abs(e)*(e>0?520:900))});q.putImageData(im,0,0);manchaC=g.createPattern(m,'repeat')}
+  manchas();
   const rn=rng((cur&&cur.seed||0)+777),tp=rn()*4|0;
   const T=thick();g.lineCap='round';
   for(const b of belts){const[x1,y1,x2,y2]=bpx(b),L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;
@@ -3367,6 +3381,7 @@ function draw(t){
   if(world.hole&&bg)lente(anda(ML,cam.ox,VW,W)-ML,anda(ML,cam.oy,VH,H)-ML,nx-MP,ny-MP,calmo);
   if(solC&&Q){const l=solC.L;X.save();X.translate(solC.x+nx*.4,solC.y+ny*.4);X.rotate(.05*Math.sin(t*.13));X.globalCompositeOperation='lighter';X.globalAlpha=.7+.3*Math.sin(t*.31);X.drawImage(solC,-l/8,-l/8,l,l);X.restore()}
   X.fillStyle='#fff';for(const s of tw){X.globalAlpha=.25+.75*Math.abs(Math.sin(t*.8+s.ph));X.fillRect(s.x+nx,s.y+ny,s.s,s.s)}X.globalAlpha=1;
+  if(Q)for(const f of frente){const q=f.r*1.75;X.drawImage(f.c,f.x+nx*f.k-q,f.y+ny*f.k-q+Math.sin(t*.11+f.x)*3,q*2,q*2)}
   /* poeira estelar: grãos próximos que derivam devagar e correm mais que o fundo quando o mapa anda */
   if(!save.lowFx&&Q){const m=cel(2,'#a9c4ff'),w=VW+24,h=VH+24;X.globalCompositeOperation='lighter';for(let i=0;i<6*Q;i++){const a=i*.618%1,b=i*.381%1,k=.25+a*.35,x=((a*w+t*(2+b*5)+cam.ox*k)%w+w)%w-12,y=((b*h-t*(1+a*3)+cam.oy*k)%h+h)%h-12,r=2.4+(i%5)*.9;X.globalAlpha=.16+.14*Math.sin(t*.7+i*2);pinta(m,x-r,y-r,r*2,r*2)}X.globalAlpha=1;X.globalCompositeOperation='source-over'}
   camT();
